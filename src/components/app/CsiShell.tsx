@@ -97,9 +97,9 @@ export default function CsiShell({ activeKey, unread = 0, customerName = 'Custom
         </header>
 
         <div className="csi-content">
-          <div className="csi-preview-disclosure" role="note">
-            <strong>Account information notice.</strong> This application is not connected to Citizens Bank’s core banking or payment networks. Account data and actions are stored in this application only and do not represent verified balances or completed bank transactions.
-          </div>
+          <p className="csi-preview-disclosure" role="note">
+            Application-recorded account activity only. Payments are not processed through bank networks.
+          </p>
           {children}
         </div>
 
