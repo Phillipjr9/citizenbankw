@@ -77,6 +77,24 @@ try {
     },
   });
   assert.equal(created.user.username, 'account.holder');
+  const opened = await request(`/api/admin/users/${created.user.id}/accounts`, {
+    token: login.token,
+    method: 'POST',
+    expected: 201,
+    body: { type: 'checking', name: 'Primary Checking', balance: 0, openedDate: '2020-04-15' },
+  });
+  assert.equal(opened.account.openedDate, '2020-04-15', 'account opening date must accept a backdated date');
+  const funded = await request(`/api/admin/users/${created.user.id}/transactions`, {
+    token: login.token,
+    method: 'POST',
+    expected: 201,
+    body: {
+      accountId: opened.account.id,
+      transaction: { amount: 1250.75, date: '2021-06-10T12:00:00.000Z', description: 'Opening funding', category: 'Deposit', status: 'posted' },
+    },
+  });
+  assert.equal(funded.transaction.date, '2021-06-10T12:00:00.000Z', 'ledger must preserve backdated transaction date');
+  assert.equal(funded.user.accounts[0].balance, 1250.75, 'funding entry must update account balance');
   const users = await request('/api/admin/users', { token: login.token });
   assert.equal(users.users.length, 1);
   const customerLogin = await request('/api/auth/login', {
@@ -88,7 +106,7 @@ try {
   assert.equal(customerIdentity.user.id, customerLogin.user.id);
   await request('/api/auth/logout', { token: customerLogin.token, method: 'POST' });
   await request('/api/auth/me', { token: customerLogin.token, expected: 401 });
-  console.log('Admin and customer API test passed: empty store, anonymous denial, root sign-in, customer creation and sign-in, identity, logout, and session revocation.');
+  console.log('Admin/customer API test passed: empty store, anonymous denial, root sign-in, customer creation, account opening, backdated posted funding and balance update, customer sign-in, identity, logout, and session revocation.');
 } finally {
   child.kill('SIGTERM');
   await new Promise((resolve) => child.once('exit', resolve));
