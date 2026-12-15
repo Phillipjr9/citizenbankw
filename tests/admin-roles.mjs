@@ -61,6 +61,12 @@ try {
   const managerToken = (await request('/api/admin/login', { method: 'POST', body: { username: manager.username, password: staffPassword } })).token;
   await request('/api/admin/admins', { token: managerToken, method: 'POST', expected: 403, body: { username: 'escalate.admin', fullName: 'Escalation Attempt', password: staffPassword, role: 'admin', superPrivileges: { ...allFalse, overdraft: true } } });
   await request(`/api/admin/admins/${manager.id}`, { token: managerToken, method: 'PUT', expected: 403, body: { superAdmin: true } });
+  const changedStaffPassword = `Changed-${crypto.randomBytes(14).toString('hex')}!`;
+  await request('/api/admin/me/password', { token: managerToken, method: 'PUT', body: { currentPassword: staffPassword, newPassword: changedStaffPassword, confirm: true } });
+  await request('/api/admin/me', { token: managerToken, expected: 401 });
+  await request('/api/admin/login', { method: 'POST', expected: 401, body: { username: manager.username, password: staffPassword } });
+  const changedLogin = await request('/api/admin/login', { method: 'POST', body: { username: manager.username, password: changedStaffPassword } });
+  assert.ok(changedLogin.token, 'updated admin password signs in successfully');
 
   const rootUsers = await request('/api/admin/users', { token: root });
   assert.equal(rootUsers.users.length, 1, 'root still sees the global customer directory');

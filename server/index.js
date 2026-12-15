@@ -661,13 +661,14 @@ function newToken() {
 }
 
 function adminTokenSecret() {
-  // CITIZENS_ADMIN_PASSWORD_HASH is generated with a fresh random salt each process.
-  // Using it as the token key makes sessions fail across restarts or serverless
-  // instances. Derive the fallback deterministically; production should set the
-  // same ADMIN_SESSION_SECRET on every instance.
-  return process.env.ADMIN_SESSION_SECRET || crypto
+  // Bind all administrator tokens to both operator configuration values. Rotating
+  // the environment-managed root password or session secret invalidates prior tokens.
+  const configuredSecret = process.env.ADMIN_SESSION_SECRET || crypto
     .createHash('sha256')
-    .update(`citizens-admin-session-v1:${CITIZENS_ADMIN_USERNAME}:${CITIZENS_ADMIN_PASSWORD}`)
+    .update(`citizens-admin-session-fallback-v2:${CITIZENS_ADMIN_USERNAME}:${CITIZENS_ADMIN_PASSWORD}`)
+    .digest('hex');
+  return crypto.createHmac('sha256', configuredSecret)
+    .update(`citizens-admin-token-v2:${CITIZENS_ADMIN_USERNAME}:${CITIZENS_ADMIN_PASSWORD}`)
     .digest('hex');
 }
 

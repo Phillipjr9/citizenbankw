@@ -10,7 +10,7 @@ Set these only in the server/deployment environment (never in `VITE_*` variables
 - `CITIZENS_SUPER_ADMIN_PASSWORD`: a unique, strong root password.
 - `ADMIN_SESSION_SECRET`: a separate random secret used to sign administrator sessions.
 
-Generate a unique session secret with `openssl rand -hex 32`. If root credentials or the session secret are absent, root sign-in is disabled. There is no built-in or default root password. On Vercel, add all three variables in Project Settings → Environment Variables for Preview and Production, then redeploy the preview.
+Generate a unique session secret with `openssl rand -hex 32`. If root credentials or the session secret are absent, root sign-in is disabled. There is no built-in or default root password. Rotating the root password or session secret invalidates existing administrator sign-in tokens; staff must sign in again. On Vercel, add all three variables in Project Settings → Environment Variables for Preview and Production, then redeploy the preview.
 
 ## Storage
 
