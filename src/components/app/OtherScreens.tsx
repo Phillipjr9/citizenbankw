@@ -363,7 +363,7 @@ export function SettingsScreen({
   const [pwError, setPwError] = useState<string | null>(null);
   const [pwNotice, setPwNotice] = useState<string | null>(null);
 
-  const alertKeys: (keyof AppSettings)[] = ['lowBalance', 'largeTxn', 'depositAlerts', 'billReminders'];
+  const alertKeys: (keyof AppSettings)[] = ['lowBalance', 'largeTxn', 'billReminders'];
   const securityKeys: (keyof AppSettings)[] = ['twoStep'];
 
   const changePassword = async (event: FormEvent<HTMLFormElement>) => {
