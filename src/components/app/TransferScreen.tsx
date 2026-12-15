@@ -637,7 +637,7 @@ export default function TransferScreen({
                     ? 'ACH Entry Saved'
                     : rail === 'wire'
                       ? 'Wire Entry Saved'
-                      : 'Internal Transfer Recorded'
+                      : 'Sent Successfully'
             }
             subtitle={`${from.name} ${from.masked} → ${destinationLabel}`}
             amount={transferAmount}
