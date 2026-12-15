@@ -90,7 +90,12 @@ export default function CsiShell({ activeKey, unread = 0, children }: CsiShellPr
           </Link>
         </header>
 
-        <div className="csi-content">{children}</div>
+        <div className="csi-content">
+          <div className="csi-preview-disclosure" role="note">
+            <strong>Account preview only.</strong> This dashboard is not connected to Citizens Bank account systems. Balances and activity are illustrative, and actions here are saved only in this browser; no transfer, payment, deposit, message, alert, or profile change is submitted to the bank.
+          </div>
+          {children}
+        </div>
 
         {/* Mobile Bottom Bar (matches r2.jpg) */}
         <nav className="rnav csi-mobile-bottom" aria-label="Mobile quick navigation">

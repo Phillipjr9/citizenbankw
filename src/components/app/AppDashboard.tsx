@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { navigate, type Route } from '../../router';
 import {
   APP_USER,
-  DEMO_TODAY,
+  EXAMPLE_TODAY,
   INITIAL_ACCOUNTS,
   INITIAL_MESSAGES,
   INITIAL_SETTINGS,
@@ -19,6 +19,19 @@ import TransferScreen, { type TransferInput } from './TransferScreen';
 import AppLocations from './AppLocations';
 import { DepositsScreen, MessagesScreen, ProfileScreen, SettingsScreen } from './OtherScreens';
 
+function loadLocal<T>(key: string, fallback: T): T {
+  try {
+    const stored = window.localStorage.getItem(key);
+    return stored ? (JSON.parse(stored) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveLocal<T>(key: string, value: T) {
+  try { window.localStorage.setItem(key, JSON.stringify(value)); } catch { /* browser storage may be unavailable */ }
+}
+
 function round2(value: number) {
   return Math.round(value * 100) / 100;
 }
@@ -28,11 +41,16 @@ export default function AppDashboard({ route }: { route: Route }) {
   const screen = rest[0] ?? 'dashboard';
   const param = rest[1];
 
-  const [accounts, setAccounts] = useState<AppAccount[]>(INITIAL_ACCOUNTS);
-  const [messages, setMessages] = useState<AppMessage[]>(INITIAL_MESSAGES);
-  const [settings, setSettings] = useState<AppSettings>(INITIAL_SETTINGS);
-  const [user, setUser] = useState<AppUser>(APP_USER);
+  const [accounts, setAccounts] = useState<AppAccount[]>(() => loadLocal('citizens-preview-accounts', INITIAL_ACCOUNTS));
+  const [messages, setMessages] = useState<AppMessage[]>(() => loadLocal('citizens-preview-messages', INITIAL_MESSAGES));
+  const [settings, setSettings] = useState<AppSettings>(() => loadLocal('citizens-preview-settings', INITIAL_SETTINGS));
+  const [user, setUser] = useState<AppUser>(() => loadLocal('citizens-preview-profile', APP_USER));
   const [docNotice, setDocNotice] = useState<string | null>(null);
+
+  useEffect(() => { saveLocal('citizens-preview-accounts', accounts); }, [accounts]);
+  useEffect(() => { saveLocal('citizens-preview-messages', messages); }, [messages]);
+  useEffect(() => { saveLocal('citizens-preview-settings', settings); }, [settings]);
+  useEffect(() => { saveLocal('citizens-preview-profile', user); }, [user]);
 
   const unread = messages.filter((message) => !message.read).length;
 
@@ -58,7 +76,7 @@ export default function AppDashboard({ route }: { route: Route }) {
                     id: `p${stamp}`,
                     description: `${prefix} - ${target} (Pending)`,
                     amount: -input.amount,
-                    date: DEMO_TODAY,
+                    date: EXAMPLE_TODAY,
                     status: 'Pending' as const,
                     type: 'Payment' as const,
                   },
@@ -83,7 +101,7 @@ export default function AppDashboard({ route }: { route: Route }) {
                 id: `x${stamp}`,
                 description: `INTERNET XFR TO ${short(to.name)} ${to.masked} (Pending)`,
                 amount: -input.amount,
-                date: DEMO_TODAY,
+                date: EXAMPLE_TODAY,
                 status: 'Pending' as const,
                 type: 'Transfer' as const,
               },
@@ -101,7 +119,7 @@ export default function AppDashboard({ route }: { route: Route }) {
                 id: `x${stamp + 1}`,
                 description: `INTERNET XFR FRM ${short(from.name)} ${from.masked} (Pending)`,
                 amount: input.amount,
-                date: DEMO_TODAY,
+                date: EXAMPLE_TODAY,
                 status: 'Pending' as const,
                 type: 'Transfer' as const,
               },
@@ -127,7 +145,7 @@ export default function AppDashboard({ route }: { route: Route }) {
                   id: `d${Date.now()}`,
                   description: 'MOBILE DEPOSIT - CHECK (Pending)',
                   amount,
-                  date: DEMO_TODAY,
+                  date: EXAMPLE_TODAY,
                   status: 'Pending' as const,
                   type: 'Deposit' as const,
                 },

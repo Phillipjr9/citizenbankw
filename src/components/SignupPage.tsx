@@ -16,7 +16,7 @@ const STEPS = [
 
 const STEP_SHORT = ['Personal Info', 'Verification', 'Username', 'Password', 'Security', 'Terms', 'Confirmation'];
 
-const DEMO_CODE = '482913';
+const EXAMPLE_CODE = '482913';
 
 function passwordChecks(password: string, username: string) {
   return [
@@ -58,7 +58,7 @@ export default function SignupPage() {
       case 0:
         return /^\d{4}$/.test(ssn4) && /^\d{5}(-\d{4})?$/.test(zip);
       case 1:
-        return codeSent && code.trim() === DEMO_CODE;
+        return codeSent && code.trim() === EXAMPLE_CODE;
       case 2:
         return /^[A-Za-z0-9]{6,18}$/.test(username.trim());
       case 3:
@@ -202,8 +202,8 @@ export default function SignupPage() {
                     </button>
                   ) : (
                     <>
-                      <p className="bank-demo-note">
-                        Demo only: your code is <strong>{DEMO_CODE}</strong>. In the real app it would be sent to the
+                      <p className="bank-example-note">
+                        For account preview only: your code is <strong>{EXAMPLE_CODE}</strong>. In the real app it would be sent to the
                         phone or email on file.
                       </p>
                       <label htmlFor="su-code">One-time verification code</label>

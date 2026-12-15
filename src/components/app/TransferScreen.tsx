@@ -6,7 +6,7 @@ import {
   PaymentProcessingStage,
   PaymentSuccessCelebration,
 } from '../PaymentAnimations';
-import { DEMO_TODAY, money, signedMoney, type AppAccount } from './appData';
+import { EXAMPLE_TODAY, money, signedMoney, type AppAccount } from './appData';
 
 const SCHEDULES = ['Immediate (One Time)', 'Weekly', 'Bi-Weekly', 'Twice a Month', 'Monthly'];
 
@@ -552,7 +552,7 @@ export default function TransferScreen({
             )}
             <div>
               <dt>Date</dt>
-              <dd>{DEMO_TODAY}</dd>
+              <dd>{EXAMPLE_TODAY}</dd>
             </div>
           </dl>
           <button type="button" className="tf-continue pay-btn-shine" onClick={startProcessing}>
@@ -599,7 +599,7 @@ export default function TransferScreen({
               { label: 'From Account', value: `${from.name} ${from.masked}` },
               { label: rail === 'transfer' ? 'To Account' : 'Recipient / Payee', value: destinationLabel },
               { label: 'Delivery / Schedule', value: rail === 'p2p' ? 'Instant SPIN P2P' : schedule },
-              { label: 'Effective Date', value: DEMO_TODAY },
+              { label: 'Effective Date', value: EXAMPLE_TODAY },
               { label: 'Remaining Available', value: money(from.available) },
             ]}
             primaryAction={{

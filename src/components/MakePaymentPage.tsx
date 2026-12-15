@@ -16,7 +16,7 @@ const LOAN_CATEGORIES: {
   id: LoanCategory;
   title: string;
   subtitle: string;
-  sampleAcct: string;
+  exampleAcct: string;
   defaultAmt: string;
   presets: number[];
 }[] = [
@@ -24,7 +24,7 @@ const LOAN_CATEGORIES: {
     id: 'auto',
     title: 'Auto & Consumer Loan',
     subtitle: 'Vehicle, personal, camper/RV & powersports loans',
-    sampleAcct: 'Loan •••• 8814',
+    exampleAcct: 'Loan •••• 8814',
     defaultAmt: '384.12',
     presets: [250, 384.12, 500],
   },
@@ -32,7 +32,7 @@ const LOAN_CATEGORIES: {
     id: 'mortgage',
     title: 'Home Mortgage & HELOC',
     subtitle: 'Fixed/ARM residential mortgages & home equity lines',
-    sampleAcct: 'Mortgage •••• 5509',
+    exampleAcct: 'Mortgage •••• 5509',
     defaultAmt: '1284.50',
     presets: [850, 1284.5, 1500],
   },
@@ -40,7 +40,7 @@ const LOAN_CATEGORIES: {
     id: 'card',
     title: 'Citizens Visa® Card',
     subtitle: 'Personal or Business Platinum credit card statement',
-    sampleAcct: 'Visa •••• 9010',
+    exampleAcct: 'Visa •••• 9010',
     defaultAmt: '145.00',
     presets: [50, 145, 350],
   },

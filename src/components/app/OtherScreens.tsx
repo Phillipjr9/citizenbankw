@@ -2,7 +2,7 @@ import { useCallback, useState, type FormEvent } from 'react';
 import { CheckIcon, ChevronDown, ChevronRight } from '../Icons';
 import { PaymentProcessingStage, PaymentSuccessCelebration } from '../PaymentAnimations';
 import {
-  DEMO_TODAY,
+  EXAMPLE_TODAY,
   SETTING_LABELS,
   money,
   signedMoney,
@@ -542,4 +542,4 @@ export function MessagesScreen({
 }
 
 /* Re-export so the dashboard can show a reference date in transfer confirmations. */
-export const APP_TODAY = DEMO_TODAY;
+export const APP_TODAY = EXAMPLE_TODAY;

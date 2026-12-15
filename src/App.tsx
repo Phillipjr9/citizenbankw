@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import QuickLinks from './components/QuickLinks';
@@ -10,7 +11,9 @@ import SignupPage from './components/SignupPage';
 import ForgotPage from './components/ForgotPage';
 import AppDashboard from './components/app/AppDashboard';
 import AppLogin from './components/app/AppLogin';
-import BankingSandboxAdmin from './components/BankingSandboxAdmin';
+import { AdminPage } from './components/AdminPage';
+import AdminCustomerPreview from './components/AdminCustomerPreview';
+import type { User as AdminCustomer } from './banking/store';
 import ContactPage from './components/ContactPage';
 import LocationsPage from './components/LocationsPage';
 import MakePaymentPage from './components/MakePaymentPage';
@@ -18,7 +21,7 @@ import InsidePage, { InsideHero } from './components/InsidePage';
 import CategoryHubPage from './components/CategoryHubPage';
 import { BANKING_DIVISIONS, getDivision, type DivisionId } from './data/bankingCatalog';
 import { CATEGORY_HEROES, REAL_PAGE_SLUGS } from './data/realPages';
-import { Link, useHashRoute } from './router';
+import { Link, navigate, useHashRoute } from './router';
 
 function HomePage() {
   return (
@@ -92,13 +95,24 @@ function SitemapPage() {
 export default function App() {
   const route = useHashRoute();
   const [first, second] = route.segments;
+  const [adminPreviewUser, setAdminPreviewUser] = useState<AdminCustomer | null>(null);
+  const [adminPreviewToken, setAdminPreviewToken] = useState('');
 
   if (first === 'login') return <LoginPage />;
   if (first === 'signup') return <SignupPage />;
   if (first === 'forgot-username') return <ForgotPage mode="username" />;
   if (first === 'forgot-password') return <ForgotPage mode="password" />;
   if (first === 'app-login') return <AppLogin />;
-  if (first === 'admin') return <BankingSandboxAdmin />;
+  const isAdminRoute = first === 'admin' || window.location.pathname.replace(/\/+$/, '') === '/admin';
+  if (isAdminRoute) {
+    if (adminPreviewUser) return <AdminCustomerPreview user={adminPreviewUser} onReturn={() => {
+      void fetch('/api/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${adminPreviewToken}`, 'X-Citizens-Token': adminPreviewToken } }).finally(() => {
+        setAdminPreviewUser(null);
+        setAdminPreviewToken('');
+      });
+    }} />;
+    return <AdminPage onExit={() => { window.history.pushState({}, '', '/'); navigate('/'); }} onImpersonate={(user, token) => { setAdminPreviewUser(user); setAdminPreviewToken(token); }} onSwitchToCustomer={(user, token) => { setAdminPreviewUser(user); setAdminPreviewToken(token); }} />;
+  }
   if (first === 'dashboard' || first === 'app') return <AppDashboard route={route} />;
 
   if (first === 'make-a-payment') {

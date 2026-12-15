@@ -19,7 +19,7 @@ export default function LoginPage() {
     if (!canSubmit) return;
     setError(null);
     setLoading(true);
-    /* Demo sign-in: any credentials take you to the dashboard preview. */
+    /* Example sign-in: any credentials take you to the dashboard preview. */
     window.setTimeout(() => {
       setLoading(false);
       navigate('/dashboard');
@@ -109,6 +109,7 @@ export default function LoginPage() {
             <Link to="/forgot-password">Forgot Password</Link>
             <Link to="/forgot-username">Forgot Username</Link>
           </nav>
+          <p className="bank-admin-entry"><Link to="/admin">Administrator sign-in</Link></p>
         </form>
 
         <div className="bank-login-foot">

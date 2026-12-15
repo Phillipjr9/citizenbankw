@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   Demo data for the mobile-banking app screens (Play Store designs)
+   Account data for the mobile-banking app screens (Play Store designs)
 ------------------------------------------------------------------- */
 
 export type AppUser = {
@@ -22,7 +22,7 @@ export const APP_USER: AppUser = {
   memberSince: 'March 2019',
 };
 
-export const DEMO_TODAY = '09/23/2026';
+export const EXAMPLE_TODAY = '09/23/2026';
 
 export const money = (value: number) =>
   (value < 0 ? '-' : '') +

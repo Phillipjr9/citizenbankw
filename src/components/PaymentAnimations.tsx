@@ -278,7 +278,7 @@ export function PaymentSuccessCelebration({
 /* ------------------------------------------------------------------
    Interactive Contactless Tap-to-Pay Visualizer
 ------------------------------------------------------------------- */
-const DEMO_MERCHANTS = [
+const EXAMPLE_MERCHANTS = [
   { name: 'Sheetz #0383 — Elkins, WV', amount: 18.45 },
   { name: 'TipTop Coffee Co. — Thomas, WV', amount: 6.75 },
   { name: 'Buckhannon Hardware & Supply', amount: 42.9 },
@@ -289,7 +289,7 @@ export function ContactlessTapVisualizer() {
   const [merchantIdx, setMerchantIdx] = useState(0);
   const [phase, setPhase] = useState<'idle' | 'tapping' | 'authorizing' | 'approved'>('idle');
 
-  const merchant = DEMO_MERCHANTS[merchantIdx];
+  const merchant = EXAMPLE_MERCHANTS[merchantIdx];
 
   const triggerTap = () => {
     if (phase === 'tapping' || phase === 'authorizing') return;
@@ -303,12 +303,12 @@ export function ContactlessTapVisualizer() {
   };
 
   const nextMerchant = () => {
-    setMerchantIdx((idx) => (idx + 1) % DEMO_MERCHANTS.length);
+    setMerchantIdx((idx) => (idx + 1) % EXAMPLE_MERCHANTS.length);
     setPhase('idle');
   };
 
   return (
-    <section className="dmod-card tap-demo-card" aria-label="Interactive contactless tap to pay preview">
+    <section className="dmod-card tap-example-card" aria-label="Interactive contactless tap to pay preview">
       <header className="dmod-card-bar">
         <h3>TAP. PAY. DONE. — INTERACTIVE CONTACTLESS PREVIEW</h3>
         <span className="dmod-pill is-on">TOKENIZED NFC</span>
@@ -383,7 +383,7 @@ export function ContactlessTapVisualizer() {
             {phase === 'approved' ? 'Tap Again to Replay' : `Simulate Tap to Pay (${money(merchant.amount)})`}
           </button>
           <button type="button" className="dmod-btn dmod-btn--outline" onClick={nextMerchant}>
-            Switch Sample Merchant
+            Switch Example Merchant
           </button>
         </div>
       </div>

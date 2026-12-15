@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { navigate } from '../../router';
 import { ChevronDown, ChevronRight, SearchIcon } from '../Icons';
 import {
-  DEMO_TODAY,
+  EXAMPLE_TODAY,
   STATEMENTS,
   money,
   signedMoney,
@@ -18,7 +18,7 @@ function toUtc(date: string) {
   return Date.UTC(y, m - 1, d);
 }
 
-const TODAY_UTC = toUtc(DEMO_TODAY);
+const TODAY_UTC = toUtc(EXAMPLE_TODAY);
 
 function inRange(date: string, range: string) {
   const value = toUtc(date);
@@ -181,7 +181,7 @@ export default function AccountDetail({ account, accounts }: { account: AppAccou
                 <button
                   type="button"
                   className="acc-statement-btn"
-                  onClick={() => setNotice('Statement downloads are not available in this demo.')}
+                  onClick={() => setNotice('Statement downloads are not available in this example.')}
                 >
                   Download
                 </button>
