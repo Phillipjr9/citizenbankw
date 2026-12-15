@@ -150,6 +150,14 @@ try {
   const achJournal = (await request('/api/admin/simulator-ledger', { token: login.token })).transactions.find((transaction) => transaction.id === achChecking.transactions[0].id);
   assert.ok(achJournal, 'ACH entry is mirrored in the simulator journal');
   assert.equal(achJournal.entries.reduce((sum, entry) => sum + entry.amountMinor, 0), 0, 'ACH journal balances in integer cents');
+  const achTransactionId = achChecking.transactions[0].id;
+  const heldReview = await request(`/api/admin/users/${created.user.id}/transactions/${achTransactionId}/review`, { token: login.token, method: 'POST', body: { action: 'held', message: 'We are reviewing this transfer. Please contact support if you have questions.' } });
+  assert.equal(heldReview.transaction.transferReviewStatus, 'held', 'admin hold updates the transfer review status');
+  assert.equal(heldReview.message.transactionLink.transactionId, achTransactionId, 'hold notice is linked to the transaction');
+  assert.equal(heldReview.user.messages[0].body, 'We are reviewing this transfer. Please contact support if you have questions.', 'hold action sends a customer message');
+  const releasedReview = await request(`/api/admin/users/${created.user.id}/transactions/${achTransactionId}/review`, { token: login.token, method: 'POST', body: { action: 'released', message: 'Our review is complete. The app review hold has been removed.' } });
+  assert.equal(releasedReview.transaction.transferReviewStatus, 'released', 'admin can release a held transfer from review');
+  await request(`/api/admin/users/${created.user.id}/transactions/${achTransactionId}/review`, { token: login.token, method: 'POST', expected: 409, body: { action: 'released', message: 'Duplicate release attempt.' } });
   await request('/api/ach', {
     token: customerLogin.token,
     method: 'POST',

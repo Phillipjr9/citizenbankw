@@ -1756,6 +1756,8 @@ interface LedgerProps {
     }
   ) => Promise<boolean>;
   onDeleteLedgerEntry: (userId: string, txId: string) => Promise<void>;
+  onContactSupport: (transaction: GlobalTransaction, message: string) => Promise<boolean>;
+  onReviewTransfer: (transaction: GlobalTransaction, action: 'held' | 'released', message: string) => Promise<boolean>;
 }
 
 export const LedgerTab: React.FC<LedgerProps> = ({
@@ -1768,6 +1770,8 @@ export const LedgerTab: React.FC<LedgerProps> = ({
   onCreateLedgerEntry,
   onUpdateLedgerEntry,
   onDeleteLedgerEntry,
+  onContactSupport,
+  onReviewTransfer,
 }) => {
   const [scopeUserId, setScopeUserId] = useState<string>('__all__');
   const [q, setQ] = useState('');
@@ -1793,6 +1797,11 @@ export const LedgerTab: React.FC<LedgerProps> = ({
   const [editCat, setEditCat] = useState('');
   const [editStatus, setEditStatus] = useState<'posted' | 'pending'>('posted');
   const [deletingTx, setDeletingTx] = useState<GlobalTransaction | null>(null);
+  const [supportTx, setSupportTx] = useState<GlobalTransaction | null>(null);
+  const [supportMessage, setSupportMessage] = useState('');
+  const [reviewTx, setReviewTx] = useState<GlobalTransaction | null>(null);
+  const [reviewAction, setReviewAction] = useState<'held' | 'released'>('held');
+  const [reviewMessage, setReviewMessage] = useState('');
 
   React.useEffect(() => {
     if (selectedUser && selectedUser.accounts.length > 0) {
@@ -2127,6 +2136,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
                     <Badge tone={t.status === 'posted' ? 'success' : 'warning'}>
                       {t.status}
                     </Badge>
+                    {t.transferReviewStatus && <Badge className="transfer-review-status" tone={t.transferReviewStatus === 'held' ? 'error' : 'success'}>{t.transferReviewStatus === 'held' ? 'On Hold' : 'Released'}</Badge>}
                   </Td>
                   <Td
                     className={`text-right font-semibold tabular-nums ${
@@ -2138,6 +2148,12 @@ export const LedgerTab: React.FC<LedgerProps> = ({
                   {!isReadOnly && (
                     <Td className="text-right">
                       <div className="inline-flex items-center gap-1">
+                        {['Transfer', 'ACH', 'Wire'].includes(t.category) && <Btn variant="secondary" size="xs" onClick={() => { setReviewTx(t); setReviewAction(t.transferReviewStatus === 'held' ? 'released' : 'held'); setReviewMessage(''); }} title={t.transferReviewStatus === 'held' ? 'Release transfer from review hold' : 'Place transfer on hold'}>
+                          {t.transferReviewStatus === 'held' ? 'Release' : 'Hold'}
+                        </Btn>}
+                        <Btn variant="secondary" size="xs" onClick={() => { setSupportTx(t); setSupportMessage(''); }} title="Message customer about this transaction">
+                          Support
+                        </Btn>
                         <Btn variant="ghost" size="xs" onClick={() => openEdit(t)}>
                           <Pencil className="w-3.5 h-3.5" />
                         </Btn>
@@ -2162,6 +2178,13 @@ export const LedgerTab: React.FC<LedgerProps> = ({
           noun="ledger entries"
         />
       </Card>
+
+      <Modal open={!!reviewTx} onClose={() => setReviewTx(null)} title={reviewAction === 'held' ? 'Place transfer on hold' : 'Release transfer from review'} footer={<><Btn variant="secondary" onClick={() => setReviewTx(null)}>Cancel</Btn><Btn variant="primary" disabled={busy || !reviewMessage.trim()} onClick={async () => { if (reviewTx && await onReviewTransfer(reviewTx, reviewAction, reviewMessage)) setReviewTx(null); }}>{reviewAction === 'held' ? 'Hold transfer & notify' : 'Release & notify'}</Btn></>}>
+        {reviewTx && <div className="space-y-3"><div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-800"><strong>{reviewTx.description}</strong><div>{reviewTx.fullName} · {reviewTx.accountName} · {fmtSignedMoney(reviewTx.amount)} · {fmtDateShort(reviewTx.date)}</div></div><p className="text-sm text-gray-700">{reviewAction === 'held' ? 'This changes the transfer review state in the app and does not send or cancel funds through a payment network.' : 'This removes the app review hold. It does not send funds through a payment network.'}</p><label className="block text-sm font-medium text-gray-800">Customer message<textarea className="mt-1 w-full min-h-28 rounded-md border border-gray-300 p-3 text-sm text-gray-900" value={reviewMessage} onChange={(e) => setReviewMessage(e.target.value)} placeholder="Explain this decision to the customer…" maxLength={2000} /></label></div>}
+      </Modal>
+      <Modal open={!!supportTx} onClose={() => setSupportTx(null)} title="Contact customer about transaction" footer={<><Btn variant="secondary" onClick={() => setSupportTx(null)}>Cancel</Btn><Btn variant="primary" disabled={busy || !supportMessage.trim()} onClick={async () => { if (supportTx && await onContactSupport(supportTx, supportMessage)) setSupportTx(null); }}>Send secure message</Btn></>}>
+        {supportTx && <div className="space-y-3"><div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-800"><strong>{supportTx.description}</strong><div>{supportTx.fullName} · {supportTx.accountName} · {fmtSignedMoney(supportTx.amount)} · {fmtDateShort(supportTx.date)}</div></div><label className="block text-sm font-medium text-gray-800">Message<textarea className="mt-1 w-full min-h-28 rounded-md border border-gray-300 p-3 text-sm text-gray-900" value={supportMessage} onChange={(e) => setSupportMessage(e.target.value)} placeholder="Write a secure message about this transaction…" maxLength={2000} /></label><p className="text-xs text-gray-600">This is sent to the customer’s secure support thread and linked to this transaction.</p></div>}
+      </Modal>
 
       {/* Edit Ledger Entry Modal */}
       <Modal

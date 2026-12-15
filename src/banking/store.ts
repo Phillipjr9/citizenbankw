@@ -9,6 +9,7 @@ export interface Transaction {
   amount: number;
   category: string;
   status: 'posted' | 'pending';
+  transferReviewStatus?: 'pending' | 'held' | 'released';
   simulated?: boolean;
   disputedAt?: string;
 }

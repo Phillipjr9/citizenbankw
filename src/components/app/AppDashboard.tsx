@@ -41,13 +41,15 @@ function mapCustomer(data: ApiCustomer) {
       const type: AppTxn['type'] = category.includes('deposit') ? 'Deposit' : category.includes('withdraw') ? 'Withdrawal' : category.includes('transfer') || category === 'ach' || category === 'wire' ? 'Transfer' : category.includes('card') || category.includes('purchase') ? 'Card' : 'Payment';
       const rawDate = String(txn.date || '');
       const date = formatTransactionDate(rawDate);
-      return { id: String(txn.id || `${account.id}-${index}`), description: String(txn.description || type), amount: Number(txn.amount || 0), date, status: String(txn.status).toLowerCase() === 'pending' ? 'Pending' : 'Posted', type };
+      const reviewStatus = String(txn.transferReviewStatus || '').toLowerCase();
+      const status: AppTxn['status'] = reviewStatus === 'held' ? 'On Hold' : reviewStatus === 'released' ? 'Released' : String(txn.status).toLowerCase() === 'pending' ? 'Pending' : 'Posted';
+      return { id: String(txn.id || `${account.id}-${index}`), description: String(txn.description || type), amount: Number(txn.amount || 0), date, status, type };
     });
     const last4 = String(account.mask || '').replace(/\\D/g, '').slice(-4);
     return { id: account.id, name: account.name, masked: last4 ? `x${last4}` : '', accountNumber: last4 ? `••••${last4}` : '', type, group: type === 'Checking' ? 'Checking Accounts' : type === 'Savings' ? 'Savings Accounts' : `${type} Accounts`, available: Number(account.balance || 0), current: Number(account.balance || 0), opened: account.createdAt ? new Date(account.createdAt).toLocaleDateString('en-US') : '', transactions };
   });
   const payees = data.payees || [];
-  const messages: AppMessage[] = (data.messages || []).map((item, index) => ({ id: String(item.id || index), subject: String(item.subject || 'Secure message'), preview: String(item.preview || item.body || ''), body: String(item.body || ''), date: String(item.createdAt || item.date || ''), read: Boolean(item.readByCustomer ?? item.readAt ?? item.read), sender: String(item.sender || 'advisor'), senderName: String(item.senderName || '') }));
+  const messages: AppMessage[] = (data.messages || []).map((item, index) => ({ id: String(item.id || index), subject: String(item.subject || 'Secure message'), preview: String(item.preview || item.body || ''), body: String(item.body || ''), date: String(item.createdAt || item.date || ''), read: Boolean(item.readByCustomer ?? item.readAt ?? item.read), sender: String(item.sender || 'advisor'), senderName: String(item.senderName || ''), transactionLink: (item.transactionLink || null) as AppMessage['transactionLink'] }));
   const preferences = data.preferences || {};
   const settings = { ...EMPTY_SETTINGS, lowBalance: preferences.balanceAlerts ?? false, largeTxn: preferences.transactionAlerts ?? false, depositAlerts: preferences.depositAlerts ?? false, billReminders: preferences.paymentReminders ?? false, twoStep: Boolean((data as ApiCustomer & { security?: { twoFactor?: boolean } }).security?.twoFactor) };
   const profile: AppUser = { name: data.fullName || data.username, initials: (data.fullName || data.username).split(/\\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase(), username: data.username, email: data.email || '', phone: data.phone || '', address: data.address ? [data.address] : [], memberSince: data.createdAt ? new Date(data.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '' };

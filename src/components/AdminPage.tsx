@@ -2916,6 +2916,32 @@ export const AdminPage: React.FC<{
             onCreateLedgerEntry={handleCreateLedgerEntry}
             onUpdateLedgerEntry={handleUpdateLedgerEntry}
             onDeleteLedgerEntry={handleDeleteLedgerEntry}
+            onContactSupport={async (transaction, message) => {
+              setBusy(true);
+              try {
+                await api(`/api/admin/users/${encodeURIComponent(transaction.userId)}/messages`, {
+                  method: 'POST',
+                  body: JSON.stringify({ subject: `Transaction support: ${transaction.description}`, category: 'account', body: message, transactionId: transaction.id, accountId: transaction.accountId }),
+                });
+                await loadData();
+                notify('success', 'Secure support message sent and linked to this transaction.');
+                return true;
+              } catch (err) {
+                notify('error', err instanceof Error ? err.message : 'Could not send transaction support message.');
+                return false;
+              } finally { setBusy(false); }
+            }}
+            onReviewTransfer={async (transaction, action, message) => {
+              setBusy(true);
+              try {
+                const res = await api<{ user: User }>(`/api/admin/users/${encodeURIComponent(transaction.userId)}/transactions/${encodeURIComponent(transaction.id)}/review`, { method: 'POST', body: JSON.stringify({ action, message }) });
+                if (selectedUser?.id === transaction.userId) { setSelectedUser(res.user); setUserJson(stringifyUserJson(res.user)); }
+                await loadData();
+                notify('success', action === 'held' ? 'Transfer placed on hold and customer notified.' : 'Transfer released from review and customer notified.');
+                return true;
+              } catch (err) { notify('error', err instanceof Error ? err.message : 'Could not update transfer review.'); return false; }
+              finally { setBusy(false); }
+            }}
           />
         )}
 

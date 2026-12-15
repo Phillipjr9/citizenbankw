@@ -42,7 +42,7 @@ export type AppTxn = {
   amount: number;
   /** MM/DD/YYYY */
   date: string;
-  status: 'Pending' | 'Posted';
+  status: 'Pending' | 'Posted' | 'On Hold' | 'Released';
   type: AppTxnType;
 };
 
@@ -217,6 +217,7 @@ export type AppMessage = {
   read: boolean;
   sender?: 'customer' | 'advisor' | string;
   senderName?: string;
+  transactionLink?: { transactionId: string; accountId: string; transactionDescription: string; transactionAmount: number; transactionDate: string } | null;
 };
 
 export const INITIAL_MESSAGES: AppMessage[] = [

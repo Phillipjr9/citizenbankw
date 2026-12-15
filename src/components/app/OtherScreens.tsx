@@ -552,6 +552,7 @@ export function MessagesScreen({
                 <div className="support-chat-byline">{fromCustomer ? 'You' : (message.senderName || 'Support team')} · {message.date}</div>
                 <div className="support-chat-bubble">
                   {message.subject && message.subject !== 'Secure support chat' && <strong>{message.subject}</strong>}
+                  {message.transactionLink && <small className="support-transaction-reference">About transaction: {message.transactionLink.transactionDescription} · {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(message.transactionLink.transactionAmount)}</small>}
                   <p>{message.body}</p>
                 </div>
                 {!fromCustomer && !message.read && <span className="support-chat-unread">New reply</span>}

@@ -51,8 +51,8 @@ export default function AccountDetail({ account, accounts }: { account: AppAccou
       (needle === '' || txn.description.toLowerCase().includes(needle)),
   );
   const groups = [
-    { title: 'Pending' as const, items: filtered.filter((txn) => txn.status === 'Pending').sort(sortNewest) },
-    { title: 'Posted' as const, items: filtered.filter((txn) => txn.status === 'Posted').sort(sortNewest) },
+    { title: 'Pending' as const, items: filtered.filter((txn) => txn.status === 'Pending' || txn.status === 'On Hold').sort(sortNewest) },
+    { title: 'Posted' as const, items: filtered.filter((txn) => txn.status === 'Posted' || txn.status === 'Released').sort(sortNewest) },
   ].filter((group) => group.items.length > 0);
 
   const togglePanel = (next: 'details' | 'statements') => {
@@ -289,7 +289,7 @@ export default function AccountDetail({ account, accounts }: { account: AppAccou
                     <ChevronRight className={`txn-chev${isOpen ? ' is-open' : ''}`} />
                     <span className="txn-main">
                       <span className="txn-desc">{txn.description}</span>
-                      <span className="txn-date">{txn.date}</span>
+                      <span className="txn-date">{txn.date}{(txn.status === 'On Hold' || txn.status === 'Released') && <span className={`txn-review-status is-${txn.status === 'On Hold' ? 'held' : 'released'}`}>{txn.status}</span>}</span>
                     </span>
                     <span className={`txn-amt ${txn.amount >= 0 ? 'is-pos' : 'is-neg'}`}>{signedMoney(txn.amount)}</span>
                   </button>

@@ -1611,6 +1611,10 @@ async function handleApi(req, res, url) {
         logPermissionBlock('Blocked admin action (missing permission)', 'This administrator does not have "Send Messages" permission enabled.');
         return sendJson(res, 403, { error: 'Message sending permission required.' });
       }
+      if (/\/transactions\/[^/]+\/review$/.test(pathname) && method === 'POST' && !permissions.sendMessages) {
+        logPermissionBlock('Blocked transfer review (missing permission)', 'This administrator does not have "Send Messages" permission enabled.');
+        return sendJson(res, 403, { error: 'Send Messages permission is required to notify customers about a transfer review.' });
+      }
       if (method !== 'GET') {
         if (/^\/api\/admin\/users\/[^/]+\/(accounts|transfers|payees|scheduled|send-from-checking)(?:\/|$)/.test(pathname) && !capabilities.manageAccounts) {
           logPermissionBlock('Blocked admin action (missing permission)', 'This administrator does not have "Manage Accounts & Payments" capability enabled.');
@@ -2964,8 +2968,16 @@ async function handleApi(req, res, url) {
         updated.messages = updated.messages.map((m) => (
           actingAsOwner ? { ...m, readByAdmin: true } : { ...m, readByMonitor: true }
         ));
+        let transactionLink = null;
+        if (body.transactionId !== undefined || body.accountId !== undefined) {
+          const linkedAccount = (updated.accounts || []).find((account) => account.id === body.accountId);
+          const linkedTransaction = linkedAccount?.transactions?.find((transaction) => transaction.id === body.transactionId);
+          if (!linkedTransaction) return sendJson(res, 400, { error: 'The linked transaction was not found for this customer.' });
+          transactionLink = { transactionId: linkedTransaction.id, accountId: linkedAccount.id, transactionDescription: cleanText(linkedTransaction.description, 200), transactionAmount: Number(linkedTransaction.amount), transactionDate: linkedTransaction.date };
+        }
         const msg = {
           id: uid(),
+          ...(transactionLink ? { transactionLink } : {}),
           subject,
           category,
           sender: 'advisor',
@@ -3564,6 +3576,42 @@ async function handleApi(req, res, url) {
         });
         return sendJson(res, 200, { user: publicUser(updated), ok: true });
       }
+    }
+
+    const transferReviewRoute = pathname.match(/^\/api\/admin\/users\/([^/]+)\/transactions\/([^/]+)\/review$/);
+    if (transferReviewRoute && method === 'POST') {
+      const userId = decodeURIComponent(transferReviewRoute[1]);
+      const transactionId = decodeURIComponent(transferReviewRoute[2]);
+      const target = findUserById(userId);
+      if (!target) return sendJson(res, 404, { error: 'Customer not found.' });
+      const body = await readBody(req);
+      const action = body.action;
+      const messageBody = cleanText(body.message, 2000);
+      if (!['held', 'released'].includes(action)) return sendJson(res, 400, { error: 'Choose hold or release for review.' });
+      if (!messageBody) return sendJson(res, 400, { error: 'Enter a customer message explaining this review decision.' });
+      const updated = JSON.parse(JSON.stringify(target));
+      const matches = (updated.accounts || []).flatMap((account) => (account.transactions || []).filter((transaction) => transaction.id === transactionId).map((transaction) => ({ account, transaction })));
+      if (matches.length !== 1) return sendJson(res, matches.length ? 409 : 404, { error: matches.length ? 'Transaction ID is not unique.' : 'Transaction not found.' });
+      const { account, transaction } = matches[0];
+      if (!['Transfer', 'ACH', 'Wire'].includes(String(transaction.category || ''))) return sendJson(res, 400, { error: 'Only a transfer, ACH, or wire entry can be placed in transfer review.' });
+      if (action === 'released' && transaction.transferReviewStatus !== 'held') return sendJson(res, 409, { error: 'Only a transfer currently on hold can be released from review.' });
+      if (action === 'held' && transaction.transferReviewStatus === 'held') return sendJson(res, 409, { error: 'This transfer is already on hold.' });
+      const now = new Date().toISOString();
+      transaction.transferReviewStatus = action;
+      transaction.transferReviewUpdatedAt = now;
+      transaction.transferReviewUpdatedBy = auditActor;
+      if (!Array.isArray(updated.messages)) updated.messages = [];
+      const linkedMessage = {
+        id: uid(), subject: `Transfer ${action === 'held' ? 'placed on hold' : 'released from review'}`,
+        category: transaction.category === 'Wire' ? 'wire' : 'account', sender: 'advisor',
+        senderName: operator?.fullName || (isRoot ? 'Support' : auditActor), body: messageBody,
+        createdAt: now, readByCustomer: false, readByAdmin: true, readByMonitor: isSuperAdmin,
+        transactionLink: { transactionId: transaction.id, accountId: account.id, transactionDescription: cleanText(transaction.description, 200), transactionAmount: Number(transaction.amount), transactionDate: transaction.date },
+      };
+      updated.messages.unshift(linkedMessage);
+      updateUser(updated);
+      recordAdminAudit(`Transfer ${action} in review`, { userId, username: target.username, accountId: account.id, transactionId, messageId: linkedMessage.id, reviewStatus: action });
+      return sendJson(res, 200, { user: publicUser(updated), transaction, message: publicMessage(linkedMessage) });
     }
 
     const transactionRoute = pathname.match(/^\/api\/admin\/users\/([^/]+)\/transactions(?:\/([^/]+))?$/);
