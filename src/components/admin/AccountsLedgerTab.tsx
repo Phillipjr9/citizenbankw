@@ -448,9 +448,9 @@ export const AccountsTab: React.FC<AccountsProps> = ({
           </div>
           {selectedUser && (
             <div className="mt-4 grid grid-cols-2 gap-2.5 text-[12px]">
-              <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3">
-                <span className="text-gray-600 dark:text-gray-400">Liquid Deposits</span>
-                <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
+              <div className="rounded-xl bg-gray-50  p-3">
+                <span className="text-gray-600 ">Liquid Deposits</span>
+                <p className="mt-0.5 text-[15px] font-bold text-gray-900  tabular-nums">
                   {fmtMoneyFull(
                     selectedUser.accounts
                       .filter((a) => ['checking', 'savings', 'cd'].includes(a.type))
@@ -458,9 +458,9 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                   )}
                 </p>
               </div>
-              <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3">
-                <span className="text-gray-600 dark:text-gray-400">Card &amp; Loan Debt</span>
-                <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
+              <div className="rounded-xl bg-gray-50  p-3">
+                <span className="text-gray-600 ">Card &amp; Loan Debt</span>
+                <p className="mt-0.5 text-[15px] font-bold text-gray-900  tabular-nums">
                   {fmtMoneyFull(
                     selectedUser.accounts
                       .filter((a) => ['credit-card', 'auto-loan', 'mortgage'].includes(a.type))
@@ -468,16 +468,16 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                   )}
                 </p>
               </div>
-              <div className="col-span-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3">
-                <span className="text-gray-600 dark:text-gray-400">Retirement (401k)</span>
-                <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
+              <div className="col-span-2 rounded-xl bg-gray-50  p-3">
+                <span className="text-gray-600 ">Retirement (401k)</span>
+                <p className="mt-0.5 text-[15px] font-bold text-gray-900  tabular-nums">
                   {fmtMoneyFull(
                     selectedUser.accounts
                       .filter((a) => a.type === '401k')
                       .reduce((s, a) => s + Number(a.balance || 0), 0)
                   )}
                 </p>
-                <p className="text-[11px] text-gray-600 dark:text-gray-400">
+                <p className="text-[11px] text-gray-600 ">
                   {selectedUser.accounts.filter((a) => a.type === '401k').length} plan
                   {selectedUser.accounts.filter((a) => a.type === '401k').length === 1 ? '' : 's'} · payroll deferrals &amp; employer match
                 </p>
@@ -493,7 +493,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
           />
           <form onSubmit={handleCreate} className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
             <label className="block">
-              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+              <span className="block text-[11px] font-medium text-gray-600  mb-1">
                 Account Type
               </span>
               <SelectInput
@@ -517,7 +517,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
             </label>
             {newType === '401k' && (
               <label className="block">
-                <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                <span className="block text-[11px] font-medium text-gray-600  mb-1">
                   Employer (Plan Sponsor)
                 </span>
                 <SelectInput
@@ -554,7 +554,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
             {newType === '401k' && (
               <>
                 <label className="block">
-                  <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                  <span className="block text-[11px] font-medium text-gray-600  mb-1">
                     Employee Deferral (%)
                   </span>
                   <TextInput
@@ -568,7 +568,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                  <span className="block text-[11px] font-medium text-gray-600  mb-1">
                     Employer Match (%)
                   </span>
                   <TextInput
@@ -584,7 +584,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
               </>
             )}
             <label className="block lg:col-span-2">
-              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+              <span className="block text-[11px] font-medium text-gray-600  mb-1">
                 Account Display Name
               </span>
               <SelectInput
@@ -618,7 +618,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
               )}
             </label>
             <label className="block">
-              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+              <span className="block text-[11px] font-medium text-gray-600  mb-1">
                 Opened On
               </span>
               <TextInput
@@ -628,7 +628,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+              <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                 Routing Number (optional)
               </span>
               <TextInput
@@ -638,7 +638,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+              <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                 Account Number (optional)
               </span>
               <TextInput
@@ -648,7 +648,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+              <span className="block text-[11px] font-medium text-gray-600  mb-1">
                 Opening Balance ($)
               </span>
               <TextInput
@@ -660,7 +660,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+              <span className="block text-[11px] font-medium text-gray-600  mb-1">
                 Credit Limit (opt.)
               </span>
               <TextInput
@@ -684,8 +684,8 @@ export const AccountsTab: React.FC<AccountsProps> = ({
 
       {/* Bulk Account Controls */}
       {selectedAccountIds.length > 0 && !isReadOnly && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/15 px-4 py-2.5 text-[12.5px]">
-          <span className="font-semibold text-[#2D5B83] dark:text-blue-300">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200  bg-blue-50  px-4 py-2.5 text-[12.5px]">
+          <span className="font-semibold text-[#2D5B83] ">
             {selectedAccountIds.length} account{selectedAccountIds.length === 1 ? '' : 's'} selected
           </span>
           <div className="flex flex-wrap gap-2">
@@ -830,11 +830,11 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                     )}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <h4 className="text-[15px] font-semibold text-[#1A4488] dark:text-blue-300 truncate">
+                        <h4 className="text-[15px] font-semibold text-[#1A4488]  truncate">
                           {account.nickname ? `${account.nickname} (${account.name})` : account.name}
                         </h4>
                       </div>
-                      <p className="text-[12px] text-gray-600 dark:text-gray-400 mt-0.5">
+                      <p className="text-[12px] text-gray-600  mt-0.5">
                         •••• {account.mask} · Opened {fmtDateShort(account.openedDate || account.createdAt)} · {(account.transactions || []).length} transactions
                         {account.type === '401k' && account.employer ? ` · ${account.employer}` : ''}
                         {account.rewardsPoints ? ` · ${account.rewardsPoints.toLocaleString()} pts` : ''}
@@ -842,8 +842,8 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                       <p
                         className={`text-[18px] font-light tracking-tight mt-1 tabular-nums ${
                           !isCard && !isLoan && account.balance < 0
-                            ? 'text-rose-600 dark:text-rose-400'
-                            : 'text-gray-900 dark:text-white'
+                            ? 'text-rose-600 '
+                            : 'text-gray-900 '
                         }`}
                       >
                         {fmtMoneyFull(account.balance)}
@@ -867,7 +867,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                 </div>
 
                 {/* Quick Money Actions Row (Credit/Deposit, Debit/Charge, Overdraft, Statement CSV, Replace Card) */}
-                <div className="mt-3.5 pt-3 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center gap-2">
+                <div className="mt-3.5 pt-3 border-t border-gray-100  flex flex-wrap items-center gap-2">
                   {!isReadOnly && (
                     <>
                       <Btn
@@ -953,7 +953,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                 {/* Editable Account Parameters */}
                 <div className="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   <label className="block col-span-2 sm:col-span-1">
-                    <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                    <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                       Product Name
                     </span>
                     <TextInput
@@ -967,7 +967,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                     />
                   </label>
                   <label className="block">
-                    <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                    <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                       Dashboard Nickname
                     </span>
                     <TextInput
@@ -983,7 +983,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                   </label>
                   {account.type === '401k' && (
                     <label className="block">
-                      <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                      <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                         Employer (Plan Sponsor)
                       </span>
                       <SelectInput
@@ -1027,7 +1027,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                           }
                         />
                       )}
-                      <p className="mt-1 text-[10.5px] text-gray-600 dark:text-gray-400">
+                      <p className="mt-1 text-[10.5px] text-gray-600 ">
                         Plan terms used by history generation.
                       </p>
                     </label>
@@ -1035,7 +1035,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                   {account.type === '401k' && (
                     <>
                       <label className="block">
-                        <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                        <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                           Employee Deferral (%)
                         </span>
                         <TextInput
@@ -1054,7 +1054,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                         />
                       </label>
                       <label className="block">
-                        <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                        <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                           Employer Match (% of deferral)
                         </span>
                         <TextInput
@@ -1073,7 +1073,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                         />
                       </label>
                       <label className="block">
-                        <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                        <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                           Vested (%)
                         </span>
                         <TextInput
@@ -1092,7 +1092,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                         />
                       </label>
                       <label className="block">
-                        <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                        <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                           Plan Fee (% / yr)
                         </span>
                         <TextInput
@@ -1111,7 +1111,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                         />
                       </label>
                       <label className="block">
-                        <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                        <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                           Loan APR (%)
                         </span>
                         <TextInput
@@ -1130,7 +1130,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                         />
                       </label>
                       <label className="block">
-                        <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                        <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                           Beneficiary
                         </span>
                         <TextInput
@@ -1145,7 +1145,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                         />
                       </label>
                       <label className="block">
-                        <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                        <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                           Beneficiary Relationship
                         </span>
                         <TextInput
@@ -1162,7 +1162,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                     </>
                   )}
                   <label className="block">
-                    <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                    <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                       Last 4 Digits
                     </span>
                     <TextInput
@@ -1177,7 +1177,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                     />
                   </label>
                   <label className="block">
-                    <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                    <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                       Routing Number
                     </span>
                     <TextInput
@@ -1192,7 +1192,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                     />
                   </label>
                   <label className="block">
-                    <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                    <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                       Account Number
                     </span>
                     <TextInput
@@ -1213,7 +1213,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                     />
                   </label>
                   <label className="block">
-                    <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                    <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                       Opened On
                     </span>
                     <TextInput
@@ -1228,7 +1228,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                     />
                   </label>
                   <label className="block">
-                    <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                    <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                       Balance ($)
                     </span>
                     <TextInput
@@ -1244,7 +1244,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                     />
                   </label>
                   <label className="block">
-                    <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                    <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                       {isCard
                         ? 'Credit Limit ($)'
                         : isLoan
@@ -1298,7 +1298,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                     )}
                   </label>
                   <label className="block">
-                    <span className="block text-[10.5px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                    <span className="block text-[10.5px] font-semibold text-gray-600  mb-1">
                       {isCard
                         ? 'Ultimate Rewards® Pts'
                         : account.type === '401k'
@@ -1338,8 +1338,8 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                 </div>
 
                 {/* Account Flags & Save Footer */}
-                <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-3.5 text-[12px] text-gray-600 dark:text-gray-300">
+                <div className="mt-4 pt-3 border-t border-gray-100  flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-3.5 text-[12px] text-gray-600 ">
                     <label className="inline-flex items-center gap-1.5 cursor-pointer">
                       <Checkbox
                         checked={draft.locked}
@@ -1677,7 +1677,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
           </>
         }
       >
-        <p className="text-[13px] text-gray-600 dark:text-gray-300">
+        <p className="text-[13px] text-gray-600 ">
           Type <code className="font-mono font-bold text-[#F04438]">DELETE SELECTED ACCOUNTS</code> to permanently delete the selected accounts and their attached ledger history:
         </p>
         <TextInput
@@ -1711,7 +1711,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
           </>
         }
       >
-        <p className="text-[13px] text-gray-600 dark:text-gray-300">
+        <p className="text-[13px] text-gray-600 ">
           Delete this account and all of its attached ledger entries?
         </p>
       </Modal>
@@ -1872,7 +1872,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
           />
           <form onSubmit={handleAddEntry} className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
             <label className="block lg:col-span-2">
-              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+              <span className="block text-[11px] font-medium text-gray-600  mb-1">
                 Account
               </span>
               <SelectInput
@@ -1888,7 +1888,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
               </SelectInput>
             </label>
             <label className="block lg:col-span-2">
-              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+              <span className="block text-[11px] font-medium text-gray-600  mb-1">
                 Description
               </span>
               <TextInput
@@ -1899,7 +1899,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+              <span className="block text-[11px] font-medium text-gray-600  mb-1">
                 Signed Amount ($)
               </span>
               <TextInput
@@ -1912,7 +1912,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+              <span className="block text-[11px] font-medium text-gray-600  mb-1">
                 Category
               </span>
               <SelectInput
@@ -1932,13 +1932,13 @@ export const LedgerTab: React.FC<LedgerProps> = ({
               </SelectInput>
             </label>
             <label className="block">
-              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+              <span className="block text-[11px] font-medium text-gray-600  mb-1">
                 Date
               </span>
               <TextInput type="date" value={txDate} onChange={(e) => setTxDate(e.target.value)} />
             </label>
             <label className="block">
-              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+              <span className="block text-[11px] font-medium text-gray-600  mb-1">
                 Status
               </span>
               <SelectInput
@@ -1966,13 +1966,13 @@ export const LedgerTab: React.FC<LedgerProps> = ({
 
       {/* Global / Filtered Ledger Explorer */}
       <Card className="overflow-hidden">
-        <div className="p-4 border-b border-gray-200 dark:border-gray-800 space-y-3">
+        <div className="p-4 border-b border-gray-200  space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-[15.5px] font-semibold text-gray-900 dark:text-white">
+              <h3 className="text-[15.5px] font-semibold text-gray-900 ">
                 Global Ledger ({filtered.length.toLocaleString()})
               </h3>
-              <p className="text-[12px] text-gray-600 dark:text-gray-400">
+              <p className="text-[12px] text-gray-600 ">
                 Editing or deleting any entry automatically adjusts the underlying account balance by the delta
               </p>
             </div>
@@ -2087,7 +2087,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
         ) : (
           <TableShell>
             <thead>
-              <tr className="border-b border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-white/[0.02]">
+              <tr className="border-b border-gray-200  bg-gray-50/70 ">
                 <Th>Date</Th>
                 <Th>Customer</Th>
                 <Th>Account</Th>
@@ -2098,26 +2098,26 @@ export const LedgerTab: React.FC<LedgerProps> = ({
                 {!isReadOnly && <Th className="text-right">Actions</Th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800/70">
+            <tbody className="divide-y divide-gray-100 ">
               {paged.map((t) => (
                 <tr
                   key={`${t.userId}-${t.id}`}
-                  className="hover:bg-gray-50/70 dark:hover:bg-[#F1F3F5]/[0.03]"
+                  className="hover:bg-gray-50/70 "
                 >
                   <Td className="whitespace-nowrap text-[12px] text-gray-600">
                     {fmtDateShort(t.date)}
                   </Td>
                   <Td>
-                    <p className="font-medium text-gray-900 dark:text-white text-[12.5px]">
+                    <p className="font-medium text-gray-900  text-[12.5px]">
                       {t.fullName}
                     </p>
                     <p className="text-[11px] text-gray-600">@{t.username}</p>
                   </Td>
                   <Td>
-                    <p className="text-[12.5px] text-gray-800 dark:text-gray-200">{t.accountName}</p>
+                    <p className="text-[12.5px] text-gray-800 ">{t.accountName}</p>
                     <p className="text-[11px] text-gray-600">{t.accountType}</p>
                   </Td>
-                  <Td className="max-w-[260px] truncate font-medium text-gray-800 dark:text-gray-100">
+                  <Td className="max-w-[260px] truncate font-medium text-gray-800 ">
                     {t.description} {t.simulated && <Badge tone="violet">Generated</Badge>}
                   </Td>
                   <Td>
@@ -2130,7 +2130,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
                   </Td>
                   <Td
                     className={`text-right font-semibold tabular-nums ${
-                      t.amount >= 0 ? 'text-[#12B76A]' : 'text-gray-900 dark:text-white'
+                      t.amount >= 0 ? 'text-[#12B76A]' : 'text-gray-900 '
                     }`}
                   >
                     {fmtSignedMoney(t.amount)}
@@ -2193,7 +2193,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
         }
       >
         <div className="space-y-3">
-          <p className="text-[12px] text-gray-600 dark:text-gray-400">
+          <p className="text-[12px] text-gray-600 ">
             Account balance will automatically adjust by the difference from the prior amount.
           </p>
           <label className="block">
@@ -2250,7 +2250,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
           </>
         }
       >
-        <p className="text-[13px] text-gray-600 dark:text-gray-300">
+        <p className="text-[13px] text-gray-600 ">
           Delete <strong>{deletingTx?.description}</strong> ({fmtMoneyFull(deletingTx?.amount ?? 0)}) from{' '}
           <strong>{deletingTx?.accountName}</strong>? Its amount will be reversed from the account balance.
         </p>

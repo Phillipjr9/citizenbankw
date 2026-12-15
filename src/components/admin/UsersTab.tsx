@@ -352,13 +352,13 @@ export const UsersTab: React.FC<Props> = ({
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
       {/* Left: Customer Directory */}
       <Card className="xl:col-span-5 overflow-hidden">
-        <div className="p-4 border-b border-gray-200 dark:border-gray-800 space-y-3">
+        <div className="p-4 border-b border-gray-200  space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-[15.5px] font-semibold text-gray-900 dark:text-white">
+              <h3 className="text-[15.5px] font-semibold text-gray-900 ">
                 Test Customers ({filtered.length})
               </h3>
-              <p className="text-[12px] text-gray-600 dark:text-gray-400">
+              <p className="text-[12px] text-gray-600 ">
                 Select any profile to generate ledger history, manage accounts, or preview banking
               </p>
             </div>
@@ -451,8 +451,8 @@ export const UsersTab: React.FC<Props> = ({
 
           {/* Bulk action bar */}
           {selectedIds.length > 0 && canManageAccess && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 px-3 py-2 text-[12px]">
-              <span className="font-semibold text-[#2D5B83] dark:text-blue-300">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-blue-50  border border-blue-200  px-3 py-2 text-[12px]">
+              <span className="font-semibold text-[#2D5B83] ">
                 {selectedIds.length} selected
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -494,7 +494,7 @@ export const UsersTab: React.FC<Props> = ({
         {paged.length === 0 ? (
           <EmptyState title="No customers match your filter" detail="Try clearing the search query or create a new customer." />
         ) : (
-          <ul className="divide-y divide-gray-100 dark:divide-gray-800/80">
+          <ul className="divide-y divide-gray-100 ">
             {paged.map((u) => {
               const isSelected = selectedUser?.id === u.id;
               const isChecked = selectedIds.includes(u.id);
@@ -504,8 +504,8 @@ export const UsersTab: React.FC<Props> = ({
                   key={u.id}
                   className={`flex items-center gap-3 px-4 py-3 transition-colors ${
                     isSelected
-                      ? 'bg-blue-50/80 dark:bg-blue-500/15'
-                      : 'hover:bg-gray-50 dark:hover:bg-[#F1F3F5]/[0.03]'
+                      ? 'bg-blue-50/80 '
+                      : 'hover:bg-gray-50 '
                   }`}
                 >
                   {canManageAccess && (
@@ -528,7 +528,7 @@ export const UsersTab: React.FC<Props> = ({
                       <Avatar name={u.fullName} size={34} />
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[13.5px] font-semibold text-gray-900 dark:text-white truncate">
+                          <span className="text-[13.5px] font-semibold text-gray-900  truncate">
                             {u.fullName}
                           </span>
                           <Badge tone={u.status === 'active' ? 'success' : 'error'}>
@@ -540,13 +540,13 @@ export const UsersTab: React.FC<Props> = ({
                             </Badge>
                           )}
                         </div>
-                        <p className="text-[11.5px] text-gray-600 dark:text-gray-400 truncate">
+                        <p className="text-[11.5px] text-gray-600  truncate">
                           @{u.username} · {u.email}
                         </p>
                         {canSeeAllCustomers && (
-                          <p className="text-[10.5px] text-gray-600 dark:text-gray-400 truncate mt-0.5">
+                          <p className="text-[10.5px] text-gray-600  truncate mt-0.5">
                             Owner:{' '}
-                            <span className={assignedStaff?.status === 'disabled' ? 'text-amber-600 font-medium' : 'text-gray-600 dark:text-gray-300 font-medium'}>
+                            <span className={assignedStaff?.status === 'disabled' ? 'text-amber-600 font-medium' : 'text-gray-600  font-medium'}>
                               {ownerLabel(u.ownerAdminId)}
                             </span>
                           </p>
@@ -554,10 +554,10 @@ export const UsersTab: React.FC<Props> = ({
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-[13px] font-semibold text-gray-900 dark:text-white tabular-nums">
+                      <p className="text-[13px] font-semibold text-gray-900  tabular-nums">
                         {fmtMoneyFull(u.depositBalance)}
                       </p>
-                      <p className="text-[11px] text-gray-600 dark:text-gray-400 tabular-nums">
+                      <p className="text-[11px] text-gray-600  tabular-nums">
                         {u.accountCount} accts · Card {fmtMoneyFull(u.cardBalance)}
                         {(u.retirementBalance ?? 0) > 0 ? ` · 401(k) ${fmtMoneyFull(u.retirementBalance)}` : ''}
                       </p>
@@ -597,7 +597,7 @@ export const UsersTab: React.FC<Props> = ({
                   <Avatar name={selectedUser.fullName} size={48} />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-[16px] font-bold text-gray-900 dark:text-white">
+                      <h2 className="text-[16px] font-bold text-gray-900 ">
                         {selectedUser.fullName}
                       </h2>
                       <Badge tone={selectedUser.status === 'suspended' ? 'error' : 'success'}>
@@ -612,7 +612,7 @@ export const UsersTab: React.FC<Props> = ({
                         <Badge tone="primary">VantageScore {selectedUser.credit.score}</Badge>
                       )}
                     </div>
-                    <p className="text-[12.5px] text-gray-600 dark:text-gray-400 mt-0.5">
+                    <p className="text-[12.5px] text-gray-600  mt-0.5">
                       @{selectedUser.username} · {selectedUser.email} · Enrolled{' '}
                       {fmtDateShort(selectedUser.createdAt)}
                     </p>
@@ -704,12 +704,12 @@ export const UsersTab: React.FC<Props> = ({
 
               {/* Super Admin Owner Assignment Strip */}
               {canAssignOwners && (
-                <div className="mt-4 pt-3.5 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-3">
+                <div className="mt-4 pt-3.5 border-t border-gray-100  flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-[11.5px] font-semibold text-gray-700 dark:text-gray-200">
+                    <p className="text-[11.5px] font-semibold text-gray-700 ">
                       Assigned Staff Owner
                     </p>
-                    <p className="text-[11px] text-gray-600 dark:text-gray-400">
+                    <p className="text-[11px] text-gray-600 ">
                       {isLinkedAdmin
                         ? 'Linked staff customer profiles stay assigned to Super admin so other limited admins cannot alter their credentials.'
                         : 'Controls which staff administrator or auditor can view and manage this customer.'}
@@ -746,10 +746,10 @@ export const UsersTab: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('accounts')}
-                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
+                  className="text-left rounded-xl border border-gray-200  p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
                 >
-                  <p className="text-[11px] text-gray-600 dark:text-gray-400">Deposits</p>
-                  <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
+                  <p className="text-[11px] text-gray-600 ">Deposits</p>
+                  <p className="mt-0.5 text-[15px] font-bold text-gray-900  tabular-nums">
                     {fmtMoneyFull(selectedTotals.deposits)}
                   </p>
                   <p className="text-[11px] text-[#2D5B83] mt-0.5">
@@ -759,10 +759,10 @@ export const UsersTab: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('accounts')}
-                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
+                  className="text-left rounded-xl border border-gray-200  p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
                 >
-                  <p className="text-[11px] text-gray-600 dark:text-gray-400">Card Balances</p>
-                  <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
+                  <p className="text-[11px] text-gray-600 ">Card Balances</p>
+                  <p className="mt-0.5 text-[15px] font-bold text-gray-900  tabular-nums">
                     {fmtMoneyFull(selectedTotals.cards)}
                   </p>
                   <p className="text-[11px] text-gray-600 mt-0.5">
@@ -772,10 +772,10 @@ export const UsersTab: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('transactions')}
-                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
+                  className="text-left rounded-xl border border-gray-200  p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
                 >
-                  <p className="text-[11px] text-gray-600 dark:text-gray-400">Ledger Entries</p>
-                  <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
+                  <p className="text-[11px] text-gray-600 ">Ledger Entries</p>
+                  <p className="mt-0.5 text-[15px] font-bold text-gray-900  tabular-nums">
                     {selectedTotals.txCount.toLocaleString()}
                   </p>
                   <p className="text-[11px] text-[#2D5B83] mt-0.5">Open ledger →</p>
@@ -783,10 +783,10 @@ export const UsersTab: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('accounts')}
-                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
+                  className="text-left rounded-xl border border-gray-200  p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
                 >
-                  <p className="text-[11px] text-gray-600 dark:text-gray-400">401(k) Retirement</p>
-                  <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
+                  <p className="text-[11px] text-gray-600 ">401(k) Retirement</p>
+                  <p className="mt-0.5 text-[15px] font-bold text-gray-900  tabular-nums">
                     {fmtMoneyFull(selectedTotals.retirement)}
                   </p>
                   <p className="text-[11px] text-[#2D5B83] mt-0.5">
@@ -798,10 +798,10 @@ export const UsersTab: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('operations')}
-                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
+                  className="text-left rounded-xl border border-gray-200  p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
                 >
-                  <p className="text-[11px] text-gray-600 dark:text-gray-400">Schedules &amp; Disputes</p>
-                  <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
+                  <p className="text-[11px] text-gray-600 ">Schedules &amp; Disputes</p>
+                  <p className="mt-0.5 text-[15px] font-bold text-gray-900  tabular-nums">
                     {(selectedUser.scheduledPayments || []).length} / {(selectedUser.disputes || []).length}
                   </p>
                   <p className="text-[11px] text-[#2D5B83] mt-0.5">Manage ops →</p>
@@ -821,7 +821,7 @@ export const UsersTab: React.FC<Props> = ({
               )}
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                 <label className="block">
-                  <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                  <span className="block text-[11px] font-medium text-gray-600  mb-1">
                     Start Date
                   </span>
                   <TextInput
@@ -831,7 +831,7 @@ export const UsersTab: React.FC<Props> = ({
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                  <span className="block text-[11px] font-medium text-gray-600  mb-1">
                     End Date{throughToday ? ' (present day)' : ''}
                   </span>
                   <TextInput
@@ -843,7 +843,7 @@ export const UsersTab: React.FC<Props> = ({
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                  <span className="block text-[11px] font-medium text-gray-600  mb-1">
                     Cadence
                   </span>
                   <SelectInput
@@ -858,7 +858,7 @@ export const UsersTab: React.FC<Props> = ({
                   </SelectInput>
                 </label>
                 <label className="block">
-                  <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                  <span className="block text-[11px] font-medium text-gray-600  mb-1">
                     Events / Period (1–5)
                   </span>
                   <TextInput
@@ -870,7 +870,7 @@ export const UsersTab: React.FC<Props> = ({
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                  <span className="block text-[11px] font-medium text-gray-600  mb-1">
                     Account
                   </span>
                   <SelectInput
@@ -914,27 +914,27 @@ export const UsersTab: React.FC<Props> = ({
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <label className="inline-flex items-center gap-2 text-[12px] text-gray-600 dark:text-gray-300 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-[12px] text-gray-600  cursor-pointer">
                   <Checkbox checked={throughToday} onChange={(e) => setThroughToday(e.target.checked)} />
                   Through present day ({fmtDateShort(todayIso)})
                 </label>
-                <label className="inline-flex items-center gap-2 text-[12px] text-gray-600 dark:text-gray-300 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-[12px] text-gray-600  cursor-pointer">
                   <Checkbox checked={randomizeHistory} onChange={(e) => setRandomizeHistory(e.target.checked)} />
                   Randomise timing, amounts &amp; merchants
                 </label>
-                <span className="text-[11.5px] text-gray-600 dark:text-gray-400 tabular-nums">
+                <span className="text-[11.5px] text-gray-600  tabular-nums">
                   {estimatedEvents === 0
                     ? 'Pick a start date on or before the end date.'
                     : `≈ ${estimatedEvents.toLocaleString()} events from ${fmtDateShort(activityStart)} to ${fmtDateShort(effectiveEndDate)}`}
                 </span>
                 {estimatedEvents > 25000 && (
-                  <span className="text-[11.5px] font-medium text-amber-700 dark:text-amber-400">
+                  <span className="text-[11.5px] font-medium text-amber-700 ">
                     Large backfill — this can take a few seconds.
                   </span>
                 )}
               </div>
               {!canGenerateActivity && (
-                <p className="mt-3 text-[12px] text-amber-700 dark:text-amber-400">
+                <p className="mt-3 text-[12px] text-amber-700 ">
                   Your administrator role does not include activity generation. Ask the super administrator to enable it in
                   Settings &amp; backup → Staff directory.
                 </p>
@@ -944,23 +944,23 @@ export const UsersTab: React.FC<Props> = ({
 
             {/* Profile Editor + Full JSON Record Studio */}
             <Card className="p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-200 dark:border-gray-800">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-200 ">
                 <div>
-                  <h3 className="text-[15.5px] font-semibold text-gray-900 dark:text-white">
+                  <h3 className="text-[15.5px] font-semibold text-gray-900 ">
                     Customer Record &amp; Credentials Studio
                   </h3>
-                  <p className="text-[12px] text-gray-600 dark:text-gray-400">
+                  <p className="text-[12px] text-gray-600 ">
                     Edit identity, VantageScore, password, or full raw JSON simulator record (accounts, rewards, investments, budgets)
                   </p>
                 </div>
-                <div className="inline-flex rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-white/5 p-0.5">
+                <div className="inline-flex rounded-lg border border-gray-200  bg-gray-50  p-0.5">
                   <button
                     type="button"
                     onClick={() => setStudioMode('quick')}
                     className={`px-3 py-1 rounded-md text-[12px] font-semibold cursor-pointer ${
                       studioMode === 'quick'
-                        ? 'bg-[#F1F3F5] dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
-                        : 'text-gray-600 dark:text-gray-400'
+                        ? 'bg-[#F1F3F5]  text-[#2D5B83]  shadow-xs'
+                        : 'text-gray-600 '
                     }`}
                   >
                     Form Controls
@@ -970,8 +970,8 @@ export const UsersTab: React.FC<Props> = ({
                     onClick={() => setStudioMode('json')}
                     className={`px-3 py-1 rounded-md text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer ${
                       studioMode === 'json'
-                        ? 'bg-[#F1F3F5] dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
-                        : 'text-gray-600 dark:text-gray-400'
+                        ? 'bg-[#F1F3F5]  text-[#2D5B83]  shadow-xs'
+                        : 'text-gray-600 '
                     }`}
                   >
                     <Code2 className="w-3.5 h-3.5" />
@@ -984,7 +984,7 @@ export const UsersTab: React.FC<Props> = ({
                 <div className="mt-4 space-y-5">
                   <form onSubmit={handleQuickProfileSave} className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <label className="block">
-                      <span className="block text-[11.5px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                      <span className="block text-[11.5px] font-medium text-gray-600  mb-1">
                         Full Name
                       </span>
                       <TextInput
@@ -994,7 +994,7 @@ export const UsersTab: React.FC<Props> = ({
                       />
                     </label>
                     <label className="block">
-                      <span className="block text-[11.5px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                      <span className="block text-[11.5px] font-medium text-gray-600  mb-1">
                         Username {isLinkedAdmin ? '(locked — linked admin)' : ''}
                       </span>
                       <TextInput
@@ -1005,7 +1005,7 @@ export const UsersTab: React.FC<Props> = ({
                       />
                     </label>
                     <label className="block">
-                      <span className="block text-[11.5px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                      <span className="block text-[11.5px] font-medium text-gray-600  mb-1">
                         Email Address
                       </span>
                       <TextInput
@@ -1016,7 +1016,7 @@ export const UsersTab: React.FC<Props> = ({
                       />
                     </label>
                     <label className="block">
-                      <span className="block text-[11.5px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                      <span className="block text-[11.5px] font-medium text-gray-600  mb-1">
                         Phone Number
                       </span>
                       <TextInput
@@ -1028,7 +1028,7 @@ export const UsersTab: React.FC<Props> = ({
                       />
                     </label>
                     <label className="block">
-                      <span className="block text-[11.5px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                      <span className="block text-[11.5px] font-medium text-gray-600  mb-1">
                         Address
                       </span>
                       <TextInput
@@ -1039,7 +1039,7 @@ export const UsersTab: React.FC<Props> = ({
                       />
                     </label>
                     <label className="block sm:col-span-2">
-                      <span className="block text-[11.5px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                      <span className="block text-[11.5px] font-medium text-gray-600  mb-1">
                         Suspension Login Error Message (shown if user is suspended)
                       </span>
                       <div className="space-y-1.5">
@@ -1072,7 +1072,7 @@ export const UsersTab: React.FC<Props> = ({
                       </div>
                     </label>
                     <label className="block">
-                      <span className="block text-[11.5px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                      <span className="block text-[11.5px] font-medium text-gray-600  mb-1">
                         Test Credit Score (300–850)
                       </span>
                       <TextInput
@@ -1092,12 +1092,12 @@ export const UsersTab: React.FC<Props> = ({
                   </form>
 
                   {/* Password Reset Subpanel */}
-                  <div className="pt-4 border-t border-gray-200 dark:border-gray-800">
-                    <p className="text-[13px] font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-1.5">
+                  <div className="pt-4 border-t border-gray-200 ">
+                    <p className="text-[13px] font-semibold text-gray-800  flex items-center gap-1.5">
                       <KeyRound className="w-4 h-4 text-[#2D5B83]" />
                       Reset Customer Password
                     </p>
-                    <p className="text-[11.5px] text-gray-600 dark:text-gray-400 mt-0.5">
+                    <p className="text-[11.5px] text-gray-600  mt-0.5">
                       {isLinkedAdmin
                         ? 'Linked staff account: requires at least 10 characters and immediately revokes both customer and administrator sessions.'
                         : 'Sets a new password (8+ characters) and immediately revokes active customer sessions.'}
@@ -1131,7 +1131,7 @@ export const UsersTab: React.FC<Props> = ({
                     onChange={(e) => onChangeUserJson(e.target.value)}
                     rows={16}
                     spellCheck={false}
-                    className="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-950 text-emerald-300 font-mono text-[12px] leading-relaxed p-4 outline-none focus:border-[#2D5B83]"
+                    className="w-full rounded-xl border border-gray-300  bg-gray-950 text-emerald-300 font-mono text-[12px] leading-relaxed p-4 outline-none focus:border-[#2D5B83]"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex gap-2">
@@ -1176,11 +1176,11 @@ export const UsersTab: React.FC<Props> = ({
         }
       >
         <form onSubmit={handleCreateSubmit} className="space-y-3.5">
-          <p className="text-[12.5px] text-gray-600 dark:text-gray-400">
+          <p className="text-[12.5px] text-gray-600 ">
             Creates an empty test customer profile. Add checking, savings, cards, loans, or simulated transaction history in Accounts &amp; cards after creation.
           </p>
           <label className="block">
-            <span className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <span className="block text-[12px] font-medium text-gray-700  mb-1">
               Username (4–32 chars)
             </span>
             <TextInput
@@ -1191,7 +1191,7 @@ export const UsersTab: React.FC<Props> = ({
             />
           </label>
           <label className="block">
-            <span className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <span className="block text-[12px] font-medium text-gray-700  mb-1">
               Full Name
             </span>
             <TextInput
@@ -1202,7 +1202,7 @@ export const UsersTab: React.FC<Props> = ({
             />
           </label>
           <label className="block">
-            <span className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <span className="block text-[12px] font-medium text-gray-700  mb-1">
               Email Address
             </span>
             <TextInput
@@ -1214,7 +1214,7 @@ export const UsersTab: React.FC<Props> = ({
             />
           </label>
           <label className="block">
-            <span className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <span className="block text-[12px] font-medium text-gray-700  mb-1">
               Phone Number (optional)
             </span>
             <TextInput
@@ -1226,7 +1226,7 @@ export const UsersTab: React.FC<Props> = ({
             />
           </label>
           <label className="block">
-            <span className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <span className="block text-[12px] font-medium text-gray-700  mb-1">
               Initial Password (8+ chars)
             </span>
             <TextInput
@@ -1238,7 +1238,7 @@ export const UsersTab: React.FC<Props> = ({
           </label>
           {canAssignOwners && (
             <label className="block">
-              <span className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <span className="block text-[12px] font-medium text-gray-700  mb-1">
                 Assigned Staff Owner
               </span>
               <SelectInput
@@ -1281,12 +1281,12 @@ export const UsersTab: React.FC<Props> = ({
           </>
         }
       >
-        <div className="space-y-3.5 text-[13px] text-gray-600 dark:text-gray-300">
+        <div className="space-y-3.5 text-[13px] text-gray-600 ">
           <p>
             Link <strong>@{selectedUser?.username}</strong> to a staff console identity. Their personal customer banking profile, accounts, and password stay intact and stay synchronized.
           </p>
           <label className="block">
-            <span className="block text-[12px] font-medium text-gray-700 dark:text-gray-200 mb-1">
+            <span className="block text-[12px] font-medium text-gray-700  mb-1">
               Staff Role
             </span>
             <SelectInput
@@ -1332,19 +1332,19 @@ export const UsersTab: React.FC<Props> = ({
           </>
         }
       >
-        <div className="space-y-3.5 text-[13px] text-gray-600 dark:text-gray-300">
+        <div className="space-y-3.5 text-[13px] text-gray-600 ">
           <p>
             This immediately removes administrator access for{' '}
             <strong>@{selectedUser?.username}</strong>. They are signed out of the staff console and can only use their personal Citizens banking profile — same password, balances, and messages. They cannot open /admin, see other customers, or keep any staff powers.
           </p>
           {(linkedAdminRecord?.customerCount || 0) > 0 && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50/70 dark:bg-amber-500/10 dark:border-amber-500/30 p-3 space-y-2">
-              <p className="text-[12px] font-semibold text-amber-800 dark:text-amber-300">
+            <div className="rounded-xl border border-amber-200 bg-amber-50/70   p-3 space-y-2">
+              <p className="text-[12px] font-semibold text-amber-800 ">
                 This administrator currently owns {linkedAdminRecord?.customerCount} customer
                 {linkedAdminRecord?.customerCount === 1 ? '' : 's'}.
               </p>
               <label className="block">
-                <span className="block text-[11.5px] font-medium text-gray-700 dark:text-gray-200 mb-1">
+                <span className="block text-[11.5px] font-medium text-gray-700  mb-1">
                   Reassign those customers to:
                 </span>
                 <SelectInput
@@ -1395,7 +1395,7 @@ export const UsersTab: React.FC<Props> = ({
           </>
         }
       >
-        <p className="text-[13px] text-gray-600 dark:text-gray-300">
+        <p className="text-[13px] text-gray-600 ">
           This permanently removes <strong>{selectedIds.length}</strong> test customer profiles and their accounts. Type{' '}
           <code className="font-mono font-bold text-[#F04438]">DELETE SELECTED USERS</code> to confirm:
         </p>
@@ -1432,7 +1432,7 @@ export const UsersTab: React.FC<Props> = ({
       >
         <div className="flex items-start gap-3">
           <ShieldAlert className="w-5 h-5 text-[#F04438] shrink-0 mt-0.5" />
-          <p className="text-[13px] text-gray-600 dark:text-gray-300">
+          <p className="text-[13px] text-gray-600 ">
             Permanently delete test profile <strong>{selectedUser?.fullName}</strong> (@
             {selectedUser?.username}) and all attached accounts, transactions, and sessions?
           </p>

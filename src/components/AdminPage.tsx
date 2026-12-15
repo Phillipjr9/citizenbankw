@@ -3062,7 +3062,7 @@ export const AdminPage: React.FC<{
       >
         <div className="space-y-3">
           {linkedUserId && (
-            <p className="text-xs text-blue-700 dark:text-blue-300">
+            <p className="text-xs text-blue-700 ">
               Your account is linked to a personal Citizens banking profile. Changing your password updates both views and signs out all active sessions.
             </p>
           )}
@@ -3098,7 +3098,7 @@ export const AdminPage: React.FC<{
             onChange={(e) => setQuickSearchQuery(e.target.value)}
             placeholder="Search by name, @username, email, phone, account mask, or routing/account #..."
           />
-          <div className="max-h-72 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+          <div className="max-h-72 overflow-y-auto divide-y divide-gray-100  border border-gray-200  rounded-lg">
             {(() => {
               const q = quickSearchQuery.trim().toLowerCase();
               const matchedUsers = users.filter((u) => {
@@ -3123,10 +3123,10 @@ export const AdminPage: React.FC<{
                     void selectUserAndMaybeGo(u.id, 'users');
                     setQuickSearchOpen(false);
                   }}
-                  className="w-full text-left px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-[#F1F3F5]/[0.04] flex items-center justify-between gap-2 cursor-pointer"
+                  className="w-full text-left px-3 py-2.5 hover:bg-gray-50  flex items-center justify-between gap-2 cursor-pointer"
                 >
                   <div>
-                    <p className="text-xs font-semibold text-gray-900 dark:text-white">
+                    <p className="text-xs font-semibold text-gray-900 ">
                       {u.fullName} <span className="text-gray-600 font-normal">@{u.username}</span>
                     </p>
                     <p className="text-[11px] text-gray-600">
@@ -3168,7 +3168,7 @@ export const AdminPage: React.FC<{
         }
       >
         <div className="space-y-3">
-          <p className="text-xs text-gray-600 dark:text-gray-300">
+          <p className="text-xs text-gray-600 ">
             Customers assigned to your account see this support email and phone number inside their Citizens Message Center.
           </p>
           <label className="block">

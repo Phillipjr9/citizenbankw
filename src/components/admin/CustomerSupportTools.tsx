@@ -90,7 +90,7 @@ export const CustomerSupportTools: React.FC<Props> = ({
         <section className="space-y-2">
           <h3 className="text-[11px] font-bold uppercase tracking-wider text-gray-600">Assigned staff</h3>
           {linkedAdmin ? (
-            <p className="text-xs text-gray-600 dark:text-gray-300">
+            <p className="text-xs text-gray-600 ">
               Linked administrator account ({linkedAdmin.role === 'auditor' ? 'Auditor' : 'Admin'}). Managed exclusively by Super admin.
             </p>
           ) : (
@@ -128,7 +128,7 @@ export const CustomerSupportTools: React.FC<Props> = ({
         {notes.length === 0 && <p className="text-xs text-gray-600">No notes yet.</p>}
         <div className="max-h-48 space-y-2 overflow-auto">
           {notes.map((n) => (
-            <div key={n.id} className="rounded-lg border border-gray-200 p-2 text-xs dark:border-gray-700">
+            <div key={n.id} className="rounded-lg border border-gray-200 p-2 text-xs ">
               <b>{n.author}</b> · {new Date(n.createdAt).toLocaleString()}
               <p className="mt-1 whitespace-pre-wrap">{n.text}</p>
             </div>

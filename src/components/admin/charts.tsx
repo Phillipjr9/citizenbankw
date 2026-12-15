@@ -173,8 +173,8 @@ export const AreaChart: React.FC<{
 
       {gridVals.map((v) => (
         <g key={v}>
-          <line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke="currentColor" className="text-gray-200 dark:text-gray-700/60" strokeWidth="1" />
-          <text x={padL - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="currentColor" className="text-gray-600 dark:text-gray-400">
+          <line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke="currentColor" className="text-gray-200 " strokeWidth="1" />
+          <text x={padL - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="currentColor" className="text-gray-600 ">
             {valueFmt(v)}
           </text>
         </g>
@@ -182,7 +182,7 @@ export const AreaChart: React.FC<{
 
       {data.map((d, i) =>
         i % labelEvery === 0 || i === data.length - 1 ? (
-          <text key={d.label + i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="currentColor" className="text-gray-600 dark:text-gray-400">
+          <text key={d.label + i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="currentColor" className="text-gray-600 ">
             {d.label}
           </text>
         ) : null
@@ -195,16 +195,16 @@ export const AreaChart: React.FC<{
 
       {hover !== null && tip && (
         <g>
-          <line x1={tipX} x2={tipX} y1={padT} y2={padT + plotH} stroke="currentColor" className="text-gray-300 dark:text-gray-400" strokeWidth="1" strokeDasharray="4 3" />
+          <line x1={tipX} x2={tipX} y1={padT} y2={padT + plotH} stroke="currentColor" className="text-gray-300 " strokeWidth="1" strokeDasharray="4 3" />
           <circle cx={tipX} cy={y(tip.a)} r="4.5" fill={aColor} stroke="#fff" strokeWidth="2" />
           <circle cx={tipX} cy={y(tip.b)} r="4.5" fill={bColor} stroke="#fff" strokeWidth="2" />
           <g transform={`translate(${tipFlip ? tipX - 158 : tipX + 12}, ${padT + 6})`}>
-            <rect width="146" height="62" rx="8" className="fill-white dark:fill-gray-900" strokeWidth="1" style={{ stroke: 'rgba(120,130,150,0.35)' }} />
-            <text x="10" y="18" fontSize="11" fontWeight="600" fill="currentColor" className="text-gray-700 dark:text-gray-200">{tip.label}</text>
+            <rect width="146" height="62" rx="8" className="fill-white " strokeWidth="1" style={{ stroke: 'rgba(120,130,150,0.35)' }} />
+            <text x="10" y="18" fontSize="11" fontWeight="600" fill="currentColor" className="text-gray-700 ">{tip.label}</text>
             <circle cx="14" cy="32" r="4" fill={aColor} />
-            <text x="24" y="36" fontSize="11" fill="currentColor" className="text-gray-600 dark:text-gray-400">{aLabel}: {valueFmt(tip.a)}</text>
+            <text x="24" y="36" fontSize="11" fill="currentColor" className="text-gray-600 ">{aLabel}: {valueFmt(tip.a)}</text>
             <circle cx="14" cy="48" r="4" fill={bColor} />
-            <text x="24" y="52" fontSize="11" fill="currentColor" className="text-gray-600 dark:text-gray-400">{bLabel}: {valueFmt(tip.b)}</text>
+            <text x="24" y="52" fontSize="11" fill="currentColor" className="text-gray-600 ">{bLabel}: {valueFmt(tip.b)}</text>
           </g>
         </g>
       )}
@@ -252,8 +252,8 @@ export const BarChart: React.FC<{
       </defs>
       {gridVals.map((v) => (
         <g key={v}>
-          <line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke="currentColor" className="text-gray-200 dark:text-gray-700/60" strokeWidth="1" />
-          <text x={padL - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="currentColor" className="text-gray-600 dark:text-gray-400">
+          <line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke="currentColor" className="text-gray-200 " strokeWidth="1" />
+          <text x={padL - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="currentColor" className="text-gray-600 ">
             {valueFmt(v)}
           </text>
         </g>
@@ -275,17 +275,17 @@ export const BarChart: React.FC<{
               className="transition-opacity"
             />
             {(i % 2 === 0 || i === data.length - 1) && (
-              <text x={cx} y={H - 8} textAnchor="middle" fontSize="11" fill="currentColor" className="text-gray-600 dark:text-gray-400">
+              <text x={cx} y={H - 8} textAnchor="middle" fontSize="11" fill="currentColor" className="text-gray-600 ">
                 {d.label}
               </text>
             )}
             {hover === i && (
               <g transform={`translate(${Math.min(Math.max(cx - 62, padL), W - padR - 124)}, ${Math.max(y(d.value) - 52, 4)})`}>
-                <rect width="124" height="42" rx="8" className="fill-white dark:fill-gray-900" style={{ stroke: 'rgba(120,130,150,0.35)' }} />
-                <text x="10" y="17" fontSize="11" fontWeight="600" fill="currentColor" className="text-gray-700 dark:text-gray-200">
+                <rect width="124" height="42" rx="8" className="fill-white " style={{ stroke: 'rgba(120,130,150,0.35)' }} />
+                <text x="10" y="17" fontSize="11" fontWeight="600" fill="currentColor" className="text-gray-700 ">
                   {valueFmt(d.value)}
                 </text>
-                <text x="10" y="33" fontSize="10.5" fill="currentColor" className="text-gray-600 dark:text-gray-400">
+                <text x="10" y="33" fontSize="10.5" fill="currentColor" className="text-gray-600 ">
                   {d.meta || d.label}
                 </text>
               </g>
@@ -321,7 +321,7 @@ export const DonutChart: React.FC<{
     <div className="flex flex-col sm:flex-row items-center gap-6">
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg viewBox="0 0 190 190" width={size} height={size} role="img" aria-label="Donut chart">
-          <circle cx="95" cy="95" r={r} fill="none" strokeWidth="22" className="stroke-gray-100 dark:stroke-gray-800" />
+          <circle cx="95" cy="95" r={r} fill="none" strokeWidth="22" className="stroke-gray-100 " />
           {slices.map((s, i) => {
             const frac = s.value / total;
             const dash = Math.max(0, frac * c - 3);
@@ -350,13 +350,13 @@ export const DonutChart: React.FC<{
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
           {hover !== null ? (
             <>
-              <span className="text-xl font-bold text-gray-800 dark:text-white/90">{slices[hover].value}</span>
-              <span className="text-[11px] text-gray-600 dark:text-gray-400 max-w-[90px] leading-tight">{slices[hover].label}</span>
+              <span className="text-xl font-bold text-gray-800 ">{slices[hover].value}</span>
+              <span className="text-[11px] text-gray-600  max-w-[90px] leading-tight">{slices[hover].label}</span>
             </>
           ) : (
             <>
-              <span className="text-xl font-bold text-gray-800 dark:text-white/90">{centerValue}</span>
-              <span className="text-[11px] text-gray-600 dark:text-gray-400">{centerLabel}</span>
+              <span className="text-xl font-bold text-gray-800 ">{centerValue}</span>
+              <span className="text-[11px] text-gray-600 ">{centerLabel}</span>
             </>
           )}
         </div>
@@ -365,14 +365,14 @@ export const DonutChart: React.FC<{
         {slices.map((s, i) => (
           <li
             key={s.label}
-            className={`flex items-center gap-2.5 text-[12.5px] rounded-lg px-2 py-1 -mx-2 transition-colors ${hover === i ? 'bg-gray-50 dark:bg-white/5' : ''}`}
+            className={`flex items-center gap-2.5 text-[12.5px] rounded-lg px-2 py-1 -mx-2 transition-colors ${hover === i ? 'bg-gray-50 ' : ''}`}
             onMouseEnter={() => setHover(i)}
             onMouseLeave={() => setHover(null)}
           >
             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
-            <span className="text-gray-600 dark:text-gray-300 truncate flex-1">{s.label}</span>
-            <span className="font-semibold text-gray-800 dark:text-white/90 tabular-nums">{s.value}</span>
-            <span className="text-gray-600 dark:text-gray-400 tabular-nums w-[42px] text-right">{Math.round((s.value / total) * 100)}%</span>
+            <span className="text-gray-600  truncate flex-1">{s.label}</span>
+            <span className="font-semibold text-gray-800  tabular-nums">{s.value}</span>
+            <span className="text-gray-600  tabular-nums w-[42px] text-right">{Math.round((s.value / total) * 100)}%</span>
           </li>
         ))}
       </ul>
@@ -416,20 +416,20 @@ export const RadialGauge: React.FC<{
             <stop offset="100%" stopColor="#12B76A" />
           </linearGradient>
         </defs>
-        <path d={arc(startAngle, startAngle + sweep)} fill="none" strokeWidth="14" strokeLinecap="round" className="stroke-gray-100 dark:stroke-gray-800" />
+        <path d={arc(startAngle, startAngle + sweep)} fill="none" strokeWidth="14" strokeLinecap="round" className="stroke-gray-100 " />
         {clamped > 0 && (
           <path d={arc(startAngle, Math.max(valueEnd, startAngle + 0.1))} fill="none" stroke={`url(#gauge-${gid})`} strokeWidth="14" strokeLinecap="round" />
         )}
-        <text x="100" y="98" textAnchor="middle" fontSize="30" fontWeight="700" fill="currentColor" className="text-gray-800 dark:text-white/90">
+        <text x="100" y="98" textAnchor="middle" fontSize="30" fontWeight="700" fill="currentColor" className="text-gray-800 ">
           {Math.round(clamped)}%
         </text>
-        <text x="100" y="120" textAnchor="middle" fontSize="11.5" fill="currentColor" className="text-gray-600 dark:text-gray-400">
+        <text x="100" y="120" textAnchor="middle" fontSize="11.5" fill="currentColor" className="text-gray-600 ">
           of target
         </text>
       </svg>
       <div className="text-center -mt-2">
-        <p className="text-[13px] font-semibold text-gray-700 dark:text-gray-200">{label}</p>
-        {sub && <p className="text-[12px] text-gray-600 dark:text-gray-400 mt-0.5">{sub}</p>}
+        <p className="text-[13px] font-semibold text-gray-700 ">{label}</p>
+        {sub && <p className="text-[12px] text-gray-600  mt-0.5">{sub}</p>}
       </div>
     </div>
   );
