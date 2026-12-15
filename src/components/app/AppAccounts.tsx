@@ -229,7 +229,7 @@ export default function AppAccounts({
                       aria-label={`${account.name}, ${account.masked}, balance ${money(account.available)}`}
                     >
                       <span className="racc-name">
-                        {account.name}
+                        <span className="racc-name-label">{account.name}</span>
                         <small>{account.masked}</small>
                       </span>
                       <span className="racc-bal">

@@ -1424,12 +1424,8 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                                 }
                               : {}),
                             mask: draft.mask.length === 4 ? draft.mask : account.mask,
-                            ...(draft.routingNumber.trim()
-                              ? { routingNumber: draft.routingNumber.trim() }
-                              : {}),
-                            ...(draft.accountNumber.trim()
-                              ? { accountNumber: draft.accountNumber.trim() }
-                              : {}),
+                            routingNumber: draft.routingNumber.trim(),
+                            accountNumber: draft.accountNumber.trim(),
                             balance: Number(draft.balance),
                             creditLimit:
                               draft.creditLimit === '' ? null : Number(draft.creditLimit),

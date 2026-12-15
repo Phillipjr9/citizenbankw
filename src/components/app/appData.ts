@@ -51,6 +51,7 @@ export type AppAccount = {
   name: string;
   masked: string;
   accountNumber: string;
+  routingNumber?: string;
   type: string;
   group: string;
   available: number;

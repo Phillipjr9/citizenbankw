@@ -2042,6 +2042,12 @@ section[id], div[id] { scroll-margin-top: 16px; }
   .rdash-menu-fab { display: none; }
   .rdash-drawer { left: 0; width: min(82vw, 292px); }
   .rloc-name, .racc-name, .acc-title { font-size: 17px; }
+  .racc-name { flex-direction: row; align-items: baseline; gap: 6px; white-space: nowrap; }
+  .racc-name-label { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .racc-name small { flex: 0 0 auto; white-space: nowrap; font-size: 14px; }
+  .al-left { flex-direction: row; align-items: baseline; gap: 6px; min-width: 0; }
+  .al-name { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .al-masked { flex: 0 0 auto; white-space: nowrap; font-size: 14px; }
   .rloc-address, .rloc-phone { font-size: 14.5px; }
 }
 /* ==================================================================

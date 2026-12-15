@@ -81,9 +81,14 @@ try {
     token: login.token,
     method: 'POST',
     expected: 201,
-    body: { type: 'checking', name: 'Primary Checking', balance: 0, openedDate: '2020-04-15' },
+    body: { type: 'checking', name: 'Primary Checking', balance: 0, openedDate: '2020-04-15', routingNumber: '051501150', accountNumber: '1234567890123456' },
   });
   assert.equal(opened.account.openedDate, '2020-04-15', 'account opening date must accept a backdated date');
+  assert.equal(opened.account.routingNumber, '051501150', 'account should retain the configured routing number');
+  assert.equal(opened.account.accountNumber, '1234567890123456', 'account should retain its full account number');
+  const editedAccountNumbers = await request(`/api/admin/users/${created.user.id}/accounts/${opened.account.id}`, { token: login.token, method: 'PUT', body: { account: { routingNumber: '021000021', accountNumber: '1122334455667788' } } });
+  assert.equal(editedAccountNumbers.account.routingNumber, '021000021', 'admins can edit the account routing number');
+  assert.equal(editedAccountNumbers.account.accountNumber, '1122334455667788', 'admins can edit the full account number');
   const funded = await request(`/api/admin/users/${created.user.id}/transactions`, {
     token: login.token,
     method: 'POST',
@@ -181,6 +186,9 @@ try {
   await request('/api/admin/simulator-ledger', { token: customerLogin.token, expected: 401 });
   const customerIdentity = await request('/api/auth/me', { token: customerLogin.token });
   assert.equal(customerIdentity.user.id, customerLogin.user.id);
+  const customerChecking = customerIdentity.user.accounts.find((account) => account.id === opened.account.id);
+  assert.equal(customerChecking.accountNumber, '1122334455667788', 'authenticated customer account details include the configured full account number');
+  assert.equal(customerChecking.routingNumber, '021000021', 'authenticated customer account details include the configured routing number');
   await request('/api/auth/logout', { token: customerLogin.token, method: 'POST' });
   await request('/api/auth/me', { token: customerLogin.token, expected: 401 });
   console.log('Admin/customer API test passed: empty store, anonymous denial, root sign-in, customer creation, account opening, backdated posted funding and balance update, customer sign-in, identity, logout, and session revocation.');

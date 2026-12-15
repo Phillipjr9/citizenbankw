@@ -157,7 +157,7 @@ export default function AccountDetail({ account, accounts }: { account: AppAccou
           </div>
           <div>
             <dt>Routing number</dt>
-            <dd>051501150</dd>
+            <dd>{account.routingNumber || 'Not available'}</dd>
           </div>
           <div>
             <dt>Opened</dt>

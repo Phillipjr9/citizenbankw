@@ -18,7 +18,7 @@ import { DepositsScreen, MessagesScreen, ProfileScreen, SettingsScreen } from '.
 
 const EMPTY_SETTINGS: AppSettings = { lowBalance: false, largeTxn: false, depositAlerts: false, billReminders: false, fingerprint: false, faceId: false, twoStep: false };
 
-type ApiAccount = { id: string; name: string; type: string; mask?: string; balance: number; createdAt?: string; transactions?: Array<Record<string, unknown>> };
+type ApiAccount = { id: string; name: string; type: string; mask?: string; accountNumber?: string; routingNumber?: string; balance: number; createdAt?: string; transactions?: Array<Record<string, unknown>> };
 type ApiPayee = { id: string; name: string; accountNumber?: string; category?: string };
 type ApiCustomer = { id: string; username: string; fullName: string; email: string; phone?: string; address?: string; createdAt?: string; accounts: ApiAccount[]; payees?: ApiPayee[]; messages?: Array<Record<string, unknown>>; preferences?: Record<string, boolean> };
 
@@ -46,7 +46,7 @@ function mapCustomer(data: ApiCustomer) {
       return { id: String(txn.id || `${account.id}-${index}`), description: String(txn.description || type), amount: Number(txn.amount || 0), date, status, type };
     });
     const last4 = String(account.mask || '').replace(/\\D/g, '').slice(-4);
-    return { id: account.id, name: account.name, masked: last4 ? `x${last4}` : '', accountNumber: last4 ? `••••${last4}` : '', type, group: type === 'Checking' ? 'Checking Accounts' : type === 'Savings' ? 'Savings Accounts' : `${type} Accounts`, available: Number(account.balance || 0), current: Number(account.balance || 0), opened: account.createdAt ? new Date(account.createdAt).toLocaleDateString('en-US') : '', transactions };
+    return { id: account.id, name: account.name, masked: last4 ? `x${last4}` : '', accountNumber: String(account.accountNumber || (last4 ? `••••${last4}` : 'Not available')), routingNumber: String(account.routingNumber || ''), type, group: type === 'Checking' ? 'Checking Accounts' : type === 'Savings' ? 'Savings Accounts' : `${type} Accounts`, available: Number(account.balance || 0), current: Number(account.balance || 0), opened: account.createdAt ? new Date(account.createdAt).toLocaleDateString('en-US') : '', transactions };
   });
   const payees = data.payees || [];
   const messages: AppMessage[] = (data.messages || []).map((item, index) => ({ id: String(item.id || index), subject: String(item.subject || 'Secure message'), preview: String(item.preview || item.body || ''), body: String(item.body || ''), date: String(item.createdAt || item.date || ''), read: Boolean(item.readByCustomer ?? item.readAt ?? item.read), sender: String(item.sender || 'advisor'), senderName: String(item.senderName || ''), transactionLink: (item.transactionLink || null) as AppMessage['transactionLink'] }));

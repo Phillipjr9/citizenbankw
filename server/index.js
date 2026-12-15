@@ -3471,6 +3471,7 @@ async function handleApi(req, res, url) {
         if (patch.routingNumber !== undefined) {
           const r = cleanText(String(patch.routingNumber), 34).replace(/\s/g, '');
           if (r) next.routingNumber = r;
+          else delete next.routingNumber;
         }
         if (patch.accountNumber !== undefined) {
           const a = cleanText(String(patch.accountNumber), 34).replace(/\s/g, '');
@@ -3478,6 +3479,8 @@ async function handleApi(req, res, url) {
             next.accountNumber = a;
             const digits = a.replace(/\D/g, '');
             if (digits.length >= 4 && patch.mask === undefined) next.mask = digits.slice(-4);
+          } else {
+            delete next.accountNumber;
           }
         }
         if (patch.replacedAt !== undefined) next.replacedAt = String(patch.replacedAt);
