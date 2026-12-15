@@ -465,7 +465,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
             </div>
             <div className="divide-y divide-gray-100 max-h-[680px] overflow-y-auto dark:divide-gray-800">
               {list.length === 0 && (
-                <p className="px-5 py-8 text-center text-xs text-gray-500">No conversations match.</p>
+                <p className="px-5 py-8 text-center text-xs text-gray-600">No conversations match.</p>
               )}
               {list.map((t) => {
                 const isSelected = t.userId === activeUserId;
@@ -498,7 +498,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                               </span>
                             ) : null}
                           </span>
-                          <span className="shrink-0 text-[10px] text-gray-500">{relTime(t.lastMessageAt)}</span>
+                          <span className="shrink-0 text-[10px] text-gray-600">{relTime(t.lastMessageAt)}</span>
                         </div>
                         <p className="mt-0.5 truncate text-xs text-gray-600 dark:text-gray-400">
                           {last
@@ -507,7 +507,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                         </p>
                         <div className="mt-1 flex items-center gap-1.5">
                           {(isSuperAdmin || t.covering) && t.ownerName && (
-                            <span className="truncate text-[10px] text-gray-400">
+                            <span className="truncate text-[10px] text-gray-600">
                               {t.ownProfile
                                 ? `${t.linkedAdminName || t.ownerName} · chatting with their user profile`
                                 : t.covering
@@ -537,7 +537,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                 <div className="truncate text-sm font-bold text-gray-900 dark:text-white">
                   {selectedUser?.fullName || activeThread?.fullName || 'Select a customer'}
                 </div>
-                <div className="truncate text-[11px] text-gray-500">
+                <div className="truncate text-[11px] text-gray-600">
                   {activeThread ? `@${activeThread.username}` : 'Open a chat from the list'}
                   {activeThread?.email ? ` · ${activeThread.email}` : ''}
                   {activeThread?.ownProfile
@@ -558,7 +558,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                   type="button"
                   onClick={() => setDeskOpen((v) => !v)}
                   className={`inline-flex h-9 w-9 items-center justify-center rounded-full cursor-pointer ${
-                    deskOpen ? 'bg-[#EAF3FB] text-[#315F87]' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'
+                    deskOpen ? 'bg-[#EAF3FB] text-[#315F87]' : 'text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800'
                   }`}
                   aria-label={deskOpen ? 'Hide chat details' : 'Show chat details'}
                   aria-pressed={deskOpen}
@@ -588,16 +588,16 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                         className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-sm shadow-sm ${
                           mine
                             ? 'rounded-br-md bg-[#3F7194] text-white'
-                            : 'rounded-bl-md bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100'
+                            : 'rounded-bl-md bg-[#F1F3F5] text-gray-900 dark:bg-gray-800 dark:text-gray-100'
                         }`}
                       >
                         {m.subject && m.subject !== 'Support' && m.subject !== 'Account Inquiry' && (
-                          <div className={`mb-1 text-[10px] font-semibold uppercase tracking-wide ${mine ? 'text-white/80' : 'text-gray-500'}`}>
+                          <div className={`mb-1 text-[10px] font-semibold uppercase tracking-wide ${mine ? 'text-white/80' : 'text-gray-600'}`}>
                             {m.subject}
                           </div>
                         )}
                         <p className="whitespace-pre-line leading-relaxed">{m.body}</p>
-                        <div className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${mine ? 'text-white/75' : 'text-gray-400'}`}>
+                        <div className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${mine ? 'text-white/75' : 'text-gray-600'}`}>
                           <span>{bubbleTime(m.createdAt)}</span>
                           {mine && (m.readByCustomer
                             ? <CheckCheck className="h-3 w-3" />
@@ -610,7 +610,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
               )}
             </div>
 
-            <form onSubmit={handleSend} className="border-t border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
+            <form onSubmit={handleSend} className="border-t border-gray-200 bg-[#F1F3F5] p-3 dark:border-gray-800 dark:bg-gray-900">
               {(savedReplies.length > 0 || !readOnly) && (
                 <div className="mb-2 flex flex-wrap gap-1.5">
                   {savedReplies.map(reply => (
@@ -667,7 +667,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                 </Btn>
               </div>
               {!activeUserId && (
-                <p className="mt-2 text-[11px] text-gray-500">Select a customer on the left to start a chat.</p>
+                <p className="mt-2 text-[11px] text-gray-600">Select a customer on the left to start a chat.</p>
               )}
               {activeUserId && !canSendMessages && !readOnly && (
                 <p className="mt-2 text-[11px] text-amber-800">Message sending is turned off for this administrator.</p>
@@ -687,7 +687,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setDeskOpen(false)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 cursor-pointer dark:hover:bg-gray-800"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 cursor-pointer dark:hover:bg-gray-800"
                   aria-label="Close chat details"
                 >
                   <X className="h-4 w-4" />
@@ -719,7 +719,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
             title={`Dashboard banner · ${selectedUser?.fullName || activeThread?.fullName || 'Select a customer'}`}
             subtitle="Optional notice at the top of this customer's online banking (separate from the chat)"
           />
-          <ChevronDown className={`h-4 w-4 text-gray-500 transition ${showTools ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`h-4 w-4 text-gray-600 transition ${showTools ? 'rotate-180' : ''}`} />
         </button>
         {showTools && (
           <div className="mt-4 space-y-3">

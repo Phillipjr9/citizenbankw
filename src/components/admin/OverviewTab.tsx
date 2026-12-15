@@ -241,14 +241,14 @@ export const OverviewTab: React.FC<Props> = ({
               <Sparkline data={kpi.spark} color={kpi.sparkColor} width={92} height={32} />
             </div>
             <div className="mt-4">
-              <p className="text-[12px] font-medium text-gray-500 dark:text-gray-400">{kpi.label}</p>
+              <p className="text-[12px] font-medium text-gray-600 dark:text-gray-400">{kpi.label}</p>
               <div className="mt-1 flex items-baseline justify-between gap-2">
                 <p className="text-[22px] font-bold tracking-tight text-gray-900 dark:text-white tabular-nums">
                   {kpi.value}
                 </p>
-                <ArrowUpRight className="w-4 h-4 text-gray-400" />
+                <ArrowUpRight className="w-4 h-4 text-gray-600" />
               </div>
-              <p className="mt-1 text-[11.5px] text-gray-500 dark:text-gray-400 truncate">{kpi.sub}</p>
+              <p className="mt-1 text-[11.5px] text-gray-600 dark:text-gray-400 truncate">{kpi.sub}</p>
             </div>
           </Card>
         ))}
@@ -262,12 +262,12 @@ export const OverviewTab: React.FC<Props> = ({
               <h3 className="text-[15.5px] font-semibold text-gray-900 dark:text-white">
                 Cashflow Velocity
               </h3>
-              <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-[12px] text-gray-600 dark:text-gray-400 mt-0.5">
                 Deposits &amp; credits vs. purchases &amp; outgoing payments across all customer ledgers
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <div className="hidden sm:flex items-center gap-3 text-[12px] text-gray-500 dark:text-gray-400">
+              <div className="hidden sm:flex items-center gap-3 text-[12px] text-gray-600 dark:text-gray-400">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#2D5B83]" /> Inflows
                 </span>
@@ -287,8 +287,8 @@ export const OverviewTab: React.FC<Props> = ({
                     onClick={() => onRangeChange(opt)}
                     className={`px-2.5 py-1 rounded-md text-[11.5px] font-semibold uppercase transition-colors cursor-pointer ${
                       range === opt
-                        ? 'bg-white dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
-                        : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white'
+                        ? 'bg-[#F1F3F5] dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
+                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white'
                     }`}
                   >
                     {opt}
@@ -309,7 +309,7 @@ export const OverviewTab: React.FC<Props> = ({
             <h3 className="text-[15.5px] font-semibold text-gray-900 dark:text-white">
               Current-Month Deposit Pace
             </h3>
-            <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-[12px] text-gray-600 dark:text-gray-400 mt-0.5">
               Monthly inflow benchmark across active profiles
             </p>
           </div>
@@ -324,19 +324,19 @@ export const OverviewTab: React.FC<Props> = ({
           </div>
           <div className="grid grid-cols-3 gap-2 pt-3 border-t border-gray-200 dark:border-gray-800 text-center">
             <div>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400">Inflow</p>
+              <p className="text-[11px] text-gray-600 dark:text-gray-400">Inflow</p>
               <p className="text-[13px] font-semibold text-[#12B76A] tabular-nums">
                 {fmtCompactMoney(analytics?.monthlyInflow ?? 0)}
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400">Outflow</p>
+              <p className="text-[11px] text-gray-600 dark:text-gray-400">Outflow</p>
               <p className="text-[13px] font-semibold text-[#F04438] tabular-nums">
                 {fmtCompactMoney(analytics?.monthlyOutflow ?? 0)}
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400">Net</p>
+              <p className="text-[11px] text-gray-600 dark:text-gray-400">Net</p>
               <p className="text-[13px] font-semibold text-gray-900 dark:text-white tabular-nums">
                 {fmtCompactMoney((analytics?.monthlyInflow ?? 0) - (analytics?.monthlyOutflow ?? 0))}
               </p>
@@ -400,13 +400,13 @@ export const OverviewTab: React.FC<Props> = ({
                 Date-Range Ledger Activity Report
               </h3>
             </div>
-            <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-[12px] text-gray-600 dark:text-gray-400 mt-0.5">
               Inclusive multi-customer ledger reconciliation &amp; 6-month volume breakdown
             </p>
           </div>
           <div className="flex flex-wrap items-end gap-2.5">
             <label className="block">
-              <span className="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">From</span>
+              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">From</span>
               <TextInput
                 type="date"
                 value={reportFrom}
@@ -415,7 +415,7 @@ export const OverviewTab: React.FC<Props> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">Through</span>
+              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">Through</span>
               <TextInput
                 type="date"
                 value={reportThrough}
@@ -448,25 +448,25 @@ export const OverviewTab: React.FC<Props> = ({
 
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3.5 border border-gray-100 dark:border-gray-800">
-            <p className="text-[11px] text-gray-500 dark:text-gray-400">Matching Entries</p>
+            <p className="text-[11px] text-gray-600 dark:text-gray-400">Matching Entries</p>
             <p className="mt-1 text-[18px] font-bold text-gray-900 dark:text-white tabular-nums">
               {reportRows.length.toLocaleString()}
             </p>
           </div>
           <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3.5 border border-gray-100 dark:border-gray-800">
-            <p className="text-[11px] text-gray-500 dark:text-gray-400">Gross Credits / Inflows</p>
+            <p className="text-[11px] text-gray-600 dark:text-gray-400">Gross Credits / Inflows</p>
             <p className="mt-1 text-[18px] font-bold text-[#12B76A] tabular-nums">
               {fmtMoneyFull(reportStats.credits)}
             </p>
           </div>
           <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3.5 border border-gray-100 dark:border-gray-800">
-            <p className="text-[11px] text-gray-500 dark:text-gray-400">Gross Debits / Purchases</p>
+            <p className="text-[11px] text-gray-600 dark:text-gray-400">Gross Debits / Purchases</p>
             <p className="mt-1 text-[18px] font-bold text-[#F04438] tabular-nums">
               {fmtMoneyFull(reportStats.debits)}
             </p>
           </div>
           <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3.5 border border-gray-100 dark:border-gray-800">
-            <p className="text-[11px] text-gray-500 dark:text-gray-400">Net Flow</p>
+            <p className="text-[11px] text-gray-600 dark:text-gray-400">Net Flow</p>
             <p className="mt-1 text-[18px] font-bold text-gray-900 dark:text-white tabular-nums">
               {fmtMoneyFull(reportStats.net)}
             </p>
@@ -480,16 +480,16 @@ export const OverviewTab: React.FC<Props> = ({
             return (
               <div
                 key={m.label}
-                className="rounded-xl border border-gray-100 dark:border-gray-800 p-3 flex flex-col justify-between bg-white dark:bg-white/[0.02]"
+                className="rounded-xl border border-gray-100 dark:border-gray-800 p-3 flex flex-col justify-between bg-[#F1F3F5] dark:bg-white/[0.02]"
               >
                 <div className="flex items-center justify-between text-[11.5px]">
                   <span className="font-semibold text-gray-700 dark:text-gray-200">{m.label}</span>
-                  <span className="text-gray-400 tabular-nums">{m.count} tx</span>
+                  <span className="text-gray-600 tabular-nums">{m.count} tx</span>
                 </div>
                 <div className="my-2.5 h-1.5 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
                   <div className="h-full rounded-full bg-[#2D5B83]" style={{ width: `${pct}%` }} />
                 </div>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 tabular-nums truncate">
+                <p className="text-[11px] text-gray-600 dark:text-gray-400 tabular-nums truncate">
                   Net {fmtCompactMoney(m.net)}
                 </p>
               </div>
@@ -506,7 +506,7 @@ export const OverviewTab: React.FC<Props> = ({
               <h3 className="text-[15.5px] font-semibold text-gray-900 dark:text-white">
                 Customer Households
               </h3>
-              <p className="text-[12px] text-gray-500 dark:text-gray-400">
+              <p className="text-[12px] text-gray-600 dark:text-gray-400">
                 Click a customer to inspect accounts, generate history, or preview their banking session
               </p>
             </div>
@@ -526,7 +526,7 @@ export const OverviewTab: React.FC<Props> = ({
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800/70">
               {users.slice(0, 6).map((u) => (
-                <tr key={u.id} className="hover:bg-gray-50/70 dark:hover:bg-white/[0.03]">
+                <tr key={u.id} className="hover:bg-gray-50/70 dark:hover:bg-[#F1F3F5]/[0.03]">
                   <Td>
                     <button
                       type="button"
@@ -538,7 +538,7 @@ export const OverviewTab: React.FC<Props> = ({
                         <p className="font-semibold text-gray-900 dark:text-white group-hover:text-[#2D5B83]">
                           {u.fullName}
                         </p>
-                        <p className="text-[11.5px] text-gray-500 dark:text-gray-400">
+                        <p className="text-[11.5px] text-gray-600 dark:text-gray-400">
                           @{u.username} · {u.accountCount} accts
                         </p>
                       </div>
@@ -605,7 +605,7 @@ export const OverviewTab: React.FC<Props> = ({
               }
             />
             {openDisputes.length === 0 ? (
-              <p className="mt-3 text-[12.5px] text-gray-500 dark:text-gray-400">
+              <p className="mt-3 text-[12.5px] text-gray-600 dark:text-gray-400">
                 All customer card disputes are currently resolved. You can open or refund disputes in Payments &amp; Disputes.
               </p>
             ) : (
@@ -616,7 +616,7 @@ export const OverviewTab: React.FC<Props> = ({
                       <p className="text-[13px] font-semibold text-gray-800 dark:text-gray-100 truncate">
                         {d.description} · {fmtMoneyFull(d.amount)}
                       </p>
-                      <p className="text-[11.5px] text-gray-500 dark:text-gray-400 truncate">
+                      <p className="text-[11.5px] text-gray-600 dark:text-gray-400 truncate">
                         {d.fullName} (@{d.username}) — {d.reason}
                       </p>
                     </div>
@@ -646,7 +646,7 @@ export const OverviewTab: React.FC<Props> = ({
               }
             />
             {audit.length === 0 ? (
-              <p className="mt-3 text-[12.5px] text-gray-500 dark:text-gray-400">
+              <p className="mt-3 text-[12.5px] text-gray-600 dark:text-gray-400">
                 Sign-ins, failed attempts, transfers, and administrative changes appear here automatically.
               </p>
             ) : (
@@ -657,7 +657,7 @@ export const OverviewTab: React.FC<Props> = ({
                     <li
                       key={entry.id}
                       onClick={() => onNavigate('audit')}
-                      className="py-2.5 flex items-start justify-between gap-3 cursor-pointer hover:bg-gray-50/70 dark:hover:bg-white/[0.02] -mx-2 px-2 rounded-lg"
+                      className="py-2.5 flex items-start justify-between gap-3 cursor-pointer hover:bg-gray-50/70 dark:hover:bg-[#F1F3F5]/[0.02] -mx-2 px-2 rounded-lg"
                     >
                       <div className="min-w-0 space-y-0.5">
                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -691,7 +691,7 @@ export const OverviewTab: React.FC<Props> = ({
                           </p>
                         )}
                       </div>
-                      <span className="text-[11px] text-gray-400 whitespace-nowrap shrink-0">
+                      <span className="text-[11px] text-gray-600 whitespace-nowrap shrink-0">
                         {relTime(entry.createdAt)}
                       </span>
                     </li>
@@ -741,22 +741,22 @@ export const DeskOverview: React.FC<DeskOverviewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <button type="button" onClick={onOpenCustomers} className="text-left cursor-pointer">
           <Card className="p-4 hover:border-[#3F7194]">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">My customers</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600">My customers</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{users.length}</p>
           </Card>
         </button>
         <button type="button" onClick={onOpenMessages} className="text-left cursor-pointer">
           <Card className="p-4 hover:border-[#3F7194]">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Unread chats</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600">Unread chats</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{unread}</p>
           </Card>
         </button>
         <Card className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Your number</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600">Your number</p>
           <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-white truncate">
             {ownSupportContact.phone || ownSupportContact.email || 'Not set'}
           </p>
-          <p className="text-[11px] text-gray-500 truncate">{ownSupportContact.email}</p>
+          <p className="text-[11px] text-gray-600 truncate">{ownSupportContact.email}</p>
         </Card>
       </div>
 
@@ -767,7 +767,7 @@ export const DeskOverview: React.FC<DeskOverviewProps> = ({
             <Btn variant="secondary" size="xs" onClick={onOpenMessages}>Open messages</Btn>
           </div>
           {recent.length === 0 ? (
-            <p className="px-5 py-8 text-sm text-gray-500">No conversations yet. When a customer writes, it lands here.</p>
+            <p className="px-5 py-8 text-sm text-gray-600">No conversations yet. When a customer writes, it lands here.</p>
           ) : (
             <div className="divide-y divide-gray-100 dark:divide-gray-800">
               {recent.map((t) => (
@@ -781,7 +781,7 @@ export const DeskOverview: React.FC<DeskOverviewProps> = ({
                     <span className="font-semibold text-sm text-gray-900 dark:text-white">{t.fullName}</span>
                     {t.unreadForAdmin > 0 && <Badge tone="error">{t.unreadForAdmin}</Badge>}
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-gray-500">
+                  <p className="mt-0.5 truncate text-xs text-gray-600">
                     {t.covering ? `Covering · ${t.ownerName} · ` : ''}
                     {t.messages[0]?.body || 'No messages yet'}
                   </p>
@@ -796,7 +796,7 @@ export const DeskOverview: React.FC<DeskOverviewProps> = ({
             <Btn variant="secondary" size="xs" onClick={onOpenCustomers}>View all</Btn>
           </div>
           {users.length === 0 ? (
-            <p className="px-5 py-8 text-sm text-gray-500">No customers assigned yet.</p>
+            <p className="px-5 py-8 text-sm text-gray-600">No customers assigned yet.</p>
           ) : (
             <div className="divide-y divide-gray-100 dark:divide-gray-800 max-h-[420px] overflow-auto">
               {users.slice(0, 12).map((u) => (
@@ -807,7 +807,7 @@ export const DeskOverview: React.FC<DeskOverviewProps> = ({
                   className="w-full px-5 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer"
                 >
                   <div className="font-semibold text-sm text-gray-900 dark:text-white">{u.fullName}</div>
-                  <div className="text-[11px] text-gray-500">@{u.username}</div>
+                  <div className="text-[11px] text-gray-600">@{u.username}</div>
                 </button>
               ))}
             </div>

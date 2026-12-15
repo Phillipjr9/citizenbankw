@@ -163,7 +163,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
 
   if (!selectedUser) {
     return (
-      <Card className="p-8 text-center text-gray-500">
+      <Card className="p-8 text-center text-gray-600">
         Select a test customer above to manage Investing, Ultimate Rewards®, Credit Journey®, MyHome®, and Security settings.
       </Card>
     );
@@ -463,7 +463,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#1A4488]">
               Customer Wealth, Rewards &amp; Credit Studio
             </p>
-            <p className="text-[12.5px] text-gray-500">
+            <p className="text-[12.5px] text-gray-600">
               Every change here updates {selectedUser.fullName}’s live Investments, Travel, Credit Journey®, MyHome®, and Security pages
             </p>
           </div>
@@ -493,7 +493,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                 <h3 className="text-[15.5px] font-semibold text-gray-900">
                   Self-Directed Investing Portfolio
                 </h3>
-                <p className="text-[11.5px] text-gray-500">
+                <p className="text-[11.5px] text-gray-600">
                   Account •••• {selectedUser.investments?.accountMask || '8841'}
                 </p>
               </div>
@@ -543,7 +543,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
             className="grid grid-cols-2 sm:grid-cols-6 gap-2.5 items-end"
           >
             <label className="block">
-              <span className="block text-[10.5px] font-semibold text-gray-500 mb-1">Ticker</span>
+              <span className="block text-[10.5px] font-semibold text-gray-600 mb-1">Ticker</span>
               <TextInput
                 value={symbol}
                 onChange={(e) => setSymbol(e.target.value.toUpperCase())}
@@ -552,7 +552,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
               />
             </label>
             <label className="block sm:col-span-2">
-              <span className="block text-[10.5px] font-semibold text-gray-500 mb-1">Security Name</span>
+              <span className="block text-[10.5px] font-semibold text-gray-600 mb-1">Security Name</span>
               <TextInput
                 value={holdingName}
                 onChange={(e) => setHoldingName(e.target.value)}
@@ -561,7 +561,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[10.5px] font-semibold text-gray-500 mb-1">Shares</span>
+              <span className="block text-[10.5px] font-semibold text-gray-600 mb-1">Shares</span>
               <TextInput
                 type="number"
                 step="0.01"
@@ -572,7 +572,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[10.5px] font-semibold text-gray-500 mb-1">Avg Cost</span>
+              <span className="block text-[10.5px] font-semibold text-gray-600 mb-1">Avg Cost</span>
               <TextInput
                 type="number"
                 step="0.01"
@@ -583,7 +583,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[10.5px] font-semibold text-gray-500 mb-1">Mkt Price</span>
+              <span className="block text-[10.5px] font-semibold text-gray-600 mb-1">Mkt Price</span>
               <TextInput
                 type="number"
                 step="0.01"
@@ -628,7 +628,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                       className="text-left hover:underline cursor-pointer"
                     >
                       <span className="font-bold text-[#1A4488]">{h.symbol}</span>
-                      <span className="block text-[11px] text-gray-500">{h.name}</span>
+                      <span className="block text-[11px] text-gray-600">{h.name}</span>
                     </button>
                   </Td>
                   <Td className="text-right">{h.shares}</Td>
@@ -653,7 +653,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
               ))}
               {portfolioStats.holdings.length === 0 && (
                 <tr>
-                  <Td colSpan={6} className="text-center text-gray-400 py-4">
+                  <Td colSpan={6} className="text-center text-gray-600 py-4">
                     No equity holdings yet — add a ticker above.
                   </Td>
                 </tr>
@@ -687,8 +687,8 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                     : 'Not enrolled'}
                 </span>
               </p>
-              <p className="text-gray-500">Target Goal: {selectedUser.credit?.goal ?? 800}</p>
-              <p className="text-gray-500">
+              <p className="text-gray-600">Target Goal: {selectedUser.credit?.goal ?? 800}</p>
+              <p className="text-gray-600">
                 Unread Alerts: {(selectedUser.credit?.alerts || []).filter((a) => !a.read).length}
               </p>
             </div>
@@ -740,7 +740,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
           {/* Credit Factors */}
           {(selectedUser.credit?.factors || []).length > 0 && (
             <div className="space-y-1.5 pt-2 border-t border-gray-100">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600">
                 Score Factors
               </p>
               {(selectedUser.credit?.factors || []).map((f) => (
@@ -769,7 +769,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
 
           {/* Post Credit Alert */}
           <form onSubmit={addCreditAlert} className="pt-2 border-t border-gray-100 space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600">
               Push Credit / Dark Web Alert
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -806,7 +806,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                 <h3 className="text-[15.5px] font-semibold text-gray-900">
                   Rewards program &amp; Travel
                 </h3>
-                <p className="text-[11.5px] text-gray-500">
+                <p className="text-[11.5px] text-gray-600">
                   Points balance, Travel Notices &amp; Travel benefits reservations
                 </p>
               </div>
@@ -866,7 +866,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
           {/* Travel Notices */}
           <form onSubmit={addTravelNotice} className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
             <label className="block sm:col-span-2">
-              <span className="block text-[10.5px] font-semibold text-gray-500 mb-1">
+              <span className="block text-[10.5px] font-semibold text-gray-600 mb-1">
                 Travel Notice Destination
               </span>
               <TextInput
@@ -876,7 +876,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[10.5px] font-semibold text-gray-500 mb-1">Depart</span>
+              <span className="block text-[10.5px] font-semibold text-gray-600 mb-1">Depart</span>
               <TextInput
                 type="date"
                 value={tripStart}
@@ -885,7 +885,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[10.5px] font-semibold text-gray-500 mb-1">Return</span>
+              <span className="block text-[10.5px] font-semibold text-gray-600 mb-1">Return</span>
               <TextInput
                 type="date"
                 value={tripEnd}
@@ -928,7 +928,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
             className="pt-3 border-t border-gray-100 grid grid-cols-2 sm:grid-cols-4 gap-2 items-end"
           >
             <label className="block col-span-2">
-              <span className="block text-[10.5px] font-semibold text-gray-500 mb-1">
+              <span className="block text-[10.5px] font-semibold text-gray-600 mb-1">
                 Itinerary Title
               </span>
               <TextInput
@@ -938,7 +938,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
               />
             </label>
             <label className="block">
-              <span className="block text-[10.5px] font-semibold text-gray-500 mb-1">Partner</span>
+              <span className="block text-[10.5px] font-semibold text-gray-600 mb-1">Partner</span>
               <SelectInput
                 value={bookingBrand}
                 onChange={(e) =>
@@ -952,7 +952,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
               </SelectInput>
             </label>
             <label className="block">
-              <span className="block text-[10.5px] font-semibold text-gray-500 mb-1">Pts Used</span>
+              <span className="block text-[10.5px] font-semibold text-gray-600 mb-1">Pts Used</span>
               <TextInput
                 type="number"
                 value={bookingPoints}
@@ -960,7 +960,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
               />
             </label>
             <label className="block col-span-2 sm:col-span-3">
-              <span className="block text-[10.5px] font-semibold text-gray-500 mb-1">Dates</span>
+              <span className="block text-[10.5px] font-semibold text-gray-600 mb-1">Dates</span>
               <TextInput
                 value={bookingDates}
                 onChange={(e) => setBookingDates(e.target.value)}
@@ -978,7 +978,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                 <li key={b.id} className="py-2 flex items-center justify-between gap-2">
                   <div>
                     <strong className="text-gray-900">{b.title}</strong>
-                    <span className="block text-[11px] text-gray-500">
+                    <span className="block text-[11px] text-gray-600">
                       {b.provider} · {b.dates} · {(b.pointsUsed || 0).toLocaleString()} pts
                     </span>
                   </div>
@@ -1067,7 +1067,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
 
           {/* Security Center Toggles */}
           <div className="pt-3 border-t border-gray-100 space-y-2.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600 flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#1A4488]" />
               Customer Security &amp; Alert Toggles
             </p>
@@ -1127,11 +1127,11 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
           />
 
           <div className="space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600">
               Reported Bureau Tradelines ({(selectedUser.credit?.report?.accounts || []).length})
             </p>
             {(selectedUser.credit?.report?.accounts || []).length === 0 ? (
-              <p className="text-xs text-gray-400">No bureau tradelines recorded yet.</p>
+              <p className="text-xs text-gray-600">No bureau tradelines recorded yet.</p>
             ) : (
               <div className="divide-y divide-gray-100 rounded-lg border border-gray-200">
                 {(selectedUser.credit?.report?.accounts || []).map((acct, idx) => (
@@ -1141,7 +1141,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                       <Badge tone={acct.status === 'Open' ? 'success' : acct.status.includes('late') ? 'error' : 'neutral'}>
                         {acct.status}
                       </Badge>
-                      <div className="text-[11px] text-gray-500">
+                      <div className="text-[11px] text-gray-600">
                         {acct.type} · Balance {fmtMoneyFull(acct.balance)} / Limit {fmtMoneyFull(acct.limit)}
                       </div>
                     </div>
@@ -1207,11 +1207,11 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                 className="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-1 items-end"
               >
                 <label className="col-span-2">
-                  <span className="block text-[10px] font-semibold text-gray-500 mb-1">Creditor / Product</span>
+                  <span className="block text-[10px] font-semibold text-gray-600 mb-1">Creditor / Product</span>
                   <TextInput value={tlName} onChange={(e) => setTlName(e.target.value)} required />
                 </label>
                 <label>
-                  <span className="block text-[10px] font-semibold text-gray-500 mb-1">Type</span>
+                  <span className="block text-[10px] font-semibold text-gray-600 mb-1">Type</span>
                   <SelectInput value={tlType} onChange={(e) => setTlType(e.target.value)}>
                     <option value="Credit card">Credit card</option>
                     <option value="Installment">Installment</option>
@@ -1220,7 +1220,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                   </SelectInput>
                 </label>
                 <label>
-                  <span className="block text-[10px] font-semibold text-gray-500 mb-1">Status</span>
+                  <span className="block text-[10px] font-semibold text-gray-600 mb-1">Status</span>
                   <SelectInput value={tlStatus} onChange={(e) => setTlStatus(e.target.value)}>
                     <option value="Open">Open</option>
                     <option value="Paid as agreed">Paid as agreed</option>
@@ -1229,7 +1229,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                   </SelectInput>
                 </label>
                 <label>
-                  <span className="block text-[10px] font-semibold text-gray-500 mb-1">Balance ($)</span>
+                  <span className="block text-[10px] font-semibold text-gray-600 mb-1">Balance ($)</span>
                   <TextInput type="number" value={tlBalance} onChange={(e) => setTlBalance(e.target.value)} />
                 </label>
                 <div className="flex gap-1 items-end">
@@ -1249,7 +1249,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
           </div>
 
           <div className="pt-3 border-t border-gray-100 space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600">
               Hard Inquiries ({(selectedUser.credit?.report?.inquiries || []).length})
             </p>
             <div className="divide-y divide-gray-100 rounded-lg border border-gray-200">
@@ -1260,7 +1260,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                     <Badge tone={inq.removed ? 'neutral' : 'warning'}>
                       {inq.removed ? 'Removed' : inq.type || 'Hard inquiry'}
                     </Badge>
-                    <span className="ml-2 text-gray-500">{String(inq.date).slice(0, 10)}</span>
+                    <span className="ml-2 text-gray-600">{String(inq.date).slice(0, 10)}</span>
                   </div>
                   {!isReadOnly && (
                     <div className="flex items-center gap-1">
@@ -1343,11 +1343,11 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                 className="flex flex-wrap gap-2 pt-1 items-end"
               >
                 <div className="flex-1 min-w-[160px]">
-                  <span className="block text-[10px] font-semibold text-gray-500 mb-1">Inquiring Institution</span>
+                  <span className="block text-[10px] font-semibold text-gray-600 mb-1">Inquiring Institution</span>
                   <TextInput value={inqName} onChange={(e) => setInqName(e.target.value)} required />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold text-gray-500 mb-1">Inquiry Date</span>
+                  <span className="block text-[10px] font-semibold text-gray-600 mb-1">Inquiry Date</span>
                   <TextInput type="date" value={inqDate} onChange={(e) => setInqDate(e.target.value)} required />
                 </div>
                 <Btn type="submit" variant="secondary" size="xs" disabled={busy}>
@@ -1377,7 +1377,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
             className="space-y-2.5"
           >
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600">
                 Monthly Category Budgets (USD)
               </p>
               {!isReadOnly && (
@@ -1412,7 +1412,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
 
           {/* Targeted Customer offers */}
           <div className="pt-3 border-t border-gray-100 space-y-2.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-[#3F7194]" />
               Targeted Customer offers ({(selectedUser.customOffers || []).length})
             </p>
@@ -1424,7 +1424,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                       <span className="font-semibold text-gray-900">{offer.merchant}</span>{' '}
                       <Badge tone="info">{offer.cashback}</Badge>{' '}
                       {offer.activated && <Badge tone="success">Added by Customer</Badge>}
-                      <p className="text-[11px] text-gray-500 truncate">{offer.detail}</p>
+                      <p className="text-[11px] text-gray-600 truncate">{offer.detail}</p>
                     </div>
                     {!isReadOnly && (
                       <Btn
@@ -1472,19 +1472,19 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
                 className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end"
               >
                 <label className="sm:col-span-2">
-                  <span className="block text-[10px] font-semibold text-gray-500 mb-1">Merchant</span>
+                  <span className="block text-[10px] font-semibold text-gray-600 mb-1">Merchant</span>
                   <TextInput value={offerMerchant} onChange={(e) => setOfferMerchant(e.target.value)} required />
                 </label>
                 <label>
-                  <span className="block text-[10px] font-semibold text-gray-500 mb-1">Reward Value</span>
+                  <span className="block text-[10px] font-semibold text-gray-600 mb-1">Reward Value</span>
                   <TextInput value={offerCashback} onChange={(e) => setOfferCashback(e.target.value)} required />
                 </label>
                 <label>
-                  <span className="block text-[10px] font-semibold text-gray-500 mb-1">Expires</span>
+                  <span className="block text-[10px] font-semibold text-gray-600 mb-1">Expires</span>
                   <TextInput value={offerExpires} onChange={(e) => setOfferExpires(e.target.value)} required />
                 </label>
                 <label className="sm:col-span-3">
-                  <span className="block text-[10px] font-semibold text-gray-500 mb-1">Offer Terms</span>
+                  <span className="block text-[10px] font-semibold text-gray-600 mb-1">Offer Terms</span>
                   <TextInput value={offerDetail} onChange={(e) => setOfferDetail(e.target.value)} required />
                 </label>
                 <Btn type="submit" variant="primary" size="xs" disabled={busy}>

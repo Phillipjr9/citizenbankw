@@ -67,7 +67,7 @@ export const CustomerSupportTools: React.FC<Props> = ({
   return (
     <div className="space-y-5">
       <section className="space-y-2">
-        <h3 className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Conversation status</h3>
+        <h3 className="text-[11px] font-bold uppercase tracking-wider text-gray-600">Conversation status</h3>
         <SelectInput
           aria-label="Conversation status"
           value={status || 'open'}
@@ -88,7 +88,7 @@ export const CustomerSupportTools: React.FC<Props> = ({
 
       {canAssignOwners && (
         <section className="space-y-2">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Assigned staff</h3>
+          <h3 className="text-[11px] font-bold uppercase tracking-wider text-gray-600">Assigned staff</h3>
           {linkedAdmin ? (
             <p className="text-xs text-gray-600 dark:text-gray-300">
               Linked administrator account ({linkedAdmin.role === 'auditor' ? 'Auditor' : 'Admin'}). Managed exclusively by Super admin.
@@ -123,9 +123,9 @@ export const CustomerSupportTools: React.FC<Props> = ({
       )}
 
       <section className="space-y-2">
-        <h3 className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Private notes</h3>
-        <p className="text-[11px] text-gray-500">Visible to authorized administrators, never to the customer.</p>
-        {notes.length === 0 && <p className="text-xs text-gray-500">No notes yet.</p>}
+        <h3 className="text-[11px] font-bold uppercase tracking-wider text-gray-600">Private notes</h3>
+        <p className="text-[11px] text-gray-600">Visible to authorized administrators, never to the customer.</p>
+        {notes.length === 0 && <p className="text-xs text-gray-600">No notes yet.</p>}
         <div className="max-h-48 space-y-2 overflow-auto">
           {notes.map((n) => (
             <div key={n.id} className="rounded-lg border border-gray-200 p-2 text-xs dark:border-gray-700">

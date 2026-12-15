@@ -318,7 +318,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
           <p className="text-[13.5px] font-semibold text-gray-900 dark:text-white">
             Operations Target Customer
           </p>
-          <p className="text-[12px] text-gray-500 dark:text-gray-400">
+          <p className="text-[12px] text-gray-600 dark:text-gray-400">
             Transfers, payees, and scheduled items apply to the selected test customer (no real payment rails)
           </p>
         </div>
@@ -347,14 +347,14 @@ export const OperationsTab: React.FC<OperationsProps> = ({
                 </h3>
                 <Badge tone="success">Linked Checking</Badge>
               </div>
-              <p className="mt-0.5 text-[12px] text-gray-500 dark:text-gray-400">
+              <p className="mt-0.5 text-[12px] text-gray-600 dark:text-gray-400">
                 Transfer funds directly from your linked personal checking balance to an assigned customer&apos;s deposit account. Both transaction histories update automatically.
               </p>
             </div>
           </div>
 
           {!selectedUser || depositAccounts.length === 0 ? (
-            <p className="mt-4 text-[12.5px] text-gray-500 dark:text-gray-400">
+            <p className="mt-4 text-[12.5px] text-gray-600 dark:text-gray-400">
               {!selectedUser
                 ? 'Create or select an assigned customer with a checking, savings, or CD account to send funds.'
                 : `Open a checking, savings, or CD account for ${selectedUser.fullName} before sending funds.`}
@@ -465,7 +465,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
                 </h3>
                 <Badge tone="primary">Super Admin Engine</Badge>
               </div>
-              <p className="mt-0.5 text-[12px] text-gray-500 dark:text-gray-400">
+              <p className="mt-0.5 text-[12px] text-gray-600 dark:text-gray-400">
                 Execute due or upcoming scheduled bills/transfers onto account ledgers, credit monthly Savings &amp; CD APY interest, cut credit-card statement balances, and award Ultimate Rewards® points.
               </p>
             </div>
@@ -527,7 +527,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
             <h3 className="text-[15.5px] font-semibold text-gray-900 dark:text-white">
               Zelle®, Wire Transfers &amp; QuickDeposit℠ Simulator
             </h3>
-            <p className="text-[12px] text-gray-500 dark:text-gray-400">
+            <p className="text-[12px] text-gray-600 dark:text-gray-400">
               Post incoming or outgoing Zelle® payments, domestic/international wires, or mobile check deposits directly onto customer deposit accounts
             </p>
           </div>
@@ -541,7 +541,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
               }}
               className={`px-3 py-1.5 rounded-md text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                 railMode === 'zelle'
-                  ? 'bg-white dark:bg-gray-800 text-[#6D1ED4] shadow-sm'
+                  ? 'bg-[#F1F3F5] dark:bg-gray-800 text-[#6D1ED4] shadow-sm'
                   : 'text-gray-600 dark:text-gray-300'
               }`}
             >
@@ -557,7 +557,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
               }}
               className={`px-3 py-1.5 rounded-md text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                 railMode === 'wire'
-                  ? 'bg-white dark:bg-gray-800 text-[#1A4488] shadow-sm'
+                  ? 'bg-[#F1F3F5] dark:bg-gray-800 text-[#1A4488] shadow-sm'
                   : 'text-gray-600 dark:text-gray-300'
               }`}
             >
@@ -574,7 +574,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
               }}
               className={`px-3 py-1.5 rounded-md text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                 railMode === 'deposit'
-                  ? 'bg-white dark:bg-gray-800 text-[#1A4488] shadow-sm'
+                  ? 'bg-[#F1F3F5] dark:bg-gray-800 text-[#1A4488] shadow-sm'
                   : 'text-gray-600 dark:text-gray-300'
               }`}
             >
@@ -585,7 +585,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
         </div>
 
         {!selectedUser || depositAccounts.length === 0 ? (
-          <p className="mt-4 text-[12.5px] text-gray-500">
+          <p className="mt-4 text-[12.5px] text-gray-600">
             Select a customer with a checking or savings account to simulate Zelle®, Wires, or QuickDeposit℠.
           </p>
         ) : (
@@ -705,7 +705,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
             action={<ArrowRightLeft className="w-4 h-4 text-[#2D5B83]" />}
           />
           {!selectedUser || depositAccounts.length === 0 ? (
-            <p className="mt-4 text-[12.5px] text-gray-500">
+            <p className="mt-4 text-[12.5px] text-gray-600">
               Select a customer with at least one deposit account to run transfers.
             </p>
           ) : (
@@ -893,7 +893,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
 
           <ul className="mt-4 divide-y divide-gray-100 dark:divide-gray-800 max-h-[210px] overflow-y-auto admin-scroll">
             {(selectedUser?.payees || []).length === 0 ? (
-              <li className="py-5 text-center text-[12.5px] text-gray-400">
+              <li className="py-5 text-center text-[12.5px] text-gray-600">
                 No bill-pay payees configured on this profile.
               </li>
             ) : (
@@ -903,7 +903,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
                     <p className="text-[13px] font-semibold text-gray-800 dark:text-gray-100">
                       {p.name}
                     </p>
-                    <p className="text-[11.5px] text-gray-500">
+                    <p className="text-[11.5px] text-gray-600">
                       {p.accountNumber} · {p.category}
                     </p>
                   </div>
@@ -1083,7 +1083,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
 
         <div className="mt-4">
           {(selectedUser?.scheduledPayments || []).length === 0 ? (
-            <p className="text-[12.5px] text-gray-400 py-4 text-center">
+            <p className="text-[12.5px] text-gray-600 py-4 text-center">
               No scheduled payments on {selectedUser?.fullName || 'this profile'}.
             </p>
           ) : (
@@ -1172,7 +1172,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
                             onClick={() => void onUpdateSchedule(sp.id, { status: 'cancelled' })}
                             title="Cancel schedule"
                           >
-                            <XCircle className="w-3.5 h-3.5 text-gray-400" />
+                            <XCircle className="w-3.5 h-3.5 text-gray-600" />
                           </Btn>
                           <Btn
                             variant="ghost"
@@ -1200,7 +1200,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
             <h3 className="text-[15.5px] font-semibold text-gray-900 dark:text-white">
               Card Disputes &amp; Test Chargeback Refunds
             </h3>
-            <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-[12px] text-gray-600 dark:text-gray-400 mt-0.5">
               Issuing a test refund posts a card-credit transaction, reduces the card balance, and resolves the dispute
             </p>
           </div>
@@ -1210,8 +1210,8 @@ export const OperationsTab: React.FC<OperationsProps> = ({
               onClick={() => setDisputeScope('global')}
               className={`px-3 py-1 rounded-md text-[12px] font-semibold cursor-pointer ${
                 disputeScope === 'global'
-                  ? 'bg-white dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
-                  : 'text-gray-500'
+                  ? 'bg-[#F1F3F5] dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
+                  : 'text-gray-600'
               }`}
             >
               All Customers ({globalDisputes.length})
@@ -1221,8 +1221,8 @@ export const OperationsTab: React.FC<OperationsProps> = ({
               onClick={() => setDisputeScope('customer')}
               className={`px-3 py-1 rounded-md text-[12px] font-semibold cursor-pointer ${
                 disputeScope === 'customer'
-                  ? 'bg-white dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
-                  : 'text-gray-500'
+                  ? 'bg-[#F1F3F5] dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
+                  : 'text-gray-600'
               }`}
             >
               {selectedUser?.fullName.split(' ')[0] || 'Selected'} (
@@ -1313,13 +1313,13 @@ export const OperationsTab: React.FC<OperationsProps> = ({
                       <p className="font-medium text-gray-900 dark:text-white text-[12.5px]">
                         {d.fullName}
                       </p>
-                      <p className="text-[11px] text-gray-400">@{d.username}</p>
+                      <p className="text-[11px] text-gray-600">@{d.username}</p>
                     </Td>
                     <Td>
                       <p className="font-semibold text-gray-800 dark:text-gray-100">
                         {d.description}
                       </p>
-                      <p className="text-[11px] text-gray-400">{fmtDateTime(d.createdAt)}</p>
+                      <p className="text-[11px] text-gray-600">{fmtDateTime(d.createdAt)}</p>
                     </Td>
                     <Td className="max-w-[240px] truncate">{d.reason}</Td>
                     <Td>
@@ -1715,7 +1715,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                 <p className="text-[13.5px] font-semibold text-gray-900 dark:text-white">
                   Allow public customer enrollment
                 </p>
-                <p className="text-[12px] text-gray-500 dark:text-gray-400">
+                <p className="text-[12px] text-gray-600 dark:text-gray-400">
                   When disabled, `/api/auth/register` rejects new sign-ups while existing customers continue normally.
                 </p>
               </div>
@@ -1737,7 +1737,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                 <p className="text-[13.5px] font-semibold text-gray-900 dark:text-white">
                   Allow self-service customer password reset
                 </p>
-                <p className="text-[12px] text-gray-500 dark:text-gray-400">
+                <p className="text-[12px] text-gray-600 dark:text-gray-400">
                   When disabled, only administrators can reset customer passwords from Users Studio.
                 </p>
               </div>
@@ -1789,7 +1789,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                 onChange={(e) => onChangeSettings({ ...settings, supportTdd: e.target.value })}
               />
             </label>
-            <p className="text-[12px] text-gray-500 dark:text-gray-400">
+            <p className="text-[12px] text-gray-600 dark:text-gray-400">
               You can change the support number for the whole system. Leave it blank to hide the number.
             </p>
             {canManageSettings && !isReadOnly && (
@@ -1823,7 +1823,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                   Sign Out Other Sessions
                 </Btn>
               ) : (
-                <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                <span className="text-[11px] text-gray-600 dark:text-gray-400">
                   {isRoot ? '' : 'Root session revocation is reserved for the environment root.'}
                 </span>
               )
@@ -1831,63 +1831,63 @@ export const SettingsTab: React.FC<SettingsProps> = ({
           />
           <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3 text-[12.5px]">
             <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3">
-              <p className="text-gray-500 flex items-center gap-1.5">
+              <p className="text-gray-600 flex items-center gap-1.5">
                 <Server className="w-3.5 h-3.5 text-[#2D5B83]" /> Runtime
               </p>
               <p className="mt-1 font-bold text-gray-900 dark:text-white">
                 {system?.nodeVersion || 'Node.js'}
               </p>
-              <p className="text-[11px] text-gray-400">{system?.platform || 'linux'}</p>
+              <p className="text-[11px] text-gray-600">{system?.platform || 'linux'}</p>
             </div>
             <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3">
-              <p className="text-gray-500 flex items-center gap-1.5">
+              <p className="text-gray-600 flex items-center gap-1.5">
                 <RefreshCw className="w-3.5 h-3.5 text-[#12B76A]" /> Uptime
               </p>
               <p className="mt-1 font-bold text-gray-900 dark:text-white">
                 {fmtUptime(system?.uptimeSeconds ?? 0)}
               </p>
-              <p className="text-[11px] text-gray-400">Zero external rails</p>
+              <p className="text-[11px] text-gray-600">Zero external rails</p>
             </div>
             <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3">
-              <p className="text-gray-500 flex items-center gap-1.5">
+              <p className="text-gray-600 flex items-center gap-1.5">
                 <Cpu className="w-3.5 h-3.5 text-[#7A5AF8]" /> Memory
               </p>
               <p className="mt-1 font-bold text-gray-900 dark:text-white">
                 {system?.heapUsedMb ?? 0} MB heap
               </p>
-              <p className="text-[11px] text-gray-400">RSS {system?.rssMb ?? 0} MB</p>
+              <p className="text-[11px] text-gray-600">RSS {system?.rssMb ?? 0} MB</p>
             </div>
             <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3">
-              <p className="text-gray-500 flex items-center gap-1.5">
+              <p className="text-gray-600 flex items-center gap-1.5">
                 <Database className="w-3.5 h-3.5 text-[#F79009]" />{' '}
                 {system?.storageBackend === 'supabase-postgres' ? 'Supabase DB' : 'DB Store'}
               </p>
               <p className="mt-1 font-bold text-gray-900 dark:text-white">
                 {fmtBytes(system?.dbSizeBytes ?? 0)}
               </p>
-              <p className="text-[11px] text-gray-400">
+              <p className="text-[11px] text-gray-600">
                 {system?.storageBackend === 'supabase-postgres'
                   ? 'Postgres 17 synced'
                   : `${system?.auditCount ?? 0} audit rows`}
               </p>
             </div>
             <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3">
-              <p className="text-gray-500 flex items-center gap-1.5">
+              <p className="text-gray-600 flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#2D5B83]" /> Admin Sessions
               </p>
               <p className="mt-1 font-bold text-gray-900 dark:text-white">
                 {system?.activeAdminSessions ?? 1}
               </p>
-              <p className="text-[11px] text-gray-400">8h HMAC + DB verified</p>
+              <p className="text-[11px] text-gray-600">8h HMAC + DB verified</p>
             </div>
             <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3">
-              <p className="text-gray-500 flex items-center gap-1.5">
+              <p className="text-gray-600 flex items-center gap-1.5">
                 <HardDrive className="w-3.5 h-3.5 text-[#0BA5EC]" /> User Sessions
               </p>
               <p className="mt-1 font-bold text-gray-900 dark:text-white">
                 {system?.activeCustomerSessions ?? 0}
               </p>
-              <p className="text-[11px] text-gray-400">24h rolling TTL</p>
+              <p className="text-[11px] text-gray-600">24h rolling TTL</p>
             </div>
           </div>
         </Card>
@@ -1910,7 +1910,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
         />
 
         {!canGrantSuperAccess && (
-          <p className="mt-3 text-[11.5px] text-gray-500 dark:text-gray-400">
+          <p className="mt-3 text-[11.5px] text-gray-600 dark:text-gray-400">
             Super Administrator access is granted by the environment root only. Accounts that hold it are shown
             read-only here, and this account cannot grant it to anyone.
           </p>
@@ -2078,9 +2078,9 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                           </button>
                         )}
                       </div>
-                      <p className="text-[11.5px] text-gray-500">@{adm.username}</p>
+                      <p className="text-[11.5px] text-gray-600">@{adm.username}</p>
                       {adm.supportContact && (adm.supportContact.email || adm.supportContact.phone) && (
-                        <p className="text-[10.5px] text-gray-400 mt-0.5">
+                        <p className="text-[10.5px] text-gray-600 mt-0.5">
                           Support: {[adm.supportContact.email, adm.supportContact.phone].filter(Boolean).join(' · ')}
                         </p>
                       )}
@@ -2120,7 +2120,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                         {adm.status}
                       </Badge>
                       {adm.status === 'disabled' && adm.lockMessage && (
-                        <p className="text-xs text-gray-500 mt-1 max-w-[200px]">{adm.lockMessage}</p>
+                        <p className="text-xs text-gray-600 mt-1 max-w-[200px]">{adm.lockMessage}</p>
                       )}
                     </Td>
                     <Td>
@@ -2203,7 +2203,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                             </button>
                           )}
                           {lockedForMe && (
-                            <p className="mt-1 text-[10.5px] text-gray-400">
+                            <p className="mt-1 text-[10.5px] text-gray-600">
                               Holds Super Administrator access — only the environment root can edit this account.
                             </p>
                           )}
@@ -2227,14 +2227,14 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                               setReassignStaffTarget(adm);
                               setReassignReplacementId('');
                             }}
-                            className="inline-flex items-center gap-1 text-[10.5px] text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[10.5px] text-gray-600 hover:text-gray-900 dark:hover:text-white cursor-pointer"
                           >
                             <Users className="w-3 h-3" /> Reassign all
                           </button>
                         )}
                       </div>
                     </Td>
-                    <Td className="text-xs text-gray-500 whitespace-nowrap">
+                    <Td className="text-xs text-gray-600 whitespace-nowrap">
                       {adm.lastActivity ? new Date(adm.lastActivity).toLocaleString() : '—'}
                     </Td>
                     {!isReadOnly && (
@@ -2369,7 +2369,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
             subtitle="Export or restore all test customers, staff accounts, accounts, ledgers & settings (`citizens-simulator-backup-v1`)"
           />
           {!isRoot && (
-            <p className="mt-3 text-[11.5px] text-gray-500 dark:text-gray-400">
+            <p className="mt-3 text-[11.5px] text-gray-600 dark:text-gray-400">
               Staff accounts are not part of your export, and the shared password of a linked staff profile is
               withheld — only the environment root can export or restore them.
             </p>
@@ -2384,7 +2384,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
               Download Full Backup (.json)
             </Btn>
             <label className="block flex-1 min-w-[200px]">
-              <span className="block text-[11px] font-medium text-gray-500 mb-1">
+              <span className="block text-[11px] font-medium text-gray-600 mb-1">
                 Select Backup JSON File
               </span>
               <input
@@ -2392,7 +2392,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                 accept="application/json,.json"
                 disabled={isReadOnly}
                 onChange={(e) => setBackupFile(e.target.files?.[0] || null)}
-                className="block w-full text-[12px] text-gray-600 dark:text-gray-300 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 dark:file:bg-white/10 file:px-3 file:py-1.5 file:text-[12px] file:font-semibold"
+                className="block w-full text-[12px] text-gray-600 dark:text-gray-300 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 dark:file:bg-[#F1F3F5]/10 file:px-3 file:py-1.5 file:text-[12px] file:font-semibold"
               />
             </label>
             <Btn
@@ -2502,7 +2502,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
         }
       >
         <div className="space-y-2.5">
-          <p className="text-[12.5px] text-gray-500 dark:text-gray-400">
+          <p className="text-[12.5px] text-gray-600 dark:text-gray-400">
             Control which actions <strong>@{capStaff?.username}</strong> can execute on their assigned customers.
           </p>
           {CAPABILITY_LABELS.map((item) => (
@@ -2517,7 +2517,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
               />
               <div>
                 <p className="text-[13px] font-semibold text-gray-900 dark:text-white">{item.label}</p>
-                <p className="text-[11.5px] text-gray-500 dark:text-gray-400">{item.detail}</p>
+                <p className="text-[11.5px] text-gray-600 dark:text-gray-400">{item.detail}</p>
               </div>
             </label>
           ))}
@@ -2554,7 +2554,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
         }
       >
         <div className="space-y-3">
-          <p className="text-[12.5px] text-gray-500 dark:text-gray-400">
+          <p className="text-[12.5px] text-gray-600 dark:text-gray-400">
             Choose how much of the Super Administrator’s power <strong>@{superStaff?.username}</strong> receives.
             Every selection is enforced by the server and recorded in the audit trail. A real change applies
             immediately: the staff member is signed out of the console and picks up the new access on their next
@@ -2576,7 +2576,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
               <p className="text-[13px] font-semibold text-gray-900 dark:text-white">
                 Full Super Administrator access
               </p>
-              <p className="text-[11.5px] text-gray-500 dark:text-gray-400">
+              <p className="text-[11.5px] text-gray-600 dark:text-gray-400">
                 Everything the Super Administrator can do: all customers, all staff, settings, backups, batch engines,
                 unlimited/overdraft amounts and the full audit trail. Granting Super Administrator access to other
                 staff stays with the environment root.
@@ -2585,7 +2585,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
           </label>
           {!superFullDraft && (
             <div className="space-y-2">
-              <p className="text-[11.5px] font-semibold uppercase tracking-wide text-gray-400">
+              <p className="text-[11.5px] font-semibold uppercase tracking-wide text-gray-600">
                 Or pick individual Super Administrator powers
               </p>
               {SUPER_PRIVILEGE_LABELS.map((item) => (
@@ -2600,14 +2600,14 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                   />
                   <div>
                     <p className="text-[13px] font-semibold text-gray-900 dark:text-white">{item.label}</p>
-                    <p className="text-[11.5px] text-gray-500 dark:text-gray-400">{item.detail}</p>
+                    <p className="text-[11.5px] text-gray-600 dark:text-gray-400">{item.detail}</p>
                   </div>
                 </label>
               ))}
             </div>
           )}
           {superStaff && !superStaff.protected && superStaff.role === 'admin' && !superFullDraft && (
-            <p className="text-[11.5px] text-gray-400">
+            <p className="text-[11.5px] text-gray-600">
               Selected powers: {countSuperPrivileges(superDraft)}/{SUPER_PRIVILEGE_LABELS.length}. These stack on top of the
               account’s regular permissions and capabilities.
             </p>
@@ -2954,7 +2954,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
               type="button"
               onClick={() => setLinkMode('create')}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
-                linkMode === 'create' ? 'bg-white dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs' : 'text-gray-500'
+                linkMode === 'create' ? 'bg-[#F1F3F5] dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs' : 'text-gray-600'
               }`}
             >
               Create New Customer
@@ -2963,7 +2963,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
               type="button"
               onClick={() => setLinkMode('existing')}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
-                linkMode === 'existing' ? 'bg-white dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs' : 'text-gray-500'
+                linkMode === 'existing' ? 'bg-[#F1F3F5] dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs' : 'text-gray-600'
               }`}
             >
               Link Existing Customer
@@ -3121,7 +3121,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
               </span>
             </label>
           ) : (
-            <p className="text-[12px] text-gray-500 dark:text-gray-400">
+            <p className="text-[12px] text-gray-600 dark:text-gray-400">
               Staff administrator accounts are never restored from a backup by this account — only the environment
               root Super Administrator can do that. Customer records, accounts, ledgers and settings will be restored.
             </p>

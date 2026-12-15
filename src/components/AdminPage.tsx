@@ -2169,7 +2169,7 @@ export const AdminPage: React.FC<{
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-[#263443]">
+      <div className="min-h-screen flex flex-col bg-[#E9EDF1] text-[#263443]">
         <header className="flex min-h-[64px] items-center justify-between bg-[#244868] px-5 py-3 text-white sm:px-10">
           <a href="#/" aria-label="Citizens Bank of West Virginia home" className="inline-flex items-center">
             <img src={citizensLogo} alt="Citizens Bank of West Virginia" className="h-10 w-auto" />
@@ -2182,7 +2182,7 @@ export const AdminPage: React.FC<{
           <div className="max-w-[1180px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left Copy */}
             <div className="lg:col-span-7 text-white space-y-4">
-              <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-[11.5px] font-bold uppercase tracking-wider">
+              <p className="inline-flex items-center gap-2 rounded-full bg-[#F1F3F5]/15 px-3.5 py-1 text-[11.5px] font-bold uppercase tracking-wider">
                 <ShieldCheck className="w-4 h-4" />
                 Citizens Bank Online · Operations Control
               </p>
@@ -2202,7 +2202,7 @@ export const AdminPage: React.FC<{
                 <button
                   type="button"
                   onClick={onExit}
-                  className="inline-flex items-center gap-2 rounded-[4px] border border-white/60 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-[13.5px] font-semibold text-white cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-[4px] border border-white/60 bg-[#F1F3F5]/10 hover:bg-[#F1F3F5]/20 px-4 py-2.5 text-[13.5px] font-semibold text-white cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   {t('Back to Personal Banking Sign In', 'Volver a Banca Personal')}
@@ -2212,7 +2212,7 @@ export const AdminPage: React.FC<{
 
             {/* Right Authentic Citizens Sign-In Card */}
             <div className="lg:col-span-5">
-              <div className="bg-[#FCFDFE] border border-white/70 rounded-[8px] shadow-[0_10px_28px_rgba(18,38,58,0.22)] p-5 sm:p-6 text-[#263443] max-w-[420px] lg:ml-auto">
+              <div className="bg-[#F1F3F5] border border-white/70 rounded-[8px] shadow-[0_10px_28px_rgba(18,38,58,0.22)] p-5 sm:p-6 text-[#263443] max-w-[420px] lg:ml-auto">
                 <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: LINE }}>
                   <div className="flex items-center gap-2">
                     <LockKeyhole className="w-4 h-4" style={{ color: BTN_BLUE }} />
@@ -2308,9 +2308,9 @@ export const AdminPage: React.FC<{
     : 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-[#263443]">
+    <div className="min-h-screen flex flex-col bg-[#E9EDF1] text-[#263443]">
       {/* 1. Top Citizens Bank Online Utility Strip — identical to BankingDashboard.tsx */}
-      <div className="bg-[#F4F6F8] border-b border-[#E6EAF0]">
+      <div className="bg-[#EEF1F4] border-b border-[#E6EAF0]">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-8 h-[30px] flex items-center justify-between gap-3 text-[11.5px] text-[#5C5C5C]">
           <span className="hidden sm:inline-flex items-center gap-1.5 font-medium">
             <ShieldCheck className="w-3.5 h-3.5 text-[#1A4488]" />
@@ -2361,7 +2361,7 @@ export const AdminPage: React.FC<{
               >
                 <img src={citizensLogo} alt="Citizens Bank of West Virginia" className="h-[28px] w-auto" />
               </button>
-              <span className="hidden sm:inline-block h-4 w-px bg-white/25" />
+              <span className="hidden sm:inline-block h-4 w-px bg-[#F1F3F5]/25" />
               <span className="hidden sm:inline-block text-[12px] font-semibold tracking-wide uppercase text-blue-200 truncate">
                 {consoleLabel}
               </span>
@@ -2374,7 +2374,7 @@ export const AdminPage: React.FC<{
                   type="button"
                   disabled={busy}
                   onClick={() => void handleSwitchToCustomer()}
-                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-white/15 hover:bg-white/25 text-white text-[12px] font-semibold px-2.5 py-1.5 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#F1F3F5]/15 hover:bg-[#F1F3F5]/25 text-white text-[12px] font-semibold px-2.5 py-1.5 cursor-pointer"
                   title="Switch to your linked personal Citizens banking view"
                 >
                   <Building2 className="w-3.5 h-3.5" />
@@ -2388,12 +2388,12 @@ export const AdminPage: React.FC<{
                   setQuickSearchQuery('');
                   setQuickSearchOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/30 hover:bg-white/10 text-white text-[12px] font-semibold px-2.5 py-1.5 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/30 hover:bg-[#F1F3F5]/10 text-white text-[12px] font-semibold px-2.5 py-1.5 cursor-pointer"
                 title="Quick search customers, accounts, or admins (Ctrl+K)"
               >
                 <Search className="w-3.5 h-3.5" />
                 <span className="hidden md:inline">Quick Jump</span>
-                <kbd className="hidden lg:inline text-[10px] px-1 py-0.5 rounded bg-white/15 font-mono">⌘K</kbd>
+                <kbd className="hidden lg:inline text-[10px] px-1 py-0.5 rounded bg-[#F1F3F5]/15 font-mono">⌘K</kbd>
               </button>
 
               {/* Support Contact — accessible for active limited admins to set their customer support email & phone */}
@@ -2405,7 +2405,7 @@ export const AdminPage: React.FC<{
                     setHeaderSupportPhone(ownSupportContact.phone || '');
                     setHeaderSupportOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/30 hover:bg-white/10 text-white text-[12px] font-semibold px-2.5 py-1.5 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/30 hover:bg-[#F1F3F5]/10 text-white text-[12px] font-semibold px-2.5 py-1.5 cursor-pointer"
                   title="Edit your customer support email & phone"
                 >
                   <Mail className="w-3.5 h-3.5" />
@@ -2422,7 +2422,7 @@ export const AdminPage: React.FC<{
                     setHeaderNextPwd('');
                     setHeaderOwnPwdOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/30 hover:bg-white/10 text-white text-[12px] font-semibold px-2.5 py-1.5 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/30 hover:bg-[#F1F3F5]/10 text-white text-[12px] font-semibold px-2.5 py-1.5 cursor-pointer"
                   title="Change your administrator password"
                 >
                   <KeyRound className="w-3.5 h-3.5" />
@@ -2435,7 +2435,7 @@ export const AdminPage: React.FC<{
                 type="button"
                 onClick={() => setMobileMenuOpen((v) => !v)}
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-                className="lg:hidden p-2 hover:bg-white/10 rounded cursor-pointer"
+                className="lg:hidden p-2 hover:bg-[#F1F3F5]/10 rounded cursor-pointer"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -2448,11 +2448,11 @@ export const AdminPage: React.FC<{
                   setAlertsOpen(false);
                 }}
                 aria-label="Search customers, accounts, transactions, or sections"
-                className="inline-flex items-center gap-2 px-2.5 py-1.5 hover:bg-white/10 rounded cursor-pointer text-[12.5px]"
+                className="inline-flex items-center gap-2 px-2.5 py-1.5 hover:bg-[#F1F3F5]/10 rounded cursor-pointer text-[12.5px]"
               >
                 <Search className="w-[17px] h-[17px]" />
                 <span className="hidden xl:inline text-white/80">Search</span>
-                <kbd className="hidden xl:inline rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-mono text-white/75">
+                <kbd className="hidden xl:inline rounded bg-[#F1F3F5]/10 px-1.5 py-0.5 text-[10px] font-mono text-white/75">
                   ⌘K
                 </kbd>
               </button>
@@ -2466,7 +2466,7 @@ export const AdminPage: React.FC<{
                     setSearchOpen(false);
                   }}
                   aria-label={unreadAlerts ? `Alerts, ${unreadAlerts} unread` : 'Alerts'}
-                  className="relative p-2 hover:bg-white/10 rounded cursor-pointer"
+                  className="relative p-2 hover:bg-[#F1F3F5]/10 rounded cursor-pointer"
                 >
                   <Bell className="w-[17px] h-[17px]" />
                   {unreadAlerts > 0 && (
@@ -2478,7 +2478,7 @@ export const AdminPage: React.FC<{
 
                 {alertsOpen && (
                   <div
-                    className="absolute right-0 top-[42px] w-[min(380px,calc(100vw-32px))] bg-white text-[#131313] border rounded-[6px] shadow-[0_16px_40px_rgba(0,20,50,0.25)] z-50 overflow-hidden"
+                    className="absolute right-0 top-[42px] w-[min(380px,calc(100vw-32px))] bg-[#F1F3F5] text-[#131313] border rounded-[6px] shadow-[0_16px_40px_rgba(0,20,50,0.25)] z-50 overflow-hidden"
                     style={{ borderColor: LINE }}
                   >
                     <div
@@ -2535,7 +2535,7 @@ export const AdminPage: React.FC<{
               <button
                 type="button"
                 onClick={() => void signOut()}
-                className="border border-white/45 hover:bg-white/10 text-white text-[12.5px] font-semibold px-3.5 py-1.5 rounded-[4px] cursor-pointer"
+                className="border border-white/45 hover:bg-[#F1F3F5]/10 text-white text-[12.5px] font-semibold px-3.5 py-1.5 rounded-[4px] cursor-pointer"
               >
                 {t('Sign out', 'Cerrar sesión')}
               </button>
@@ -2568,8 +2568,8 @@ export const AdminPage: React.FC<{
                         item.id === 'operations'
                           ? 'bg-[#F79009] text-white'
                           : active
-                          ? 'bg-white/25 text-white'
-                          : 'bg-white/12 text-white/85'
+                          ? 'bg-[#F1F3F5]/25 text-white'
+                          : 'bg-[#F1F3F5]/12 text-white/85'
                       }`}
                     >
                       {item.badge}
@@ -2593,12 +2593,12 @@ export const AdminPage: React.FC<{
                   setMobileMenuOpen(false);
                 }}
                 className={`w-full flex items-center justify-between px-3 py-2.5 rounded text-left text-[13.5px] ${
-                  tab === item.id ? 'bg-white/15 font-semibold text-white' : 'text-white/80'
+                  tab === item.id ? 'bg-[#F1F3F5]/15 font-semibold text-white' : 'text-white/80'
                 }`}
               >
                 <span>{spanishMode ? item.esLabel : item.label}</span>
                 {item.badge !== undefined && (
-                  <span className="px-2 py-0.5 rounded-full bg-white/15 text-[11px]">{item.badge}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#F1F3F5]/15 text-[11px]">{item.badge}</span>
                 )}
               </button>
             ))}
@@ -2627,7 +2627,7 @@ export const AdminPage: React.FC<{
                     if (e.key === 'Escape') setSearchOpen(false);
                   }}
                   placeholder="Search customers (@username, email), transactions, accounts, or admin sections…"
-                  className="w-full h-11 pl-10 pr-10 rounded-[4px] bg-white text-[#131313] text-[14px] outline-none"
+                  className="w-full h-11 pl-10 pr-10 rounded-[4px] bg-[#F1F3F5] text-[#131313] text-[14px] outline-none"
                 />
                 <button
                   type="button"
@@ -2642,7 +2642,7 @@ export const AdminPage: React.FC<{
                 </button>
               </div>
               {searchQuery.trim() && (
-                <div className="mt-2 max-w-[740px] bg-white rounded-[6px] overflow-hidden shadow-[0_16px_40px_rgba(0,20,50,0.25)]">
+                <div className="mt-2 max-w-[740px] bg-[#F1F3F5] rounded-[6px] overflow-hidden shadow-[0_16px_40px_rgba(0,20,50,0.25)]">
                   {searchResults.length === 0 ? (
                     <p className="px-4 py-4 text-[13px]" style={{ color: MUTED }}>
                       No matches for “{searchQuery}”.
@@ -2684,7 +2684,7 @@ export const AdminPage: React.FC<{
       </header>
 
       {/* 3. Active Customer Context & Quick Banking Actions Sub-Bar */}
-      <div className="bg-white border-b" style={{ borderColor: LINE }}>
+      <div className="bg-[#F1F3F5] border-b" style={{ borderColor: LINE }}>
         <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 min-w-0">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C5C5C]">
@@ -2738,7 +2738,7 @@ export const AdminPage: React.FC<{
                   setQuickAcctId(selectedUser.accounts[0]?.id || '');
                   setQuickAdjustOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-[4px] border bg-white hover:bg-[#F2F6FB] px-3 py-1.5 text-[12px] font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border bg-[#F1F3F5] hover:bg-[#F2F6FB] px-3 py-1.5 text-[12px] font-semibold cursor-pointer"
                 style={{ borderColor: BTN_BLUE, color: BTN_BLUE }}
               >
                 <ArrowDownLeft className="w-3.5 h-3.5" />
@@ -2755,7 +2755,7 @@ export const AdminPage: React.FC<{
                   setHistoryFocusSignal((n) => n + 1);
                 }}
                 title="Generate realistic ledger history for this customer"
-                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#D0D5DD] bg-white hover:bg-gray-50 px-2.5 py-1.5 text-[12px] font-medium text-[#344054] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#D0D5DD] bg-[#F1F3F5] hover:bg-gray-50 px-2.5 py-1.5 text-[12px] font-medium text-[#344054] cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 Generate history
@@ -2783,7 +2783,7 @@ export const AdminPage: React.FC<{
                 disabled={busy}
                 onClick={() => setTab('users')}
                 title="Create or manage customers"
-                className="inline-flex items-center gap-1 rounded-[4px] border border-[#D0D5DD] bg-white hover:bg-gray-50 px-2.5 py-1.5 text-[12px] font-medium text-[#344054] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-[4px] border border-[#D0D5DD] bg-[#F1F3F5] hover:bg-gray-50 px-2.5 py-1.5 text-[12px] font-medium text-[#344054] cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Customers</span>
@@ -2798,7 +2798,7 @@ export const AdminPage: React.FC<{
                   .then(() => notify('info', 'Simulator metrics & ledgers refreshed.'))
                   .catch((e) => notify('error', e.message))
               }
-              className="inline-flex items-center gap-1 rounded-[4px] border border-[#D0D5DD] bg-white hover:bg-gray-50 px-2.5 py-1.5 text-[12px] font-medium text-[#344054] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-[4px] border border-[#D0D5DD] bg-[#F1F3F5] hover:bg-gray-50 px-2.5 py-1.5 text-[12px] font-medium text-[#344054] cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -3112,7 +3112,7 @@ export const AdminPage: React.FC<{
 
               if (matchedUsers.length === 0) {
                 return (
-                  <p className="p-4 text-xs text-gray-500 text-center">No matching customers.</p>
+                  <p className="p-4 text-xs text-gray-600 text-center">No matching customers.</p>
                 );
               }
               return matchedUsers.map((u) => (
@@ -3123,13 +3123,13 @@ export const AdminPage: React.FC<{
                     void selectUserAndMaybeGo(u.id, 'users');
                     setQuickSearchOpen(false);
                   }}
-                  className="w-full text-left px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-white/[0.04] flex items-center justify-between gap-2 cursor-pointer"
+                  className="w-full text-left px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-[#F1F3F5]/[0.04] flex items-center justify-between gap-2 cursor-pointer"
                 >
                   <div>
                     <p className="text-xs font-semibold text-gray-900 dark:text-white">
-                      {u.fullName} <span className="text-gray-400 font-normal">@{u.username}</span>
+                      {u.fullName} <span className="text-gray-600 font-normal">@{u.username}</span>
                     </p>
-                    <p className="text-[11px] text-gray-500">
+                    <p className="text-[11px] text-gray-600">
                       {u.email} · {u.accountCount} accounts
                     </p>
                   </div>
@@ -3402,7 +3402,7 @@ export const AdminPage: React.FC<{
         })()}
       </Modal>
 
-      <footer className="mt-8 border-t border-gray-200 px-5 py-4 text-xs text-gray-500">Citizens Bank of West Virginia · Secure administration</footer>
+      <footer className="mt-8 border-t border-gray-200 px-5 py-4 text-xs text-gray-600">Citizens Bank of West Virginia · Secure administration</footer>
 
       <ToastStack />
     </div>
