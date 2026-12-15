@@ -91,8 +91,8 @@ export default function LoginPage() {
             </button>
           </div>
 
-          <button type="submit" className="bank-signin-btn" disabled={!canSubmit}>
-            {loading ? 'SIGNING IN…' : 'SIGN IN'}
+          <button type="submit" className="bank-signin-btn" disabled={!canSubmit} aria-busy={loading}>
+            {loading ? <><span className="bank-login-spinner" aria-hidden="true" />SIGNING IN…</> : 'SIGN IN'}
           </button>
 
           {error && (

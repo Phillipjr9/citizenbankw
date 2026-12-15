@@ -18,7 +18,7 @@ import { DepositsScreen, MessagesScreen, ProfileScreen, SettingsScreen } from '.
 
 const EMPTY_SETTINGS: AppSettings = { lowBalance: false, largeTxn: false, depositAlerts: false, billReminders: false, fingerprint: false, faceId: false, twoStep: false };
 
-type ApiAccount = { id: string; name: string; type: string; mask?: string; accountNumber?: string; routingNumber?: string; balance: number; createdAt?: string; transactions?: Array<Record<string, unknown>> };
+type ApiAccount = { id: string; name: string; type: string; mask?: string; accountNumber?: string; routingNumber?: string; balance: number; createdAt?: string; openedDate?: string; transactions?: Array<Record<string, unknown>> };
 type ApiPayee = { id: string; name: string; accountNumber?: string; category?: string };
 type ApiCustomer = { id: string; username: string; fullName: string; email: string; phone?: string; address?: string; createdAt?: string; accounts: ApiAccount[]; payees?: ApiPayee[]; messages?: Array<Record<string, unknown>>; preferences?: Record<string, boolean> };
 
@@ -31,6 +31,14 @@ function formatTransactionDate(value: string): string {
   }
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('en-US');
+}
+
+function formatMemberDate(value: string): string {
+  const isoDate = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const date = isoDate
+    ? new Date(Number(isoDate[1]), Number(isoDate[2]) - 1, Number(isoDate[3]))
+    : new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
 
 function mapCustomer(data: ApiCustomer) {
@@ -51,8 +59,13 @@ function mapCustomer(data: ApiCustomer) {
   const payees = data.payees || [];
   const messages: AppMessage[] = (data.messages || []).map((item, index) => ({ id: String(item.id || index), subject: String(item.subject || 'Secure message'), preview: String(item.preview || item.body || ''), body: String(item.body || ''), date: String(item.createdAt || item.date || ''), read: Boolean(item.readByCustomer ?? item.readAt ?? item.read), sender: String(item.sender || 'advisor'), senderName: String(item.senderName || ''), transactionLink: (item.transactionLink || null) as AppMessage['transactionLink'] }));
   const preferences = data.preferences || {};
+  const membershipDates = (data.accounts || [])
+    .map((account) => account.openedDate || account.createdAt)
+    .filter((value): value is string => Boolean(value) && !Number.isNaN(new Date(value as string).getTime()))
+    .sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+  const memberSince = formatMemberDate(membershipDates[0] || data.createdAt || '');
   const settings = { ...EMPTY_SETTINGS, lowBalance: preferences.balanceAlerts ?? false, largeTxn: preferences.transactionAlerts ?? false, depositAlerts: preferences.depositAlerts ?? false, billReminders: preferences.paymentReminders ?? false, twoStep: Boolean((data as ApiCustomer & { security?: { twoFactor?: boolean } }).security?.twoFactor) };
-  const profile: AppUser = { name: data.fullName || data.username, initials: (data.fullName || data.username).split(/\\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase(), username: data.username, email: data.email || '', phone: data.phone || '', address: data.address ? [data.address] : [], memberSince: data.createdAt ? new Date(data.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '' };
+  const profile: AppUser = { name: data.fullName || data.username, initials: (data.fullName || data.username).split(/\\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase(), username: data.username, email: data.email || '', phone: data.phone || '', address: data.address ? [data.address] : [], memberSince };
   return { accounts, payees, messages, settings, profile };
 }
 
@@ -208,7 +221,7 @@ export default function AppDashboard({ route }: { route: Route }) {
       .catch((cause) => setAuthError(cause instanceof Error ? cause.message : 'Messages could not be updated.'));
   };
 
-  if (authLoading) return <main className="csi-auth-status" role="status">Loading your account…</main>;
+  if (authLoading) return <main className="app-auth-loading" role="status" aria-live="polite"><span className="app-auth-spinner" aria-hidden="true" /><span>Loading your account…</span></main>;
   if (authError) return <main className="csi-auth-status" role="alert"><p>{authError}</p><button type="button" onClick={() => { setAuthLoading(true); void loadCustomer().catch((cause) => setAuthError(cause instanceof Error ? cause.message : 'Unable to load your account.')).finally(() => setAuthLoading(false)); }}>Try again</button><button type="button" onClick={() => navigate('/app-login')}>Return to sign in</button></main>;
 
   /* ---------- Locations screen keeps its dedicated full-screen map chrome ---------- */

@@ -17,6 +17,7 @@ export default function AppLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const [doc, setDoc] = useState<AppDoc | null>(null);
 
@@ -27,6 +28,7 @@ export default function AppLogin() {
       return;
     }
     setError(null);
+    setLoading(true);
     try {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
@@ -42,6 +44,7 @@ export default function AppLogin() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to sign in. Please try again.');
     } finally {
+      setLoading(false);
       setPassword('');
     }
   };
@@ -106,8 +109,8 @@ export default function AppLogin() {
             </button>
           </div>
 
-          <button type="submit" className="rlogin-signin">
-            SIGN IN
+          <button type="submit" className="rlogin-signin" disabled={loading} aria-busy={loading}>
+            {loading ? <><span className="rlogin-loading-spinner" aria-hidden="true" />SIGNING IN…</> : 'SIGN IN'}
           </button>
         </div>
 
