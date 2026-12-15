@@ -134,7 +134,40 @@ try {
   const payeeResult = await request('/api/payees', { token: customerLogin.token, method: 'POST', expected: 201, body: { name: 'Utility Test Payee', accountNumber: '123456789', category: 'Utilities' } });
   assert.equal(payeeResult.user.payees.at(-1).name, 'Utility Test Payee');
   const billPayment = await request('/api/billpay', { token: customerLogin.token, method: 'POST', body: { fromId: opened.account.id, payeeId: payeeResult.user.payees.at(-1).id, amount: 25 } });
-  assert.equal(billPayment.user.accounts.find((account) => account.id === opened.account.id).balance, 1025.75, 'Bill Pay uses a real saved payee and debits the selected account');
+  assert.equal(billPayment.user.accounts.find((account) => account.id === opened.account.id).balance, 1025.75, 'Bill Pay uses a saved payee and debits the selected account in app records');
+  const achResult = await request('/api/ach', {
+    token: customerLogin.token,
+    method: 'POST',
+    body: { fromId: opened.account.id, recipient: 'External Recipient', routingNumber: '021000021', accountNumber: '123456789012', accountType: 'checking', amount: 100, memo: 'Test ACH record' },
+  });
+  const achChecking = achResult.user.accounts.find((account) => account.id === opened.account.id);
+  assert.equal(achChecking.balance, 925.75, 'simulated ACH record debits the selected application account');
+  assert.equal(achChecking.transactions[0].category, 'ACH');
+  assert.equal(achChecking.transactions[0].simulated, true);
+  assert.match(achChecking.transactions[0].description, /ending 9012/);
+  assert.ok(!JSON.stringify(achResult.user).includes('123456789012'), 'full recipient account number is not persisted in the customer response');
+  const achJournal = (await request('/api/admin/simulator-ledger', { token: login.token })).transactions.find((transaction) => transaction.id === achChecking.transactions[0].id);
+  assert.ok(achJournal, 'ACH entry is mirrored in the simulator journal');
+  assert.equal(achJournal.entries.reduce((sum, entry) => sum + entry.amountMinor, 0), 0, 'ACH journal balances in integer cents');
+  await request('/api/ach', {
+    token: customerLogin.token,
+    method: 'POST',
+    expected: 400,
+    body: { fromId: opened.account.id, recipient: 'Invalid Recipient', routingNumber: '123456789', accountNumber: '12345', amount: 10 },
+  });
+  const wireResult = await request('/api/wires', {
+    token: customerLogin.token,
+    method: 'POST',
+    body: { fromId: opened.account.id, recipient: 'Wire Recipient', routingNumber: '021000021', accountNumber: '998877665544', wireType: 'domestic', amount: 50 },
+  });
+  const afterWire = wireResult.user.accounts.find((account) => account.id === opened.account.id);
+  assert.equal(afterWire.balance, 850.75, 'simulated domestic wire deducts transfer amount and application fee');
+  assert.equal(afterWire.transactions[0].category, 'Fee');
+  assert.match(afterWire.transactions[1].description, /Simulated outgoing domestic wire/);
+  const wireJournal = (await request('/api/admin/simulator-ledger', { token: login.token })).transactions.find((transaction) => transaction.id === afterWire.transactions[1].id);
+  assert.ok(wireJournal, 'wire entry is mirrored in the simulator journal');
+  assert.equal(wireJournal.entries.reduce((sum, entry) => sum + entry.amountMinor, 0), 0, 'wire journal balances in integer cents');
+  assert.ok(!JSON.stringify(wireResult.user).includes('998877665544'), 'full wire account number is not persisted in the customer response');
   await request('/api/admin/simulator-ledger', { token: customerLogin.token, expected: 401 });
   const customerIdentity = await request('/api/auth/me', { token: customerLogin.token });
   assert.equal(customerIdentity.user.id, customerLogin.user.id);

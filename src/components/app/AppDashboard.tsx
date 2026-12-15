@@ -38,7 +38,7 @@ function mapCustomer(data: ApiCustomer) {
     const type = String(account.type || 'Account').split('-').map((part) => part[0]?.toUpperCase() + part.slice(1)).join(' ');
     const transactions: AppTxn[] = (account.transactions || []).map((txn, index) => {
       const category = String(txn.category || txn.type || txn.description || 'Transaction').toLowerCase();
-      const type: AppTxn['type'] = category.includes('deposit') ? 'Deposit' : category.includes('withdraw') ? 'Withdrawal' : category.includes('transfer') ? 'Transfer' : category.includes('card') || category.includes('purchase') ? 'Card' : 'Payment';
+      const type: AppTxn['type'] = category.includes('deposit') ? 'Deposit' : category.includes('withdraw') ? 'Withdrawal' : category.includes('transfer') || category === 'ach' || category === 'wire' ? 'Transfer' : category.includes('card') || category.includes('purchase') ? 'Card' : 'Payment';
       const rawDate = String(txn.date || '');
       const date = formatTransactionDate(rawDate);
       return { id: String(txn.id || `${account.id}-${index}`), description: String(txn.description || type), amount: Number(txn.amount || 0), date, status: String(txn.status).toLowerCase() === 'pending' ? 'Pending' : 'Posted', type };
@@ -126,12 +126,24 @@ export default function AppDashboard({ route }: { route: Route }) {
   };
 
   const transfer = async (input: TransferInput) => {
-    const endpoint = input.rail === 'p2p' ? '/api/zelle' : input.rail === 'billpay' ? '/api/billpay' : '/api/transfers';
-    const payload = input.rail === 'p2p'
-      ? { to: input.recipientContact || input.payeeName, amount: input.amount }
+    const endpoint = input.rail === 'p2p'
+      ? '/api/zelle'
       : input.rail === 'billpay'
-        ? { fromId: input.fromId, payeeId: input.payeeId, amount: input.amount }
-        : { fromId: input.fromId, toId: input.toId, amount: input.amount, memo: input.memo };
+        ? '/api/billpay'
+        : input.rail === 'ach'
+          ? '/api/ach'
+          : input.rail === 'wire'
+            ? '/api/wires'
+            : '/api/transfers';
+    const payload = input.rail === 'p2p'
+      ? { to: input.recipientContact || input.payeeName, amount: input.amount, memo: input.memo }
+      : input.rail === 'billpay'
+        ? { fromId: input.fromId, payeeId: input.payeeId, amount: input.amount, memo: input.memo }
+        : input.rail === 'ach'
+          ? { fromId: input.fromId, recipient: input.payeeName, routingNumber: input.routingNumber, accountNumber: input.accountNumber, accountType: input.accountType, amount: input.amount, memo: input.memo }
+          : input.rail === 'wire'
+            ? { fromId: input.fromId, recipient: input.payeeName, routingNumber: input.routingNumber, accountNumber: input.accountNumber, amount: input.amount, wireType: 'domestic', memo: input.memo }
+            : { fromId: input.fromId, toId: input.toId, amount: input.amount, memo: input.memo };
     const response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || 'This request could not be completed.');

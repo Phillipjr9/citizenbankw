@@ -6,11 +6,11 @@ import {
   PaymentProcessingStage,
   PaymentSuccessCelebration,
 } from '../PaymentAnimations';
-import { EXAMPLE_TODAY, money, signedMoney, type AppAccount } from './appData';
+import { money, signedMoney, type AppAccount } from './appData';
 
 type AppPayee = { id: string; name: string; accountNumber?: string; category?: string };
 
-export type PaymentRail = 'transfer' | 'billpay' | 'p2p';
+export type PaymentRail = 'transfer' | 'billpay' | 'p2p' | 'ach' | 'wire';
 
 export type TransferInput = {
   rail?: PaymentRail;
@@ -19,6 +19,9 @@ export type TransferInput = {
   payeeName?: string;
   payeeId?: string;
   recipientContact?: string;
+  routingNumber?: string;
+  accountNumber?: string;
+  accountType?: 'checking' | 'savings';
   memo?: string;
   amount: number;
   reference?: string;
@@ -156,6 +159,9 @@ export default function TransferScreen({
   const [payeeSaving, setPayeeSaving] = useState(false);
   const [recipientName, setRecipientName] = useState('');
   const [recipientContact, setRecipientContact] = useState('');
+  const [routingNumber, setRoutingNumber] = useState('');
+  const [externalAccountNumber, setExternalAccountNumber] = useState('');
+  const [externalAccountType, setExternalAccountType] = useState<'checking' | 'savings'>('checking');
   const [memo, setMemo] = useState('');
   const [amount, setAmount] = useState('');
   const [step, setStep] = useState<'form' | 'review' | 'processing' | 'done'>('form');
@@ -198,10 +204,18 @@ export default function TransferScreen({
         : 'Citizens Account'
       : rail === 'billpay'
         ? (payee?.accountNumber ? `Account ending ${payee.accountNumber.slice(-4)}` : 'Saved payee')
-        : recipientContact.trim() || 'Application-recorded recipient';
+        : rail === 'p2p'
+          ? recipientContact.trim() || 'Application-recorded recipient'
+          : externalAccountNumber ? `Account ending ${externalAccountNumber.slice(-4)}` : 'Domestic external account';
 
-  const railBadge =
-    rail === 'transfer' ? 'INTERNAL ACCOUNT TRANSFER' : rail === 'billpay' ? 'BILL PAY RECORD' : 'PERSON-TO-PERSON RECORD';
+  const railBadge = ({
+    transfer: 'INTERNAL ACCOUNT TRANSFER',
+    billpay: 'BILL PAY ENTRY',
+    p2p: 'PERSON-TO-PERSON ENTRY',
+    ach: 'SIMULATED DOMESTIC ACH',
+    wire: 'SIMULATED DOMESTIC WIRE',
+  } as const)[rail];
+  const transferFee = rail === 'wire' ? 25 : 0;
 
   const processingSteps = useMemo(() => {
     if (rail === 'billpay') {
@@ -216,6 +230,13 @@ export default function TransferScreen({
         `Verifying debit rail for ${from?.name ?? 'account'}`,
         `Recording a person-to-person entry for ${recipientName.trim() || 'the recipient'}`,
         'Saving application activity confirmation',
+      ];
+    }
+    if (rail === 'ach' || rail === 'wire') {
+      return [
+        `Checking application balance in ${from?.name ?? 'account'}`,
+        `Recording a simulated domestic ${rail.toUpperCase()} debit to ${recipientName.trim() || 'the recipient'}`,
+        'Saving the application-only transfer receipt',
       ];
     }
     return [
@@ -256,12 +277,16 @@ export default function TransferScreen({
       setError('Enter the recipient’s name and mobile number or email.');
       return;
     }
+    if ((rail === 'ach' || rail === 'wire') && (!recipientName.trim() || !/^\d{9}$/.test(routingNumber) || !/^\d{4,17}$/.test(externalAccountNumber))) {
+      setError('Enter the recipient name, 9-digit routing number, and valid account number.');
+      return;
+    }
     if (!Number.isFinite(parsed) || transferAmount <= 0) {
       setError('Enter an amount greater than $0.00.');
       return;
     }
-    if (transferAmount > from.available + 1e-9) {
-      setError(`Insufficient available balance. ${from.name} has ${money(from.available)} available.`);
+    if (transferAmount + transferFee > from.available + 1e-9) {
+      setError(`Insufficient available balance. ${from.name} has ${money(from.available)} available${transferFee ? ` (a $${transferFee} wire fee also applies)` : ''}.`);
       return;
     }
     setError(null);
@@ -270,7 +295,7 @@ export default function TransferScreen({
 
   const startProcessing = () => {
     if (!from) return;
-    const prefix = rail === 'billpay' ? 'BP' : rail === 'p2p' ? 'P2P' : 'TR';
+    const prefix = ({ transfer: 'TR', billpay: 'BP', p2p: 'P2P', ach: 'ACH', wire: 'WIRE' } as const)[rail];
     const ref = `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
     setReference(ref);
     setStep('processing');
@@ -285,6 +310,9 @@ export default function TransferScreen({
       payeeName: rail === 'billpay' ? payee?.name : rail === 'p2p' ? recipientName.trim() : undefined,
       payeeId: rail === 'billpay' ? payee?.id : undefined,
       recipientContact: rail === 'p2p' ? recipientContact.trim() : undefined,
+      routingNumber: rail === 'ach' || rail === 'wire' ? routingNumber : undefined,
+      accountNumber: rail === 'ach' || rail === 'wire' ? externalAccountNumber : undefined,
+      accountType: rail === 'ach' || rail === 'wire' ? externalAccountType : undefined,
       memo: memo.trim() || undefined,
       amount: transferAmount,
       reference,
@@ -294,7 +322,7 @@ export default function TransferScreen({
       setError(cause instanceof Error ? cause.message : 'The application record could not be saved.');
       setStep('form');
     }
-  }, [fromId, memo, onTransfer, payee?.id, payee?.name, rail, recipientContact, recipientName, reference, toId, transferAmount]);
+  }, [externalAccountNumber, externalAccountType, fromId, memo, onTransfer, payee?.id, payee?.name, rail, recipientContact, recipientName, reference, routingNumber, toId, transferAmount]);
 
   const reset = () => {
     setStep('form');
@@ -310,7 +338,7 @@ export default function TransferScreen({
       <div className="pay-header-row">
         <div>
           <h1 className="app-page-title">Move Money &amp; Payments</h1>
-          <p className="app-view-intro">Record an internal account transfer, a payment to a saved payee, or a person-to-person activity entry. No external payment is sent.</p>
+          <p className="app-view-intro">Record an internal transfer, domestic ACH or wire details, Bill Pay, or person-to-person activity. Every action is an application-only ledger entry; nothing is sent to an external bank or payment network.</p>
         </div>
         <button
           type="button"
@@ -325,7 +353,9 @@ export default function TransferScreen({
       <div className="pay-rail-tabs" role="tablist" aria-label="Payment method">
         {(
           [
-            ['transfer', 'Account Transfer'],
+            ['transfer', 'Between My Accounts'],
+            ['ach', 'Domestic ACH'],
+            ['wire', 'Domestic Wire'],
             ['billpay', 'Bill Pay'],
             ['p2p', 'Person to Person'],
           ] as const
@@ -369,7 +399,7 @@ export default function TransferScreen({
             railLabel={railBadge}
           />
 
-          <AccountSelect id="tf-from" label="From" value={fromId} accounts={accounts} onChange={setFromId} />
+          <AccountSelect id="tf-from" label="From" value={fromId} accounts={(rail === 'ach' || rail === 'wire' || rail === 'billpay' || rail === 'p2p') ? accounts.filter((account) => ['Checking', 'Savings'].includes(account.type)) : accounts} onChange={setFromId} />
 
           {rail === 'transfer' && (
             <AccountSelect id="tf-to" label="To" value={toId} accounts={accounts} onChange={setToId} exclude={fromId} />
@@ -395,7 +425,7 @@ export default function TransferScreen({
               <div className="grid gap-2 mt-3">
                 <input aria-label="New payee name" className="tf-payee-input" placeholder="Payee name" value={newPayeeName} onChange={(e) => setNewPayeeName(e.target.value)} />
                 <input aria-label="New payee account number" className="tf-payee-input" placeholder="Payee account number" value={newPayeeAccount} onChange={(e) => setNewPayeeAccount(e.target.value)} />
-                <button type="button" className="tf-secondary-btn" disabled={payeeSaving || !newPayeeName.trim() || newPayeeAccount.replace(/\\D/g, '').length < 4} onClick={async () => {
+                <button type="button" className="tf-secondary-btn" disabled={payeeSaving || !newPayeeName.trim() || newPayeeAccount.replace(/\D/g, '').length < 4} onClick={async () => {
                   setPayeeSaving(true);
                   try { const created = await onAddPayee(newPayeeName.trim(), newPayeeAccount); setPayeeId(created.id); setNewPayeeName(''); setNewPayeeAccount(''); }
                   catch (cause) { setError(cause instanceof Error ? cause.message : 'Payee could not be saved.'); }
@@ -408,34 +438,36 @@ export default function TransferScreen({
           {rail === 'p2p' && (
             <>
               <div className="tf-field">
-                <label className="tf-label" htmlFor="tf-p2p-name">
-                  Recipient Name
-                </label>
-                <span className="tf-amount">
-                  <input
-                    id="tf-p2p-name"
-                    type="text"
-                    placeholder="e.g. Sarah Miller"
-                    value={recipientName}
-                    onChange={(e) => setRecipientName(e.target.value)}
-                  />
-                </span>
+                <label className="tf-label" htmlFor="tf-p2p-name">Recipient Name</label>
+                <span className="tf-amount"><input id="tf-p2p-name" type="text" placeholder="Recipient name" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} /></span>
               </div>
               <div className="tf-field">
-                <label className="tf-label" htmlFor="tf-p2p-contact">
-                  Mobile Number or Email
-                </label>
-                <span className="tf-amount">
-                  <input
-                    id="tf-p2p-contact"
-                    type="text"
-                    placeholder="(304) 555-0188 or email"
-                    value={recipientContact}
-                    onChange={(e) => setRecipientContact(e.target.value)}
-                  />
-                </span>
-                <p className="tf-hint">Funds arrive almost instantly on eligible Visa® or Mastercard® debit cards.</p>
+                <label className="tf-label" htmlFor="tf-p2p-contact">Mobile Number or Email</label>
+                <span className="tf-amount"><input id="tf-p2p-contact" type="text" placeholder="Phone or email" value={recipientContact} onChange={(e) => setRecipientContact(e.target.value)} /></span>
+                <p className="tf-hint">Application-recorded person-to-person entry only; it is not delivered to the recipient.</p>
               </div>
+            </>
+          )}
+
+          {(rail === 'ach' || rail === 'wire') && (
+            <>
+              <div className="tf-field">
+                <label className="tf-label" htmlFor="tf-external-name">Recipient Name</label>
+                <span className="tf-amount"><input id="tf-external-name" type="text" autoComplete="off" placeholder="Name on external account" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} required /></span>
+              </div>
+              <div className="tf-field">
+                <label className="tf-label" htmlFor="tf-routing">9-digit Routing Number</label>
+                <span className="tf-amount"><input id="tf-routing" inputMode="numeric" autoComplete="off" maxLength={9} placeholder="Routing number" value={routingNumber} onChange={(e) => setRoutingNumber(e.target.value.replace(/\D/g, '').slice(0, 9))} required /></span>
+              </div>
+              <div className="tf-field">
+                <label className="tf-label" htmlFor="tf-external-account">Recipient Account Number</label>
+                <span className="tf-amount"><input id="tf-external-account" inputMode="numeric" autoComplete="off" maxLength={17} placeholder="Account number" value={externalAccountNumber} onChange={(e) => setExternalAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 17))} required /></span>
+              </div>
+              <div className="tf-field">
+                <label className="tf-label" htmlFor="tf-external-type">Account Type</label>
+                <span className="tf-select"><select id="tf-external-type" value={externalAccountType} onChange={(e) => setExternalAccountType(e.target.value as 'checking' | 'savings')}><option value="checking">Checking</option><option value="savings">Savings</option></select><ChevronDown className="tf-chev" /></span>
+              </div>
+              <p className="tf-hint">This is a simulated {rail === 'ach' ? 'ACH' : 'wire'} record only. It will not be sent to a bank or payment network. Recipient banking details are not saved.</p>
             </>
           )}
 
@@ -513,14 +545,14 @@ export default function TransferScreen({
         <div className="tf-review pay-stage-enter">
           <PaymentFlowTrack
             fromLabel={`${from.name} ${from.masked}`}
-            fromSub={`New Avail: ${money(round2(from.available - transferAmount))}`}
+            fromSub={`New Avail: ${money(round2(from.available - transferAmount - transferFee))}`}
             toLabel={destinationLabel}
             toSub={destinationSub}
             amount={transferAmount}
             railLabel={railBadge}
           />
 
-          <h2>Review your {rail === 'transfer' ? 'transfer' : 'payment'}</h2>
+          <h2>Review your {rail === 'transfer' || rail === 'ach' || rail === 'wire' ? 'transfer' : 'payment'}</h2>
           <dl>
             <div>
               <dt>Payment Rail</dt>
@@ -537,6 +569,7 @@ export default function TransferScreen({
               <dd>
                 {destinationLabel}
                 {rail === 'p2p' && recipientContact ? ` (${recipientContact})` : ''}
+                {(rail === 'ach' || rail === 'wire') && externalAccountNumber ? ` · ${externalAccountType} ending ${externalAccountNumber.slice(-4)}` : ''}
               </dd>
             </div>
             <div>
@@ -546,8 +579,8 @@ export default function TransferScreen({
               </dd>
             </div>
             <div>
-              <dt>Fee</dt>
-              <dd>$0.00</dd>
+              <dt>{rail === 'wire' ? 'Simulated wire fee' : 'Fee'}</dt>
+              <dd>{money(transferFee)}</dd>
             </div>
             <div>
               <dt>Schedule</dt>
@@ -561,11 +594,11 @@ export default function TransferScreen({
             )}
             <div>
               <dt>Date</dt>
-              <dd>{EXAMPLE_TODAY}</dd>
+              <dd>{new Date().toLocaleDateString('en-US')}</dd>
             </div>
           </dl>
           <button type="button" className="tf-continue pay-btn-shine" onClick={startProcessing}>
-            {rail === 'transfer' ? 'CONFIRM TRANSFER' : `SEND ${money(transferAmount)} PAYMENT`}
+            {rail === 'transfer' || rail === 'ach' || rail === 'wire' ? `CONFIRM ${rail === 'transfer' ? 'TRANSFER' : rail.toUpperCase()}` : `SEND ${money(transferAmount)} PAYMENT`}
           </button>
           <button type="button" className="tf-back-link" onClick={() => setStep('form')}>
             Back
@@ -579,10 +612,12 @@ export default function TransferScreen({
             amount={transferAmount}
             headline={
               rail === 'billpay'
-                ? `Recording Bill Pay for ${payee?.name || 'the selected payee'}`
+                ? `Recording Bill Pay entry for ${payee?.name || 'the selected payee'}`
                 : rail === 'p2p'
-                  ? `Recording person-to-person activity for ${recipientName.trim()}`
-                  : 'Recording Internal Account Transfer'
+                  ? `Recording person-to-person entry for ${recipientName.trim()}`
+                  : rail === 'ach' || rail === 'wire'
+                    ? `Recording simulated domestic ${rail.toUpperCase()} to ${recipientName.trim()}`
+                    : 'Recording Internal Account Transfer'
             }
             steps={processingSteps}
             onComplete={finalizePayment}
@@ -598,7 +633,11 @@ export default function TransferScreen({
                 ? 'Bill Pay Entry Recorded'
                 : rail === 'p2p'
                   ? 'Person-to-Person Entry Recorded'
-                  : 'Internal Transfer Recorded'
+                  : rail === 'ach'
+                    ? 'Simulated ACH Record Saved'
+                    : rail === 'wire'
+                      ? 'Simulated Wire Record Saved'
+                      : 'Internal Transfer Recorded'
             }
             subtitle={`${from.name} ${from.masked} → ${destinationLabel}`}
             amount={transferAmount}
@@ -608,7 +647,7 @@ export default function TransferScreen({
               { label: 'From Account', value: `${from.name} ${from.masked}` },
               { label: rail === 'transfer' ? 'To Account' : 'Recipient / Payee', value: destinationLabel },
               { label: 'Processing', value: 'One-time application record' },
-              { label: 'Effective Date', value: EXAMPLE_TODAY },
+              { label: 'Effective Date', value: new Date().toLocaleDateString('en-US') },
               { label: 'Remaining Available', value: money(from.available) },
             ]}
             primaryAction={{

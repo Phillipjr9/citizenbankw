@@ -5321,8 +5321,13 @@ async function handleApi(req, res, url) {
     const recipient = cleanText(body.recipient, 80);
     const routingNumber = cleanText(body.routingNumber, 34).replace(/\s/g, '');
     const accountNumber = cleanText(body.accountNumber || '', 34).replace(/\s/g, '');
-    if (!recipient || routingNumber.length < 8) {
-      return sendJson(res, 400, { error: 'Recipient name and a valid routing/SWIFT number are required.' });
+    const domesticRoutingValid = /^\d{9}$/.test(routingNumber)
+      && [...routingNumber].reduce((sum, digit, index) => sum + Number(digit) * [3, 7, 1][index % 3], 0) % 10 === 0;
+    const recipientAccountValid = wireType === 'domestic'
+      ? /^\d{4,17}$/.test(accountNumber)
+      : /^[A-Za-z0-9-]{4,34}$/.test(accountNumber);
+    if (!recipient || (wireType === 'domestic' ? !domesticRoutingValid : routingNumber.length < 8) || !recipientAccountValid) {
+      return sendJson(res, 400, { error: wireType === 'domestic' ? 'Enter a recipient name, valid 9-digit ABA routing number, and a 4–17 digit account number.' : 'Enter a recipient name and valid international bank and account details.' });
     }
     if (amount === null) {
       return sendJson(res, 400, { error: 'Enter a valid wire amount.' });
@@ -5341,32 +5346,102 @@ async function handleApi(req, res, url) {
       });
       return sendJson(res, 400, { error: `Insufficient funds (includes $${fee} wire fee).` });
     }
+    const date = new Date();
+    const transferId = uid();
+    const feeId = uid();
+    const accountLastFour = accountNumber.slice(-4);
     from.balance = round2(from.balance - amount - fee);
     from.transactions.unshift({
-      id: uid(),
-      date: new Date().toISOString(),
-      description: `Outgoing ${wireType === 'international' ? 'Intl' : 'Domestic'} Wire to ${recipient}`,
+      id: transferId,
+      date: date.toISOString(),
+      description: `Simulated outgoing ${wireType === 'international' ? 'international' : 'domestic'} wire to ${recipient} · account ending ${accountLastFour}${body.memo ? ` — ${cleanText(body.memo, 120)}` : ''}`,
       amount: -round2(amount),
       category: 'Wire',
       status: 'posted',
+      simulated: true,
     });
     from.transactions.unshift({
-      id: uid(),
-      date: new Date().toISOString(),
-      description: 'Wire transfer fee',
+      id: feeId,
+      date: date.toISOString(),
+      description: 'Simulated wire fee',
       amount: -fee,
       category: 'Fee',
       status: 'posted',
+      simulated: true,
     });
     updateUser(updated);
-    recordCustomerAudit('Customer sent wire transfer', {
+    postSimulatorLedgerTransaction({
+      id: transferId,
+      kind: 'payment',
+      effectiveAt: date,
+      description: `Simulated outgoing ${wireType} wire to ${recipient}`,
+      entries: [
+        { accountId: from.id, amountMinor: -Math.round((amount + fee) * 100) },
+        { accountId: `simulator-clearing:${transferId}`, amountMinor: Math.round(amount * 100) },
+        { accountId: `simulator-wire-fees:${transferId}`, amountMinor: Math.round(fee * 100) },
+      ],
+      metadata: { userId: user.id, rail: 'domestic-wire', recipient, recipientAccountLast4: accountLastFour, fee },
+    });
+    recordCustomerAudit('Recorded simulated wire transfer', {
       category: 'money',
       outcome: 'success',
       severity: 'high',
-      summary: `${user.fullName} (@${user.username}) sent a ${formatUsdSimple(amount)} ${wireType} wire (+$${fee} fee) to ${recipient} from ${from.name} (…${from.mask}).`,
-      details: { wireType, recipient, amount, fee, fromAccount: `${from.name} (…${from.mask})` },
+      summary: `${user.fullName} (@${user.username}) recorded a simulated ${wireType} wire of ${formatUsdSimple(amount)} (+$${fee} simulated fee) to ${recipient} from ${from.name} (…${from.mask}). No bank transfer was sent.`,
+      details: { wireType, recipient, recipientAccountLast4: accountLastFour, amount, fee, fromAccount: `${from.name} (…${from.mask})`, memo: cleanText(body.memo, 120) },
     });
-    return sendJson(res, 200, { user: publicUser(updated) });
+    return sendJson(res, 200, { user: publicUser(updated), transfer: { id: transferId, rail: wireType === 'domestic' ? 'domestic-wire' : 'international-wire', status: 'recorded', fee } });
+  }
+
+  if (pathname === '/api/ach' && method === 'POST') {
+    const body = await readBody(req);
+    const amount = money(body.amount);
+    const recipient = cleanText(body.recipient, 80);
+    const routingNumber = cleanText(body.routingNumber, 9).replace(/\D/g, '');
+    const accountNumber = cleanText(body.accountNumber, 17).replace(/\D/g, '');
+    const accountType = body.accountType === 'savings' ? 'savings' : 'checking';
+    const routingIsValid = /^\d{9}$/.test(routingNumber)
+      && [...routingNumber].reduce((sum, digit, index) => sum + Number(digit) * [3, 7, 1][index % 3], 0) % 10 === 0;
+    if (!recipient || !routingIsValid || !/^\d{4,17}$/.test(accountNumber)) {
+      return sendJson(res, 400, { error: 'Enter the recipient name, valid 9-digit ABA routing number, and a 4–17 digit account number.' });
+    }
+    if (amount === null) return sendJson(res, 400, { error: 'Enter a valid ACH amount (up to $1,000,000).' });
+    const updated = JSON.parse(JSON.stringify(user));
+    const from = updated.accounts.find((account) => account.id === body.fromId && DEPOSIT_TYPES.has(account.type));
+    if (!from) return sendJson(res, 400, { error: 'Choose a checking or savings account to debit.' });
+    if (amount > Number(from.balance || 0)) return sendJson(res, 400, { error: 'Insufficient available balance in the selected account.' });
+    const date = new Date();
+    const transactionId = uid();
+    const lastFour = accountNumber.slice(-4);
+    from.balance = round2(Number(from.balance || 0) - amount);
+    from.transactions.unshift({
+      id: transactionId,
+      date: date.toISOString(),
+      description: `Simulated domestic ACH to ${recipient} · ${accountType} ending ${lastFour}${body.memo ? ` — ${cleanText(body.memo, 120)}` : ''}`,
+      amount: -amount,
+      category: 'ACH',
+      status: 'posted',
+      simulated: true,
+    });
+    updateUser(updated);
+    postSimulatorLedgerTransaction({
+      id: transactionId,
+      kind: 'payment',
+      effectiveAt: date,
+      description: `Simulated domestic ACH to ${recipient}`,
+      entries: [
+        { accountId: from.id, amountMinor: -Math.round(amount * 100) },
+        { accountId: `simulator-clearing:${transactionId}`, amountMinor: Math.round(amount * 100) },
+      ],
+      metadata: { userId: user.id, rail: 'ACH', recipient, recipientAccountLast4: lastFour, accountType },
+    });
+    recordCustomerAudit('Recorded simulated domestic ACH transfer', {
+      category: 'money',
+      outcome: 'success',
+      severity: amount >= 10000 ? 'high' : 'medium',
+      summary: `${user.fullName} (@${user.username}) recorded a simulated domestic ACH debit of ${formatUsdSimple(amount)} to ${recipient} from ${from.name} (…${from.mask}). No bank transfer was sent.`,
+      details: { recipient, recipientAccountLast4: lastFour, accountType, amount, fromAccount: `${from.name} (…${from.mask})`, memo: cleanText(body.memo, 120) },
+    });
+    return sendJson(res, 200, { user: publicUser(updated), transfer: { id: transactionId, rail: 'ACH', status: 'recorded' } });
   }
 
   if (pathname === '/api/cards/controls' && method === 'POST') {
