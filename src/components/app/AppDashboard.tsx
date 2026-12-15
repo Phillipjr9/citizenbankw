@@ -1,14 +1,10 @@
 import { useEffect, useState } from 'react';
 import { navigate, type Route } from '../../router';
 import {
-  APP_USER,
-  EXAMPLE_TODAY,
-  INITIAL_ACCOUNTS,
-  INITIAL_MESSAGES,
-  INITIAL_SETTINGS,
   type AppAccount,
   type AppMessage,
   type AppSettings,
+  type AppTxn,
   type AppUser,
 } from './appData';
 import CsiShell from './CsiShell';
@@ -19,21 +15,29 @@ import TransferScreen, { type TransferInput } from './TransferScreen';
 import AppLocations from './AppLocations';
 import { DepositsScreen, MessagesScreen, ProfileScreen, SettingsScreen } from './OtherScreens';
 
-function loadLocal<T>(key: string, fallback: T): T {
-  try {
-    const stored = window.localStorage.getItem(key);
-    return stored ? (JSON.parse(stored) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
+const EMPTY_SETTINGS: AppSettings = { lowBalance: false, largeTxn: false, depositAlerts: false, billReminders: false, fingerprint: false, faceId: false, twoStep: false };
 
-function saveLocal<T>(key: string, value: T) {
-  try { window.localStorage.setItem(key, JSON.stringify(value)); } catch { /* browser storage may be unavailable */ }
-}
+type ApiAccount = { id: string; name: string; type: string; mask?: string; balance: number; createdAt?: string; transactions?: Array<Record<string, unknown>> };
+type ApiCustomer = { id: string; username: string; fullName: string; email: string; phone?: string; address?: string; createdAt?: string; accounts: ApiAccount[]; messages?: Array<Record<string, unknown>>; preferences?: Record<string, boolean> };
 
-function round2(value: number) {
-  return Math.round(value * 100) / 100;
+function mapCustomer(data: ApiCustomer) {
+  const accounts: AppAccount[] = (data.accounts || []).map((account) => {
+    const type = String(account.type || 'Account').split('-').map((part) => part[0]?.toUpperCase() + part.slice(1)).join(' ');
+    const transactions: AppTxn[] = (account.transactions || []).map((txn, index) => {
+      const category = String(txn.category || txn.type || txn.description || 'Transaction').toLowerCase();
+      const type: AppTxn['type'] = category.includes('deposit') ? 'Deposit' : category.includes('withdraw') ? 'Withdrawal' : category.includes('transfer') ? 'Transfer' : category.includes('card') || category.includes('purchase') ? 'Card' : 'Payment';
+      const rawDate = String(txn.date || '');
+      const date = rawDate.includes('T') ? new Date(rawDate).toLocaleDateString('en-US') : rawDate;
+      return { id: String(txn.id || `${account.id}-${index}`), description: String(txn.description || type), amount: Number(txn.amount || 0), date, status: String(txn.status).toLowerCase() === 'pending' ? 'Pending' : 'Posted', type };
+    });
+    const last4 = String(account.mask || '').replace(/\\D/g, '').slice(-4);
+    return { id: account.id, name: account.name, masked: last4 ? `x${last4}` : '', accountNumber: last4 ? `••••${last4}` : '', type, group: type === 'Checking' ? 'Checking Accounts' : type === 'Savings' ? 'Savings Accounts' : `${type} Accounts`, available: Number(account.balance || 0), current: Number(account.balance || 0), opened: account.createdAt ? new Date(account.createdAt).toLocaleDateString('en-US') : '', transactions };
+  });
+  const messages: AppMessage[] = (data.messages || []).map((item, index) => ({ id: String(item.id || index), subject: String(item.subject || 'Secure message'), preview: String(item.preview || item.body || ''), body: String(item.body || ''), date: String(item.createdAt || item.date || ''), read: Boolean(item.readByCustomer ?? item.readAt ?? item.read) }));
+  const preferences = data.preferences || {};
+  const settings = { ...EMPTY_SETTINGS, lowBalance: preferences.balanceAlerts ?? false, largeTxn: preferences.transactionAlerts ?? false, depositAlerts: preferences.depositAlerts ?? false, billReminders: preferences.paymentReminders ?? false, twoStep: Boolean((data as ApiCustomer & { security?: { twoFactor?: boolean } }).security?.twoFactor) };
+  const profile: AppUser = { name: data.fullName || data.username, initials: (data.fullName || data.username).split(/\\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase(), username: data.username, email: data.email || '', phone: data.phone || '', address: data.address ? [data.address] : [], memberSince: data.createdAt ? new Date(data.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '' };
+  return { accounts, messages, settings, profile };
 }
 
 export default function AppDashboard({ route }: { route: Route }) {
@@ -41,125 +45,90 @@ export default function AppDashboard({ route }: { route: Route }) {
   const screen = rest[0] ?? 'dashboard';
   const param = rest[1];
 
-  const [accounts, setAccounts] = useState<AppAccount[]>(() => loadLocal('citizens-preview-accounts', INITIAL_ACCOUNTS));
-  const [messages, setMessages] = useState<AppMessage[]>(() => loadLocal('citizens-preview-messages', INITIAL_MESSAGES));
-  const [settings, setSettings] = useState<AppSettings>(() => loadLocal('citizens-preview-settings', INITIAL_SETTINGS));
-  const [user, setUser] = useState<AppUser>(() => loadLocal('citizens-preview-profile', APP_USER));
-  const [docNotice, setDocNotice] = useState<string | null>(null);
+  const [accounts, setAccounts] = useState<AppAccount[]>([]);
+  const [messages, setMessages] = useState<AppMessage[]>([]);
+  const [settings, setSettings] = useState<AppSettings>(EMPTY_SETTINGS);
+  const [user, setUser] = useState<AppUser>({ name: '', initials: '', username: '', email: '', phone: '', address: [], memberSince: '' });
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
 
-  useEffect(() => { saveLocal('citizens-preview-accounts', accounts); }, [accounts]);
-  useEffect(() => { saveLocal('citizens-preview-messages', messages); }, [messages]);
-  useEffect(() => { saveLocal('citizens-preview-settings', settings); }, [settings]);
-  useEffect(() => { saveLocal('citizens-preview-profile', user); }, [user]);
+  const loadCustomer = async () => {
+    const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
+    if (response.status === 401 || response.status === 403) {
+      navigate('/app-login');
+      return;
+    }
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.user) throw new Error(result.error || 'Unable to load your customer account.');
+    const mapped = mapCustomer(result.user as ApiCustomer);
+    setAccounts(mapped.accounts);
+    setMessages(mapped.messages);
+    setSettings(mapped.settings);
+    setUser(mapped.profile);
+    setAuthError(null);
+  };
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' })
+      .then(async (response) => {
+        if (response.status === 401 || response.status === 403) { navigate('/app-login'); return null; }
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.user) throw new Error(result.error || 'Unable to load your customer account.');
+        return mapCustomer(result.user as ApiCustomer);
+      })
+      .then((mapped) => { if (active && mapped) { setAccounts(mapped.accounts); setMessages(mapped.messages); setSettings(mapped.settings); setUser(mapped.profile); } })
+      .catch((cause) => { if (active) setAuthError(cause instanceof Error ? cause.message : 'Unable to load your account.'); })
+      .finally(() => { if (active) setAuthLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const unread = messages.filter((message) => !message.read).length;
 
-  const transfer = (input: TransferInput) => {
-    setAccounts((previous) => {
-      const from = previous.find((account) => account.id === input.fromId);
-      if (!from) return previous;
-      const stamp = Date.now();
-      const short = (name: string) => name.replace(/\s+\d+$/, '').toUpperCase();
-
-      /* External Bill Pay or SPIN P2P Payment */
-      if (input.rail === 'billpay' || input.rail === 'p2p') {
-        const prefix = input.rail === 'billpay' ? 'BILL PAYMENT' : 'SPIN P2P';
-        const target = (input.payeeName ?? 'RECIPIENT').toUpperCase();
-        return previous.map((account) =>
-          account.id === from.id
-            ? {
-                ...account,
-                available: round2(account.available - input.amount),
-                current: round2(account.current - input.amount),
-                transactions: [
-                  {
-                    id: `p${stamp}`,
-                    description: `${prefix} - ${target} (Pending)`,
-                    amount: -input.amount,
-                    date: EXAMPLE_TODAY,
-                    status: 'Pending' as const,
-                    type: 'Payment' as const,
-                  },
-                  ...account.transactions,
-                ],
-              }
-            : account,
-        );
-      }
-
-      /* Internal Account-to-Account Transfer */
-      const to = previous.find((account) => account.id === input.toId);
-      if (!to) return previous;
-      return previous.map((account) => {
-        if (account.id === from.id) {
-          return {
-            ...account,
-            available: round2(account.available - input.amount),
-            current: round2(account.current - input.amount),
-            transactions: [
-              {
-                id: `x${stamp}`,
-                description: `INTERNET XFR TO ${short(to.name)} ${to.masked} (Pending)`,
-                amount: -input.amount,
-                date: EXAMPLE_TODAY,
-                status: 'Pending' as const,
-                type: 'Transfer' as const,
-              },
-              ...account.transactions,
-            ],
-          };
-        }
-        if (account.id === to.id) {
-          return {
-            ...account,
-            available: round2(account.available + input.amount),
-            current: round2(account.current + input.amount),
-            transactions: [
-              {
-                id: `x${stamp + 1}`,
-                description: `INTERNET XFR FRM ${short(from.name)} ${from.masked} (Pending)`,
-                amount: input.amount,
-                date: EXAMPLE_TODAY,
-                status: 'Pending' as const,
-                type: 'Transfer' as const,
-              },
-              ...account.transactions,
-            ],
-          };
-        }
-        return account;
-      });
-    });
+  const applyApiUser = (apiUser: ApiCustomer) => {
+    const mapped = mapCustomer(apiUser);
+    setAccounts(mapped.accounts);
+    setMessages(mapped.messages);
+    setSettings(mapped.settings);
+    setUser(mapped.profile);
   };
 
-  const deposit = (accountId: string, amount: number) => {
-    setAccounts((previous) =>
-      previous.map((account) =>
-        account.id === accountId
-          ? {
-              ...account,
-              available: round2(account.available + amount),
-              current: round2(account.current + amount),
-              transactions: [
-                {
-                  id: `d${Date.now()}`,
-                  description: 'MOBILE DEPOSIT - CHECK (Pending)',
-                  amount,
-                  date: EXAMPLE_TODAY,
-                  status: 'Pending' as const,
-                  type: 'Deposit' as const,
-                },
-                ...account.transactions,
-              ],
-            }
-          : account,
-      ),
-    );
+  const transfer = async (input: TransferInput) => {
+    try {
+      const endpoint = input.rail === 'p2p' ? '/api/zelle' : input.rail === 'billpay' ? '/api/billpay' : '/api/transfers';
+      const payload = input.rail === 'p2p'
+        ? { to: input.recipientContact || input.payeeName, amount: input.amount }
+        : input.rail === 'billpay'
+          ? { fromId: input.fromId, payeeId: input.payeeName, amount: input.amount }
+          : { fromId: input.fromId, toId: input.toId, amount: input.amount, memo: input.memo };
+      const response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'This request could not be completed.');
+      if (result.user) applyApiUser(result.user as ApiCustomer);
+    } catch (cause) {
+      setAuthError(cause instanceof Error ? cause.message : 'This request could not be completed.');
+    }
   };
 
-  const markRead = (id: string) => {
-    setMessages((previous) => previous.map((message) => (message.id === id ? { ...message, read: true } : message)));
+  const deposit = async (accountId: string, amount: number) => {
+    try {
+      const response = await fetch('/api/deposit', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accountId, amount }) });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Deposit request could not be recorded.');
+      if (result.user) applyApiUser(result.user as ApiCustomer);
+    } catch (cause) {
+      setAuthError(cause instanceof Error ? cause.message : 'Deposit request could not be recorded.');
+    }
   };
+
+  const markRead = (_id: string) => {
+    void fetch('/api/messages/read', { method: 'POST', credentials: 'same-origin' })
+      .then(async (response) => { const result = await response.json().catch(() => ({})); if (!response.ok || !result.user) throw new Error(result.error || 'Messages could not be updated.'); applyApiUser(result.user as ApiCustomer); })
+      .catch((cause) => setAuthError(cause instanceof Error ? cause.message : 'Messages could not be updated.'));
+  };
+
+  if (authLoading) return <main className="csi-auth-status" role="status">Loading your account…</main>;
+  if (authError) return <main className="csi-auth-status" role="alert"><p>{authError}</p><button type="button" onClick={() => { setAuthLoading(true); void loadCustomer().catch((cause) => setAuthError(cause instanceof Error ? cause.message : 'Unable to load your account.')).finally(() => setAuthLoading(false)); }}>Try again</button><button type="button" onClick={() => navigate('/app-login')}>Return to sign in</button></main>;
 
   /* ---------- Locations screen keeps its dedicated full-screen map chrome ---------- */
   if (screen === 'locations') {
@@ -169,7 +138,7 @@ export default function AppDashboard({ route }: { route: Route }) {
   /* ---------- Accounts Overview ---------- */
   if (screen === 'dashboard' || !screen) {
     return (
-      <CsiShell activeKey="overview" unread={unread}>
+      <CsiShell activeKey="overview" unread={unread} customerName={user.name} customerInitials={user.initials}>
         <AppAccounts accounts={accounts} onOpenAccount={(id) => navigate(`/dashboard/account/${id}`)} />
       </CsiShell>
     );
@@ -180,11 +149,11 @@ export default function AppDashboard({ route }: { route: Route }) {
   switch (screen) {
     case 'account': {
       const account = accounts.find((item) => item.id === param) ?? accounts[0];
-      content = (
+      content = account ? (
         <div className="csi-card-surface">
           <AccountDetail account={account} accounts={accounts} />
         </div>
-      );
+      ) : <div className="csi-card-surface app-screen-pad"><h1 className="app-page-title">Account details</h1><p>No accounts are associated with this customer profile.</p></div>;
       break;
     }
     case 'accounts':
@@ -211,7 +180,12 @@ export default function AppDashboard({ route }: { route: Route }) {
     case 'profile':
       content = (
         <div className="csi-card-surface">
-          <ProfileScreen user={user} onUpdate={(patch) => setUser((previous) => ({ ...previous, ...patch }))} />
+          <ProfileScreen user={user} onUpdate={async (patch) => {
+            const response = await fetch('/api/profile', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fullName: patch.name || user.name, email: patch.email || user.email, phone: patch.phone || user.phone, address: (patch.address || user.address).join(', ') }) });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.user) throw new Error(result.error || 'Profile could not be saved.');
+            applyApiUser(result.user as ApiCustomer);
+          }} />
         </div>
       );
       break;
@@ -220,7 +194,19 @@ export default function AppDashboard({ route }: { route: Route }) {
         <div className="csi-card-surface">
           <SettingsScreen
             settings={settings}
-            onChange={(key, value) => setSettings((previous) => ({ ...previous, [key]: value }))}
+            onPasswordChange={async (currentPassword, newPassword) => {
+              const response = await fetch('/api/auth/change-password', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentPassword, newPassword }) });
+              const result = await response.json().catch(() => ({}));
+              if (!response.ok) throw new Error(result.error || 'Password could not be changed.');
+            }}
+            onChange={(key, value) => {
+              const securityKey = key === 'twoStep';
+              const apiKey = securityKey ? 'twoFactor' : ({ lowBalance: 'balanceAlerts', largeTxn: 'transactionAlerts', depositAlerts: 'depositAlerts', billReminders: 'paymentReminders' } as Partial<Record<keyof AppSettings, string>>)[key];
+              if (!apiKey) return;
+              void fetch(securityKey ? '/api/security/settings' : '/api/settings/preferences', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [apiKey]: value }) })
+                .then(async (response) => { const result = await response.json().catch(() => ({})); if (!response.ok || !result.user) throw new Error(result.error || 'Alert preferences could not be saved.'); applyApiUser(result.user as ApiCustomer); })
+                .catch((cause) => setAuthError(cause instanceof Error ? cause.message : 'Alert preferences could not be saved.'));
+            }}
           />
         </div>
       );
@@ -236,29 +222,7 @@ export default function AppDashboard({ route }: { route: Route }) {
       content = (
         <div className="csi-card-surface app-screen-pad">
           <h1 className="app-page-title">Reports</h1>
-          <p className="app-view-intro">Download account activity and tax reports.</p>
-          {docNotice && (
-            <p className="dmod-notice" style={{ margin: '0 24px 14px' }} role="status">
-              {docNotice}
-            </p>
-          )}
-          <ul className="app-list">
-            {['Account Activity Summary', 'Spending by Category', 'Bill Pay History', 'Tax Documents'].map((name) => (
-              <li key={name} className="app-list-row">
-                <span className="app-list-main">
-                  <strong>{name}</strong>
-                  <small>PDF report</small>
-                </span>
-                <button
-                  type="button"
-                  className="dmod-btn dmod-btn--sm dmod-btn--outline"
-                  onClick={() => setDocNotice(`Generated PDF report: “${name}”.`)}
-                >
-                  Download
-                </button>
-              </li>
-            ))}
-          </ul>
+          <p className="app-view-intro">Reports are unavailable because this application is not connected to Citizens Bank reporting systems.</p>
         </div>
       );
       break;
@@ -266,34 +230,7 @@ export default function AppDashboard({ route }: { route: Route }) {
       content = (
         <div className="csi-card-surface app-screen-pad">
           <h1 className="app-page-title">Documents &amp; eStatements</h1>
-          <p className="app-view-intro">Monthly eStatements and year-end tax documents for your accounts.</p>
-          {docNotice && (
-            <p className="dmod-notice" style={{ margin: '0 24px 14px' }} role="status">
-              {docNotice}
-            </p>
-          )}
-          <ul className="app-list">
-            {[
-              'September 2026 Statement — Checking *7394',
-              'August 2026 Statement — Checking *7394',
-              'September 2026 Statement — Savings *2698',
-              '2025 Year-End Tax Documents (1099-INT)',
-            ].map((name) => (
-              <li key={name} className="app-list-row">
-                <span className="app-list-main">
-                  <strong>{name}</strong>
-                  <small>PDF Document</small>
-                </span>
-                <button
-                  type="button"
-                  className="dmod-btn dmod-btn--sm dmod-btn--outline"
-                  onClick={() => setDocNotice(`Downloaded statement: “${name}”.`)}
-                >
-                  Download
-                </button>
-              </li>
-            ))}
-          </ul>
+          <p className="app-view-intro">No statements or tax documents are available from a connected bank document service.</p>
         </div>
       );
       break;
@@ -302,7 +239,7 @@ export default function AppDashboard({ route }: { route: Route }) {
   }
 
   return (
-    <CsiShell activeKey={screen} unread={unread}>
+    <CsiShell activeKey={screen} unread={unread} customerName={user.name} customerInitials={user.initials}>
       {content}
     </CsiShell>
   );

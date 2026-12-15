@@ -6,6 +6,8 @@ import logoColor from '../../assets/bank/logo-color.png';
 type CsiShellProps = {
   activeKey: string;
   unread?: number;
+  customerName?: string;
+  customerInitials?: string;
   children: ReactNode;
 };
 
@@ -19,7 +21,7 @@ const CORE_LINKS = [
   { key: 'documents', label: 'Documents', to: '/dashboard/documents', icon: '▤' },
 ];
 
-export default function CsiShell({ activeKey, unread = 0, children }: CsiShellProps) {
+export default function CsiShell({ activeKey, unread = 0, customerName = 'Customer', customerInitials = 'C', children }: CsiShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -54,7 +56,11 @@ export default function CsiShell({ activeKey, unread = 0, children }: CsiShellPr
       <Link
         to="/app-login"
         className="csi-nav-row csi-nav-logout"
-        onClick={() => closeOnClick && setMenuOpen(false)}
+        onClick={(event) => {
+          event.preventDefault();
+          if (closeOnClick) setMenuOpen(false);
+          void fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).finally(() => navigate('/app-login'));
+        }}
       >
         <span className="csi-nav-ico" aria-hidden="true">
           ⎋
@@ -70,10 +76,10 @@ export default function CsiShell({ activeKey, unread = 0, children }: CsiShellPr
       <aside className="csi-sidebar" aria-label="Sidebar navigation">
         <div className="csi-user-box">
           <span className="rdash-avatar" aria-hidden="true">
-            GJ
+            {customerInitials}
           </span>
           <div className="rdash-drawer-user">
-            <strong>CSI Digital User</strong>
+            <strong>{customerName}</strong>
             <button type="button" onClick={() => navigate('/dashboard/profile')}>
               ⚙ Manage Profile
             </button>
@@ -92,7 +98,7 @@ export default function CsiShell({ activeKey, unread = 0, children }: CsiShellPr
 
         <div className="csi-content">
           <div className="csi-preview-disclosure" role="note">
-            <strong>Account preview only.</strong> This dashboard is not connected to Citizens Bank account systems. Balances and activity are illustrative, and actions here are saved only in this browser; no transfer, payment, deposit, message, alert, or profile change is submitted to the bank.
+            <strong>Account information notice.</strong> This application is not connected to Citizens Bank’s core banking or payment networks. Account data and actions are stored in this application only and do not represent verified balances or completed bank transactions.
           </div>
           {children}
         </div>
@@ -156,10 +162,10 @@ export default function CsiShell({ activeKey, unread = 0, children }: CsiShellPr
           <aside className="rdash-drawer" role="dialog" aria-modal="true" aria-label="Main menu">
             <div className="rdash-drawer-head">
               <span className="rdash-avatar" aria-hidden="true">
-                GJ
+                {customerInitials}
               </span>
               <span className="rdash-drawer-user">
-                <strong>CSI Digital User</strong>
+                <strong>{customerName}</strong>
                 <button
                   type="button"
                   onClick={() => {

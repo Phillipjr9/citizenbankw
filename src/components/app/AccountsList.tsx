@@ -6,12 +6,14 @@ export default function AccountsList({ accounts }: { accounts: AppAccount[] }) {
   const [editing, setEditing] = useState(false);
   const [showChecking, setShowChecking] = useState(true);
   const [showSavings, setShowSavings] = useState(true);
+  const [showOther, setShowOther] = useState(true);
   const [showBalances, setShowBalances] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
 
   const groups = [
-    { key: 'chk', title: 'Checking Accounts', enabled: showChecking, accounts: accounts.filter((a) => a.type === 'Checking') },
-    { key: 'sav', title: 'Savings Accounts', enabled: showSavings, accounts: accounts.filter((a) => a.type === 'Savings') },
+    { key: 'chk', title: 'Checking Accounts', enabled: showChecking, accounts: accounts.filter((a) => a.group === 'Checking Accounts') },
+    { key: 'sav', title: 'Savings Accounts', enabled: showSavings, accounts: accounts.filter((a) => a.group === 'Savings Accounts') },
+    ...Array.from(new Set(accounts.map((account) => account.group).filter((group) => !['Checking Accounts', 'Savings Accounts'].includes(group)))).map((group) => ({ key: group, title: group, enabled: showOther, accounts: accounts.filter((account) => account.group === group) })),
   ].filter((group) => group.enabled && group.accounts.length > 0);
 
   const download = () => {
@@ -62,6 +64,10 @@ export default function AccountsList({ accounts }: { accounts: AppAccount[] }) {
           <label className="al-check">
             <input type="checkbox" checked={showSavings} onChange={(event) => setShowSavings(event.target.checked)} />
             Savings Accounts
+          </label>
+          <label className="al-check">
+            <input type="checkbox" checked={showOther} onChange={(event) => setShowOther(event.target.checked)} />
+            Other Accounts
           </label>
           <label className="al-check">
             <input type="checkbox" checked={showBalances} onChange={(event) => setShowBalances(event.target.checked)} />

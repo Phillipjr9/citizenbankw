@@ -210,7 +210,7 @@ export function ProfileScreen({
   onUpdate,
 }: {
   user: AppUser;
-  onUpdate: (patch: Partial<AppUser>) => void;
+  onUpdate: (patch: Partial<AppUser>) => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
   const [email, setEmail] = useState(user.email);
@@ -226,7 +226,7 @@ export function ProfileScreen({
     setEditing(true);
   };
 
-  const save = (event: FormEvent<HTMLFormElement>) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
       setError('Enter a valid email address.');
@@ -236,10 +236,14 @@ export function ProfileScreen({
       setError('Enter a valid 10-digit phone number.');
       return;
     }
-    onUpdate({ email: email.trim(), phone: phone.trim() });
-    setEditing(false);
     setError(null);
-    setNotice('Contact information updated.');
+    try {
+      await onUpdate({ email: email.trim(), phone: phone.trim() });
+      setEditing(false);
+      setNotice('Contact information updated.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Contact information could not be saved.');
+    }
   };
 
   return (
@@ -347,9 +351,11 @@ export function ProfileScreen({
 export function SettingsScreen({
   settings,
   onChange,
+  onPasswordChange,
 }: {
   settings: AppSettings;
   onChange: (key: keyof AppSettings, value: boolean) => void;
+  onPasswordChange: (currentPassword: string, newPassword: string) => Promise<void>;
 }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -358,9 +364,9 @@ export function SettingsScreen({
   const [pwNotice, setPwNotice] = useState<string | null>(null);
 
   const alertKeys: (keyof AppSettings)[] = ['lowBalance', 'largeTxn', 'depositAlerts', 'billReminders'];
-  const securityKeys: (keyof AppSettings)[] = ['fingerprint', 'faceId', 'twoStep'];
+  const securityKeys: (keyof AppSettings)[] = ['twoStep'];
 
-  const changePassword = (event: FormEvent<HTMLFormElement>) => {
+  const changePassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!current) {
       setPwError('Enter your current password.');
@@ -375,10 +381,13 @@ export function SettingsScreen({
       return;
     }
     setPwError(null);
-    setPwNotice('Password updated. Use your new password the next time you sign in.');
-    setCurrent('');
-    setNext('');
-    setConfirm('');
+    try {
+      await onPasswordChange(current, next);
+      setPwNotice('Password updated. Use your new password the next time you sign in.');
+      setCurrent(''); setNext(''); setConfirm('');
+    } catch (cause) {
+      setPwError(cause instanceof Error ? cause.message : 'Password could not be changed.');
+    }
   };
 
   return (

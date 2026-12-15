@@ -1,6 +1,6 @@
 # Customer banking database foundation
 
-This repository contains an **empty schema foundation**, not an operational core banking system. It creates no customers, credentials, account balances, or ledger entries. The customer dashboard remains a local browser preview until the API is deliberately migrated to these tables and a real identity/onboarding process is approved.
+This repository contains an **empty relational schema foundation**, not an operational core banking system. The migration creates no customers, credentials, account balances, or ledger entries. The selected rollout policy is **no backfill**: existing JSON-state records will not be imported. Customer sign-in and dashboard reads now use the existing authenticated server API and its application-state store; they are not yet sourced from these normalized tables, and the app is not connected to Citizens Bank core systems. New customer writes must not be switched to these tables until the application has a tested relational auth/account API and a safe cutover plan.
 
 ## Current deployed database behavior
 

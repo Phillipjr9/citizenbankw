@@ -79,7 +79,16 @@ try {
   assert.equal(created.user.username, 'account.holder');
   const users = await request('/api/admin/users', { token: login.token });
   assert.equal(users.users.length, 1);
-  console.log('Admin API test passed: empty initial store, denied anonymous access, root sign-in, identity, and customer creation.');
+  const customerLogin = await request('/api/auth/login', {
+    method: 'POST',
+    body: { username: 'account.holder', password: 'Customer-Secure-Password-55!' },
+  });
+  assert.equal(customerLogin.user.username, 'account.holder');
+  const customerIdentity = await request('/api/auth/me', { token: customerLogin.token });
+  assert.equal(customerIdentity.user.id, customerLogin.user.id);
+  await request('/api/auth/logout', { token: customerLogin.token, method: 'POST' });
+  await request('/api/auth/me', { token: customerLogin.token, expected: 401 });
+  console.log('Admin and customer API test passed: empty store, anonymous denial, root sign-in, customer creation and sign-in, identity, logout, and session revocation.');
 } finally {
   child.kill('SIGTERM');
   await new Promise((resolve) => child.once('exit', resolve));

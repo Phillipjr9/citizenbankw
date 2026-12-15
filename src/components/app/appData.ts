@@ -51,8 +51,8 @@ export type AppAccount = {
   name: string;
   masked: string;
   accountNumber: string;
-  type: 'Checking' | 'Savings';
-  group: 'Checking Accounts' | 'Savings Accounts';
+  type: string;
+  group: string;
   available: number;
   current: number;
   opened: string;

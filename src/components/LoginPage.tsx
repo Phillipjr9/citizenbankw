@@ -14,16 +14,29 @@ export default function LoginPage() {
 
   const canSubmit = username.trim().length > 0 && password.length > 0 && !loading;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSubmit) return;
     setError(null);
     setLoading(true);
-    /* Example sign-in: any credentials take you to the dashboard preview. */
-    window.setTimeout(() => {
-      setLoading(false);
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Sign-in could not be completed.');
+      if (result.admin) { navigate('/admin'); return; }
+      if (!result.user) throw new Error('No customer account was returned.');
       navigate('/dashboard');
-    }, 900);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to sign in. Please try again.');
+    } finally {
+      setLoading(false);
+      setPassword('');
+    }
   };
 
   return (

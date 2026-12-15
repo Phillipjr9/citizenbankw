@@ -20,14 +20,30 @@ export default function AppLogin() {
 
   const [doc, setDoc] = useState<AppDoc | null>(null);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!username.trim() || !password) {
       setError('Enter your Username and Password to sign in.');
       return;
     }
     setError(null);
-    navigate('/app/dashboard');
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Sign-in could not be completed.');
+      if (result.admin) { navigate('/admin'); return; }
+      if (!result.user) throw new Error('No customer account was returned.');
+      navigate('/app/dashboard');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to sign in. Please try again.');
+    } finally {
+      setPassword('');
+    }
   };
 
   const privacy = APP_DOCS.find((item) => item.id === 'privacy');
