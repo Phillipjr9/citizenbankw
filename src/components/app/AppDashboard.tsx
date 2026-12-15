@@ -22,6 +22,17 @@ type ApiAccount = { id: string; name: string; type: string; mask?: string; balan
 type ApiPayee = { id: string; name: string; accountNumber?: string; category?: string };
 type ApiCustomer = { id: string; username: string; fullName: string; email: string; phone?: string; address?: string; createdAt?: string; accounts: ApiAccount[]; payees?: ApiPayee[]; messages?: Array<Record<string, unknown>>; preferences?: Record<string, boolean> };
 
+function formatTransactionDate(value: string): string {
+  const datePart = value.slice(0, 10);
+  const isoDate = datePart.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoDate) {
+    const [, year, month, day] = isoDate;
+    return new Date(Number(year), Number(month) - 1, Number(day)).toLocaleDateString('en-US');
+  }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('en-US');
+}
+
 function mapCustomer(data: ApiCustomer) {
   const accounts: AppAccount[] = (data.accounts || []).map((account) => {
     const type = String(account.type || 'Account').split('-').map((part) => part[0]?.toUpperCase() + part.slice(1)).join(' ');
@@ -29,7 +40,7 @@ function mapCustomer(data: ApiCustomer) {
       const category = String(txn.category || txn.type || txn.description || 'Transaction').toLowerCase();
       const type: AppTxn['type'] = category.includes('deposit') ? 'Deposit' : category.includes('withdraw') ? 'Withdrawal' : category.includes('transfer') ? 'Transfer' : category.includes('card') || category.includes('purchase') ? 'Card' : 'Payment';
       const rawDate = String(txn.date || '');
-      const date = rawDate.includes('T') ? new Date(rawDate).toLocaleDateString('en-US') : rawDate;
+      const date = formatTransactionDate(rawDate);
       return { id: String(txn.id || `${account.id}-${index}`), description: String(txn.description || type), amount: Number(txn.amount || 0), date, status: String(txn.status).toLowerCase() === 'pending' ? 'Pending' : 'Posted', type };
     });
     const last4 = String(account.mask || '').replace(/\\D/g, '').slice(-4);

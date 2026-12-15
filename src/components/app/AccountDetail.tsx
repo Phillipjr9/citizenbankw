@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { navigate } from '../../router';
 import { ChevronDown, ChevronRight, SearchIcon } from '../Icons';
 import {
-  EXAMPLE_TODAY,
   STATEMENTS,
   money,
   signedMoney,
@@ -18,7 +17,8 @@ function toUtc(date: string) {
   return Date.UTC(y, m - 1, d);
 }
 
-const TODAY_UTC = toUtc(EXAMPLE_TODAY);
+const now = new Date();
+const TODAY_UTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
 
 function inRange(date: string, range: string) {
   const value = toUtc(date);
