@@ -950,7 +950,7 @@ export const UsersTab: React.FC<Props> = ({
                     Customer Record &amp; Credentials Studio
                   </h3>
                   <p className="text-[12px] text-gray-600 ">
-                    Edit identity, VantageScore, password, or full raw JSON simulator record (accounts, rewards, investments, budgets)
+                    Edit identity, VantageScore, password, or full customer account record (accounts, rewards, investments, budgets)
                   </p>
                 </div>
                 <div className="inline-flex rounded-lg border border-gray-200  bg-gray-50  p-0.5">
@@ -1177,7 +1177,7 @@ export const UsersTab: React.FC<Props> = ({
       >
         <form onSubmit={handleCreateSubmit} className="space-y-3.5">
           <p className="text-[12.5px] text-gray-600 ">
-            Creates an empty test customer profile. Add checking, savings, cards, loans, or simulated transaction history in Accounts &amp; cards after creation.
+            Creates an empty test customer profile. Add checking, savings, cards, loans, or transaction history in Accounts &amp; cards after creation.
           </p>
           <label className="block">
             <span className="block text-[12px] font-medium text-gray-700  mb-1">

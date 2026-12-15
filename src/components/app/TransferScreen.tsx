@@ -212,8 +212,8 @@ export default function TransferScreen({
     transfer: 'INTERNAL ACCOUNT TRANSFER',
     billpay: 'BILL PAY ENTRY',
     p2p: 'PERSON-TO-PERSON ENTRY',
-    ach: 'SIMULATED DOMESTIC ACH',
-    wire: 'SIMULATED DOMESTIC WIRE',
+    ach: 'DOMESTIC ACH ENTRY',
+    wire: 'DOMESTIC WIRE ENTRY',
   } as const)[rail];
   const transferFee = rail === 'wire' ? 25 : 0;
 
@@ -221,7 +221,7 @@ export default function TransferScreen({
     if (rail === 'billpay') {
       return [
         `Verifying funds in ${from?.name ?? 'account'}`,
-        `Recording a simulated payment to ${payee?.name || 'the selected payee'}`,
+        `Adding an application-recorded payment entry for ${payee?.name || 'the selected payee'}`,
         'Saving application activity confirmation',
       ];
     }
@@ -235,7 +235,7 @@ export default function TransferScreen({
     if (rail === 'ach' || rail === 'wire') {
       return [
         `Checking application balance in ${from?.name ?? 'account'}`,
-        `Recording a simulated domestic ${rail.toUpperCase()} debit to ${recipientName.trim() || 'the recipient'}`,
+        `Recording a domestic ${rail.toUpperCase()} application entry to ${recipientName.trim() || 'the recipient'}`,
         'Saving the application-only transfer receipt',
       ];
     }
@@ -467,7 +467,7 @@ export default function TransferScreen({
                 <label className="tf-label" htmlFor="tf-external-type">Account Type</label>
                 <span className="tf-select"><select id="tf-external-type" value={externalAccountType} onChange={(e) => setExternalAccountType(e.target.value as 'checking' | 'savings')}><option value="checking">Checking</option><option value="savings">Savings</option></select><ChevronDown className="tf-chev" /></span>
               </div>
-              <p className="tf-hint">This is a simulated {rail === 'ach' ? 'ACH' : 'wire'} record only. It will not be sent to a bank or payment network. Recipient banking details are not saved.</p>
+              <p className="tf-hint">This creates an application-only {rail === 'ach' ? 'ACH' : 'wire'} entry; it is not sent to a bank or payment network. Recipient banking details are not saved.</p>
             </>
           )}
 
@@ -579,7 +579,7 @@ export default function TransferScreen({
               </dd>
             </div>
             <div>
-              <dt>{rail === 'wire' ? 'Simulated wire fee' : 'Fee'}</dt>
+              <dt>{rail === 'wire' ? 'Application wire fee' : 'Fee'}</dt>
               <dd>{money(transferFee)}</dd>
             </div>
             <div>
@@ -616,7 +616,7 @@ export default function TransferScreen({
                 : rail === 'p2p'
                   ? `Recording person-to-person entry for ${recipientName.trim()}`
                   : rail === 'ach' || rail === 'wire'
-                    ? `Recording simulated domestic ${rail.toUpperCase()} to ${recipientName.trim()}`
+                    ? `Recording a domestic ${rail.toUpperCase()} application entry to ${recipientName.trim()}`
                     : 'Recording Internal Account Transfer'
             }
             steps={processingSteps}
@@ -634,9 +634,9 @@ export default function TransferScreen({
                 : rail === 'p2p'
                   ? 'Person-to-Person Entry Recorded'
                   : rail === 'ach'
-                    ? 'Simulated ACH Record Saved'
+                    ? 'ACH Entry Saved'
                     : rail === 'wire'
-                      ? 'Simulated Wire Record Saved'
+                      ? 'Wire Entry Saved'
                       : 'Internal Transfer Recorded'
             }
             subtitle={`${from.name} ${from.masked} → ${destinationLabel}`}

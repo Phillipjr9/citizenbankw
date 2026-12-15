@@ -1584,7 +1584,7 @@ const CAPABILITY_LABELS: { key: keyof AdminCapabilities; label: string; detail: 
   { key: 'editLedger', label: 'Edit ledger entries', detail: 'Add, edit, and delete individual account transactions' },
   { key: 'impersonateUsers', label: 'Preview as customer', detail: 'Open customer impersonation sessions' },
   { key: 'manageCustomerAccess', label: 'Customer profile & access', detail: 'Edit profiles/JSON, reset passwords, suspend, bulk-manage, delete' },
-  { key: 'manageDisputes', label: 'Disputes & refunds', detail: 'Open/update card disputes and issue simulated refunds' },
+  { key: 'manageDisputes', label: 'Disputes & refunds', detail: 'Open/update card disputes and record refund entries' },
   { key: 'publishNotices', label: 'Dashboard notices', detail: 'Publish or clear custom customer dashboard banners' },
 ];
 

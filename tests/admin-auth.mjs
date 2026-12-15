@@ -145,6 +145,7 @@ try {
   assert.equal(achChecking.transactions[0].category, 'ACH');
   assert.equal(achChecking.transactions[0].simulated, true);
   assert.match(achChecking.transactions[0].description, /ending 9012/);
+  assert.doesNotMatch(achChecking.transactions[0].description, /simulated/i);
   assert.ok(!JSON.stringify(achResult.user).includes('123456789012'), 'full recipient account number is not persisted in the customer response');
   const achJournal = (await request('/api/admin/simulator-ledger', { token: login.token })).transactions.find((transaction) => transaction.id === achChecking.transactions[0].id);
   assert.ok(achJournal, 'ACH entry is mirrored in the simulator journal');
@@ -163,7 +164,8 @@ try {
   const afterWire = wireResult.user.accounts.find((account) => account.id === opened.account.id);
   assert.equal(afterWire.balance, 850.75, 'simulated domestic wire deducts transfer amount and application fee');
   assert.equal(afterWire.transactions[0].category, 'Fee');
-  assert.match(afterWire.transactions[1].description, /Simulated outgoing domestic wire/);
+  assert.match(afterWire.transactions[1].description, /Outgoing domestic wire entry/);
+  assert.doesNotMatch(afterWire.transactions[1].description, /simulated/i);
   const wireJournal = (await request('/api/admin/simulator-ledger', { token: login.token })).transactions.find((transaction) => transaction.id === afterWire.transactions[1].id);
   assert.ok(wireJournal, 'wire entry is mirrored in the simulator journal');
   assert.equal(wireJournal.entries.reduce((sum, entry) => sum + entry.amountMinor, 0), 0, 'wire journal balances in integer cents');

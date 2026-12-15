@@ -3863,7 +3863,7 @@ async function handleApi(req, res, url) {
         ],
         metadata: { userId, transferType: transferTypeKey },
       });
-      recordAdminAudit('Completed simulated admin transfer', { userId, username: target.username, fromAccountId: customerFrom.id, toAccountId: to.id, amount, transferType: transferTypeKey }, {
+      recordAdminAudit('Completed application transfer', { userId, username: target.username, fromAccountId: customerFrom.id, toAccountId: to.id, amount, transferType: transferTypeKey }, {
         category: 'money',
         outcome: 'success',
         severity: 'medium',
@@ -4005,7 +4005,7 @@ async function handleApi(req, res, url) {
         const payee = { id: uid(), name, accountNumber, category };
         const updated = { ...target, payees: [...payees, payee] };
         updateUser(updated);
-        recordAdminAudit('Created simulated payee', { userId, username: target.username, payeeId: payee.id });
+        recordAdminAudit('Created payee', { userId, username: target.username, payeeId: payee.id });
         return sendJson(res, 201, { user: publicUser(updated), payee });
       }
       const existing = payees.find((item) => item.id === payeeId);
@@ -4019,7 +4019,7 @@ async function handleApi(req, res, url) {
         if (!updatedPayee.name || !updatedPayee.accountNumber) return sendJson(res, 400, { error: 'Payee name and account reference are required.' });
         const updated = { ...target, payees: payees.map((item) => item.id === payeeId ? updatedPayee : item) };
         updateUser(updated);
-        recordAdminAudit('Updated simulated payee', { userId, username: target.username, payeeId });
+        recordAdminAudit('Updated payee', { userId, username: target.username, payeeId });
         return sendJson(res, 200, { user: publicUser(updated), payee: updatedPayee });
       }
       if (method === 'DELETE') {
@@ -4028,7 +4028,7 @@ async function handleApi(req, res, url) {
         const scheduledPayments = (target.scheduledPayments || []).filter((payment) => payment.payeeId !== payeeId);
         const updated = { ...target, payees: payees.filter((item) => item.id !== payeeId), scheduledPayments };
         updateUser(updated);
-        recordAdminAudit('Deleted simulated payee', { userId, username: target.username, payeeId });
+        recordAdminAudit('Deleted payee', { userId, username: target.username, payeeId });
         return sendJson(res, 200, { user: publicUser(updated), ok: true });
       }
     }
@@ -4053,7 +4053,7 @@ async function handleApi(req, res, url) {
         const payment = { id: uid(), kind: fields.kind, label: cleanText(fields.label, 100), fromAccountId: from.id, ...(to ? { toAccountId: to.id } : {}), ...(payee ? { payeeId: payee.id } : {}), amount: round2(amount), date: date.toISOString(), frequency: fields.frequency, status: 'scheduled', createdAt: new Date().toISOString() };
         const updated = { ...target, scheduledPayments: [...scheduled, payment] };
         updateUser(updated);
-        recordAdminAudit('Created simulated scheduled payment', { userId, username: target.username, paymentId: payment.id, amount: payment.amount });
+        recordAdminAudit('Created scheduled payment entry', { userId, username: target.username, paymentId: payment.id, amount: payment.amount });
         return sendJson(res, 201, { user: publicUser(updated), payment });
       }
       const existing = scheduled.find((payment) => payment.id === paymentId);
@@ -4069,7 +4069,7 @@ async function handleApi(req, res, url) {
         updatedPayment.label = cleanText(updatedPayment.label, 100);
         const updated = { ...target, scheduledPayments: scheduled.map((payment) => payment.id === paymentId ? updatedPayment : payment) };
         updateUser(updated);
-        recordAdminAudit('Updated simulated scheduled payment', { userId, username: target.username, paymentId, status: updatedPayment.status });
+        recordAdminAudit('Updated scheduled payment entry', { userId, username: target.username, paymentId, status: updatedPayment.status });
         return sendJson(res, 200, { user: publicUser(updated), payment: updatedPayment });
       }
       if (method === 'DELETE') {
@@ -4077,7 +4077,7 @@ async function handleApi(req, res, url) {
         if (body.confirm !== true) return sendJson(res, 400, { error: 'Confirm scheduled payment deletion.' });
         const updated = { ...target, scheduledPayments: scheduled.filter((payment) => payment.id !== paymentId) };
         updateUser(updated);
-        recordAdminAudit('Deleted simulated scheduled payment', { userId, username: target.username, paymentId });
+        recordAdminAudit('Deleted scheduled payment entry', { userId, username: target.username, paymentId });
         return sendJson(res, 200, { user: publicUser(updated), ok: true });
       }
     }
@@ -4102,7 +4102,7 @@ async function handleApi(req, res, url) {
         updated.disputes.unshift(dispute);
         transaction.disputedAt = dispute.createdAt;
         updateUser(updated);
-        recordAdminAudit('Opened simulated card dispute', { userId, username: target.username, disputeId: dispute.id });
+        recordAdminAudit('Opened card dispute record', { userId, username: target.username, disputeId: dispute.id });
         return sendJson(res, 201, { user: publicUser(updated), dispute });
       }
       const dispute = updated.disputes.find((item) => item.id === disputeId);
@@ -4120,7 +4120,7 @@ async function handleApi(req, res, url) {
         dispute.status = 'resolved';
         dispute.refundAt = refund.date;
         updateUser(updated);
-        recordAdminAudit('Issued simulated dispute refund', { userId, username: target.username, disputeId, refundAmount });
+        recordAdminAudit('Recorded dispute refund', { userId, username: target.username, disputeId, refundAmount });
         return sendJson(res, 200, { user: publicUser(updated), refund });
       }
       if (method === 'PUT') {
@@ -4128,7 +4128,7 @@ async function handleApi(req, res, url) {
         if (!['open', 'resolved', 'denied'].includes(body.status)) return sendJson(res, 400, { error: 'Choose open, resolved, or denied.' });
         dispute.status = body.status;
         updateUser(updated);
-        recordAdminAudit('Updated simulated dispute status', { userId, username: target.username, disputeId, status: dispute.status });
+        recordAdminAudit('Updated dispute record status', { userId, username: target.username, disputeId, status: dispute.status });
         return sendJson(res, 200, { user: publicUser(updated), dispute });
       }
     }
@@ -4527,7 +4527,7 @@ async function handleApi(req, res, url) {
               if (amount >= 1) {
                 card.balance = roundAmount(Number(card.balance || 0) + amount);
                 card.rewardsPoints = Number(card.rewardsPoints || 0) + Math.floor(amount);
-                addTransaction(card, `${purchase.merchant} · simulated purchase`, amount, purchase.category, date);
+                addTransaction(card, `${purchase.merchant}`, amount, purchase.category, date);
                 continue;
               }
             }
@@ -4553,8 +4553,8 @@ async function handleApi(req, res, url) {
               const amount = Math.min(amountBetween(50, 425), Number(eligibleChecking.balance || 0) - 25);
               eligibleChecking.balance = roundAmount(Number(eligibleChecking.balance || 0) - amount);
               eligibleSavings.balance = roundAmount(Number(eligibleSavings.balance || 0) + amount);
-              addTransaction(eligibleChecking, `Transfer to ${eligibleSavings.name} · simulated`, -amount, 'Transfer', date);
-              addTransaction(eligibleSavings, `Transfer from ${eligibleChecking.name} · simulated`, amount, 'Transfer', date);
+              addTransaction(eligibleChecking, `Transfer to ${eligibleSavings.name}`, -amount, 'Transfer', date);
+              addTransaction(eligibleSavings, `Transfer from ${eligibleChecking.name}`, amount, 'Transfer', date);
               continue;
             }
 
@@ -4566,8 +4566,8 @@ async function handleApi(req, res, url) {
                 if (amount >= 1) {
                   eligibleChecking.balance = roundAmount(Number(eligibleChecking.balance || 0) - amount);
                   card.balance = roundAmount(Number(card.balance || 0) - amount);
-                  addTransaction(eligibleChecking, `Payment to ${card.name} · simulated`, -amount, 'Credit card payment', date);
-                  addTransaction(card, 'Payment received — thank you · simulated', -amount, 'Payment', date);
+                  addTransaction(eligibleChecking, `Payment to ${card.name}`, -amount, 'Credit card payment', date);
+                  addTransaction(card, 'Payment received — thank you', -amount, 'Payment', date);
                   continue;
                 }
               }
@@ -4579,8 +4579,8 @@ async function handleApi(req, res, url) {
               if (amount >= 1) {
                 eligibleChecking.balance = roundAmount(Number(eligibleChecking.balance || 0) - amount);
                 eligibleLoan.balance = roundAmount(Number(eligibleLoan.balance || 0) - amount);
-                addTransaction(eligibleChecking, `Payment to ${eligibleLoan.name} · simulated`, -amount, 'Loan payment', date);
-                addTransaction(eligibleLoan, 'Loan payment received · simulated', -amount, 'Loan payment', date);
+                addTransaction(eligibleChecking, `Payment to ${eligibleLoan.name}`, -amount, 'Loan payment', date);
+                addTransaction(eligibleLoan, 'Loan payment received', -amount, 'Loan payment', date);
                 continue;
               }
             }
@@ -4600,7 +4600,7 @@ async function handleApi(req, res, url) {
               if (amount >= 1) {
                 card.balance = roundAmount(Number(card.balance || 0) + amount);
                 card.rewardsPoints = Number(card.rewardsPoints || 0) + Math.floor(amount);
-                addTransaction(card, `${purchase.merchant} · simulated purchase`, amount, purchase.category, date);
+                addTransaction(card, `${purchase.merchant}`, amount, purchase.category, date);
                 continue;
               }
             }
@@ -4610,14 +4610,14 @@ async function handleApi(req, res, url) {
               const factor = cadence === 'daily' ? annualRate / 365 : cadence === 'weekly' ? annualRate / 52 : cadence === 'monthly' ? annualRate / 12 : annualRate;
               const amount = Math.max(0.01, roundAmount(Number(eligibleYieldAccount.balance || 0) * factor));
               eligibleYieldAccount.balance = roundAmount(Number(eligibleYieldAccount.balance || 0) + amount);
-              addTransaction(eligibleYieldAccount, `${cadence === 'monthly' ? 'Monthly' : cadence === 'yearly' ? 'Annual' : 'Interest'} interest credit · simulated`, amount, 'Interest', date);
+              addTransaction(eligibleYieldAccount, `${cadence === 'monthly' ? 'Monthly' : cadence === 'yearly' ? 'Annual' : 'Interest'} interest credit`, amount, 'Interest', date);
               continue;
             }
 
             if (eligibleLoan) {
               const amount = Math.min(Number(eligibleLoan.monthlyPayment || 250), Number(eligibleLoan.balance || 0));
               eligibleLoan.balance = roundAmount(Number(eligibleLoan.balance || 0) - amount);
-              addTransaction(eligibleLoan, 'Simulated principal payment', -amount, 'Loan payment', date);
+              addTransaction(eligibleLoan, 'Principal payment', -amount, 'Loan payment', date);
               continue;
             }
 
@@ -4675,7 +4675,7 @@ async function handleApi(req, res, url) {
         }
         const accounts = patch.accounts ?? target.accounts;
         if (!Array.isArray(accounts) || accounts.some((a) => !a || typeof a.id !== 'string' || !['checking', 'savings', 'credit-card', 'cd', '401k', 'auto-loan', 'mortgage'].includes(a.type) || !isFiniteMoney(a.balance))) {
-          return sendJson(res, 400, { error: 'Each account needs an ID, valid account type, and a finite simulated balance.' });
+          return sendJson(res, 400, { error: 'Each account needs an ID, valid account type, and a finite application balance.' });
         }
         if (!canOverdraft) {
           for (const a of accounts) {
@@ -4684,7 +4684,7 @@ async function handleApi(req, res, url) {
             const prevBal = prevAcct ? round2(Number(prevAcct.balance)) : null;
             const balChanged = prevBal === null || nextBal !== prevBal;
             if (balChanged && Math.abs(nextBal) > 100000000) {
-              return sendJson(res, 400, { error: 'Each account needs an ID, valid account type, and a finite simulated balance.' });
+              return sendJson(res, 400, { error: 'Each account needs an ID, valid account type, and a finite application balance.' });
             }
             if (balChanged && DEPOSIT_TYPES.has(a.type) && nextBal < 0 && (prevBal === null || nextBal < prevBal)) {
               return rejectNonSuperOverdraft(target, a, prevBal ?? 0, nextBal);
@@ -4729,7 +4729,7 @@ async function handleApi(req, res, url) {
 
       if (!action && method === 'DELETE') {
         const body = await readBody(req);
-        if (body.confirm !== true) return sendJson(res, 400, { error: 'Confirm simulated user deletion.' });
+        if (body.confirm !== true) return sendJson(res, 400, { error: 'Confirm customer deletion.' });
         if (listAdminAccounts().some(a => a.linkedUserId === target.id)) return sendJson(res, 409, { error: 'Remove the linked administrator access before deleting this customer.' });
         const deleted = deleteUserById(target.id);
         if (!deleted) return sendJson(res, 404, { error: 'Simulator user not found.' });
@@ -5270,11 +5270,11 @@ async function handleApi(req, res, url) {
       status: 'posted',
     });
     updateUser(updated);
-    recordCustomerAudit('Customer recorded simulated deposit adjustment', {
+    recordCustomerAudit('Customer recorded application deposit adjustment', {
       category: 'money',
       outcome: 'success',
       severity: 'medium',
-      summary: `${user.fullName} (@${user.username}) recorded a ${formatUsdSimple(amount)} simulated deposit adjustment for ${acct.name} (…${acct.mask}).`,
+      summary: `${user.fullName} (@${user.username}) recorded a ${formatUsdSimple(amount)} application deposit adjustment for ${acct.name} (…${acct.mask}).`,
       details: { account: `${acct.name} (…${acct.mask})`, amount, applicationOnly: true },
     });
     return sendJson(res, 200, { user: publicUser(updated) });
@@ -5354,7 +5354,7 @@ async function handleApi(req, res, url) {
     from.transactions.unshift({
       id: transferId,
       date: date.toISOString(),
-      description: `Simulated outgoing ${wireType === 'international' ? 'international' : 'domestic'} wire to ${recipient} · account ending ${accountLastFour}${body.memo ? ` — ${cleanText(body.memo, 120)}` : ''}`,
+      description: `Outgoing ${wireType === 'international' ? 'international' : 'domestic'} wire entry to ${recipient} · account ending ${accountLastFour}${body.memo ? ` — ${cleanText(body.memo, 120)}` : ''}`,
       amount: -round2(amount),
       category: 'Wire',
       status: 'posted',
@@ -5363,7 +5363,7 @@ async function handleApi(req, res, url) {
     from.transactions.unshift({
       id: feeId,
       date: date.toISOString(),
-      description: 'Simulated wire fee',
+      description: 'Application wire fee',
       amount: -fee,
       category: 'Fee',
       status: 'posted',
@@ -5374,19 +5374,19 @@ async function handleApi(req, res, url) {
       id: transferId,
       kind: 'payment',
       effectiveAt: date,
-      description: `Simulated outgoing ${wireType} wire to ${recipient}`,
+      description: `Outgoing ${wireType} wire application entry to ${recipient}`,
       entries: [
         { accountId: from.id, amountMinor: -Math.round((amount + fee) * 100) },
         { accountId: `simulator-clearing:${transferId}`, amountMinor: Math.round(amount * 100) },
         { accountId: `simulator-wire-fees:${transferId}`, amountMinor: Math.round(fee * 100) },
       ],
-      metadata: { userId: user.id, rail: 'domestic-wire', recipient, recipientAccountLast4: accountLastFour, fee },
+      metadata: { userId: user.id, rail: 'domestic-wire-entry', recipient, recipientAccountLast4: accountLastFour, fee },
     });
-    recordCustomerAudit('Recorded simulated wire transfer', {
+    recordCustomerAudit('Recorded domestic wire entry', {
       category: 'money',
       outcome: 'success',
       severity: 'high',
-      summary: `${user.fullName} (@${user.username}) recorded a simulated ${wireType} wire of ${formatUsdSimple(amount)} (+$${fee} simulated fee) to ${recipient} from ${from.name} (…${from.mask}). No bank transfer was sent.`,
+      summary: `${user.fullName} (@${user.username}) recorded a ${wireType} wire application entry of ${formatUsdSimple(amount)} (+$${fee} application fee) to ${recipient} from ${from.name} (…${from.mask}). No bank transfer was sent.`,
       details: { wireType, recipient, recipientAccountLast4: accountLastFour, amount, fee, fromAccount: `${from.name} (…${from.mask})`, memo: cleanText(body.memo, 120) },
     });
     return sendJson(res, 200, { user: publicUser(updated), transfer: { id: transferId, rail: wireType === 'domestic' ? 'domestic-wire' : 'international-wire', status: 'recorded', fee } });
@@ -5416,7 +5416,7 @@ async function handleApi(req, res, url) {
     from.transactions.unshift({
       id: transactionId,
       date: date.toISOString(),
-      description: `Simulated domestic ACH to ${recipient} · ${accountType} ending ${lastFour}${body.memo ? ` — ${cleanText(body.memo, 120)}` : ''}`,
+      description: `Domestic ACH application entry to ${recipient} · ${accountType} ending ${lastFour}${body.memo ? ` — ${cleanText(body.memo, 120)}` : ''}`,
       amount: -amount,
       category: 'ACH',
       status: 'posted',
@@ -5427,18 +5427,18 @@ async function handleApi(req, res, url) {
       id: transactionId,
       kind: 'payment',
       effectiveAt: date,
-      description: `Simulated domestic ACH to ${recipient}`,
+      description: `Domestic ACH application entry to ${recipient}`,
       entries: [
         { accountId: from.id, amountMinor: -Math.round(amount * 100) },
         { accountId: `simulator-clearing:${transactionId}`, amountMinor: Math.round(amount * 100) },
       ],
       metadata: { userId: user.id, rail: 'ACH', recipient, recipientAccountLast4: lastFour, accountType },
     });
-    recordCustomerAudit('Recorded simulated domestic ACH transfer', {
+    recordCustomerAudit('Recorded domestic ACH entry', {
       category: 'money',
       outcome: 'success',
       severity: amount >= 10000 ? 'high' : 'medium',
-      summary: `${user.fullName} (@${user.username}) recorded a simulated domestic ACH debit of ${formatUsdSimple(amount)} to ${recipient} from ${from.name} (…${from.mask}). No bank transfer was sent.`,
+      summary: `${user.fullName} (@${user.username}) recorded a domestic ACH application debit of ${formatUsdSimple(amount)} to ${recipient} from ${from.name} (…${from.mask}). No bank transfer was sent.`,
       details: { recipient, recipientAccountLast4: lastFour, accountType, amount, fromAccount: `${from.name} (…${from.mask})`, memo: cleanText(body.memo, 120) },
     });
     return sendJson(res, 200, { user: publicUser(updated), transfer: { id: transactionId, rail: 'ACH', status: 'recorded' } });

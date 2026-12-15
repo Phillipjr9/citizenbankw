@@ -870,7 +870,7 @@ export const AdminPage: React.FC<{
     if (!selectedUser) return;
     try {
       const parsed = JSON.parse(userJson) as User;
-      await handleSaveUserObject({ ...parsed, id: selectedUser.id }, 'Full simulator JSON record saved.');
+      await handleSaveUserObject({ ...parsed, id: selectedUser.id }, 'Full customer account record saved.');
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Invalid JSON syntax.');
     }
@@ -989,7 +989,7 @@ export const AdminPage: React.FC<{
         `/api/admin/users/${encodeURIComponent(selectedUser.id)}/accounts`,
         { method: 'POST', body: JSON.stringify(payload) }
       );
-      await acceptUpdatedUser(res.user, `Opened simulated ${payload.type} account.`);
+      await acceptUpdatedUser(res.user, `Opened ${payload.type} account.`);
       return true;
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Could not create account.');

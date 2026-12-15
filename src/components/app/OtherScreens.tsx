@@ -143,7 +143,7 @@ export function DepositsScreen({
                 RECORD DEPOSIT
               </button>
             </form>
-            <p className="app-small">This records a simulated deposit in the application only. It does not capture a check, create a deposit claim, or confirm funds availability.</p>
+            <p className="app-small">This records an application-only deposit entry. It does not capture a check, create a deposit claim, or confirm funds availability.</p>
           </div>
         )}
 

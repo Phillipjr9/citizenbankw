@@ -113,7 +113,7 @@ export const SUPER_PRIVILEGE_LABELS: {
   {
     key: 'backupRestore',
     label: 'Backup, restore & reset',
-    detail: 'Export or restore backups and reset the simulator environment.',
+    detail: 'Export or restore backups and reset the application environment.',
   },
   {
     key: 'batchEngines',
