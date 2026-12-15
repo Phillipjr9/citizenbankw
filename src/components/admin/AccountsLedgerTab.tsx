@@ -267,6 +267,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
   const [adjustAmount, setAdjustAmount] = useState('500');
   const [adjustMemo, setAdjustMemo] = useState('Direct Deposit — Payroll Credit');
   const [adjustCategory, setAdjustCategory] = useState('Income');
+  const [adjustDate, setAdjustDate] = useState(inputDate(0));
   const [adjustRecordTx, setAdjustRecordTx] = useState(true);
 
   const [drafts, setDrafts] = useState<Record<string, AccountDraft>>({});
@@ -358,7 +359,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
         recordTransaction: adjustRecordTx,
         description: adjustMemo.trim() || (targetBal < 0 ? 'Overdraft balance adjustment' : 'Balance adjustment'),
         category: adjustCategory,
-        date: inputDate(0),
+        date: new Date(`${adjustDate}T12:00:00`).toISOString(),
         status: 'posted',
       });
       if (ok) {
@@ -388,7 +389,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
       description: adjustMemo.trim() || 'Balance adjustment',
       amount: signedAmount,
       category: adjustCategory,
-      date: inputDate(0),
+      date: new Date(`${adjustDate}T12:00:00`).toISOString(),
       status: 'posted',
     });
     if (ok) {
@@ -1576,6 +1577,12 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                     />
                   </label>
                 </div>
+                {(adjustDirection !== 'set' || adjustRecordTx) && (
+                  <label className="block">
+                    <span className="block text-[11.5px] font-semibold text-gray-700 mb-1">Effective date</span>
+                    <TextInput type="date" value={adjustDate} onChange={(e) => setAdjustDate(e.target.value)} required />
+                  </label>
+                )}
                 {adjustDirection === 'set' && (
                   <label className="inline-flex items-center gap-2 text-[12px] text-gray-700 cursor-pointer">
                     <Checkbox

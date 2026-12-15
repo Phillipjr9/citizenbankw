@@ -95,6 +95,35 @@ try {
   });
   assert.equal(funded.transaction.date, '2021-06-10T12:00:00.000Z', 'ledger must preserve backdated transaction date');
   assert.equal(funded.user.accounts[0].balance, 1250.75, 'funding entry must update account balance');
+  const savings = (await request(`/api/admin/users/${created.user.id}/accounts`, {
+    token: login.token, method: 'POST', expected: 201,
+    body: { type: 'savings', name: 'Reserve Savings', balance: 5, openedDate: '2020-04-15' },
+  })).account;
+  const moved = await request(`/api/admin/users/${created.user.id}/transfers`, {
+    token: login.token, method: 'POST', body: {
+      fromAccountId: opened.account.id,
+      toAccountId: savings.id,
+      amount: 200,
+      transferType: 'internal',
+      description: 'Backdated internal transfer',
+      date: '2020-06-10T12:00:00.000Z',
+    },
+  });
+  const checkingAfter = moved.user.accounts.find((account) => account.id === opened.account.id);
+  const savingsAfter = moved.user.accounts.find((account) => account.id === savings.id);
+  assert.equal(checkingAfter.balance, 1050.75, 'transfer debits source account');
+  assert.equal(savingsAfter.balance, 205, 'transfer credits destination account');
+  assert.equal(checkingAfter.transactions.find((transaction) => transaction.transferId === moved.transferId).date, '2020-06-10T12:00:00.000Z', 'source transfer history preserves date');
+  assert.equal(savingsAfter.transactions.find((transaction) => transaction.transferId === moved.transferId).date, '2020-06-10T12:00:00.000Z', 'destination transfer history preserves date');
+  const simulatorLedger = await request('/api/admin/simulator-ledger', { token: login.token });
+  const fundingJournal = simulatorLedger.transactions.find((transaction) => transaction.id === funded.transaction.id);
+  assert.ok(fundingJournal, 'posted funding must be persisted in the simulator journal');
+  assert.equal(fundingJournal.entries.reduce((sum, entry) => sum + entry.amountMinor, 0), 0, 'funding journal must balance in integer cents');
+  const transferJournal = simulatorLedger.transactions.find((transaction) => transaction.id === moved.transferId);
+  assert.equal(transferJournal.effectiveAt, '2020-06-10T12:00:00.000Z', 'journal preserves effective date');
+  assert.equal(transferJournal.entries.length, 2, 'transfer journal must have paired account postings');
+  assert.equal(transferJournal.entries.reduce((sum, entry) => sum + entry.amountMinor, 0), 0, 'transfer postings must balance');
+  assert.deepEqual(transferJournal.entries.map((entry) => entry.amountMinor).sort((a, b) => a - b), [-20000, 20000]);
   const users = await request('/api/admin/users', { token: login.token });
   assert.equal(users.users.length, 1);
   const customerLogin = await request('/api/auth/login', {
@@ -102,6 +131,11 @@ try {
     body: { username: 'account.holder', password: 'Customer-Secure-Password-55!' },
   });
   assert.equal(customerLogin.user.username, 'account.holder');
+  const payeeResult = await request('/api/payees', { token: customerLogin.token, method: 'POST', expected: 201, body: { name: 'Utility Test Payee', accountNumber: '123456789', category: 'Utilities' } });
+  assert.equal(payeeResult.user.payees.at(-1).name, 'Utility Test Payee');
+  const billPayment = await request('/api/billpay', { token: customerLogin.token, method: 'POST', body: { fromId: opened.account.id, payeeId: payeeResult.user.payees.at(-1).id, amount: 25 } });
+  assert.equal(billPayment.user.accounts.find((account) => account.id === opened.account.id).balance, 1025.75, 'Bill Pay uses a real saved payee and debits the selected account');
+  await request('/api/admin/simulator-ledger', { token: customerLogin.token, expected: 401 });
   const customerIdentity = await request('/api/auth/me', { token: customerLogin.token });
   assert.equal(customerIdentity.user.id, customerLogin.user.id);
   await request('/api/auth/logout', { token: customerLogin.token, method: 'POST' });

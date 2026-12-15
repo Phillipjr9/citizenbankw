@@ -6,6 +6,10 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import pg from 'pg';
+
+const { Pool } = pg;
+let neonPool;
 
 const __dirname = import.meta.url ? path.dirname(fileURLToPath(import.meta.url)) : '/tmp';
 const DEFAULT_DATA_DIR = (process.env.VERCEL === '1' || process.env.CLOUDFLARE_WORKERS === '1') ? '/tmp' : path.join(__dirname, 'data');
@@ -86,6 +90,7 @@ function sanitizeLoadedDb(parsed) {
   }
   if (!next.simulatorSettings || typeof next.simulatorSettings !== 'object') next.simulatorSettings = {};
   if (!Array.isArray(next.adminAccounts)) next.adminAccounts = [];
+  if (!Array.isArray(next.simulatorLedger)) next.simulatorLedger = [];
   for (const u of next.users) {
     if (u.status === 'frozen') u.status = 'suspended';
     if (!u.status) u.status = 'active';
@@ -317,22 +322,68 @@ async function flushNeonSave() {
   const updatedAt = nextRemoteTimestamp();
   const rowId = getStateRowId();
   const stateJson = JSON.stringify(cache);
+  if (!neonPool) {
+    neonPool = new Pool({ connectionString: getPostgresUrl(), ssl: { rejectUnauthorized: true }, max: 4, connectionTimeoutMillis: 10000 });
+  }
+  let client;
   try {
-    const rows = remoteVersion
-      ? await neonSql(
+    client = await neonPool.connect();
+    await client.query('BEGIN');
+    const stateResult = remoteVersion
+      ? await client.query(
           'UPDATE citizens_admin_state SET state = $1::jsonb, updated_at = $2::timestamptz WHERE id = $3 AND updated_at = $4::timestamptz RETURNING updated_at',
           [stateJson, updatedAt, rowId, remoteVersion]
         )
-      : await neonSql(
+      : await client.query(
           'INSERT INTO citizens_admin_state (id, state, updated_at) VALUES ($1, $2::jsonb, $3::timestamptz) RETURNING updated_at',
           [rowId, stateJson, updatedAt]
         );
-    if (rows.length !== 1) throw Object.assign(new Error('Data changed concurrently; retry the request.'), { status: 409 });
+    if (stateResult.rowCount !== 1) throw Object.assign(new Error('Data changed concurrently; retry the request.'), { status: 409 });
+
+    // The state snapshot remains the simulator's source of truth. Mirror new journal
+    // postings into the normalized, balanced journal in the same database transaction.
+    for (const transaction of cache.simulatorLedger || []) {
+      const metadata = JSON.stringify(transaction.metadata || {});
+      await client.query(
+        `INSERT INTO simulator_ledger_transactions (id, kind, effective_at, description, metadata)
+         VALUES ($1, $2, $3::timestamptz, $4, $5::jsonb) ON CONFLICT (id) DO NOTHING`,
+        [transaction.id, transaction.kind, transaction.effectiveAt, transaction.description || '', metadata]
+      );
+      const stored = await client.query(
+        `SELECT id FROM simulator_ledger_transactions
+         WHERE id = $1 AND kind = $2 AND effective_at = $3::timestamptz
+           AND description = $4 AND metadata = $5::jsonb`,
+        [transaction.id, transaction.kind, transaction.effectiveAt, transaction.description || '', metadata]
+      );
+      if (stored.rowCount !== 1) throw new Error('Simulator journal reference conflicts with an existing database record.');
+      for (const [index, entry] of (transaction.entries || []).entries()) {
+        await client.query(
+          `INSERT INTO simulator_ledger_entries (transaction_id, line_number, account_id, amount_minor)
+           VALUES ($1, $2, $3, $4) ON CONFLICT (transaction_id, line_number) DO NOTHING`,
+          [transaction.id, index + 1, entry.accountId, entry.amountMinor]
+        );
+      }
+      const storedEntries = await client.query(
+        'SELECT account_id, amount_minor::text AS amount_minor FROM simulator_ledger_entries WHERE transaction_id = $1 ORDER BY line_number',
+        [transaction.id]
+      );
+      const expectedEntries = transaction.entries || [];
+      if (storedEntries.rowCount !== expectedEntries.length || storedEntries.rows.some((entry, index) =>
+        entry.account_id !== expectedEntries[index].accountId || entry.amount_minor !== String(expectedEntries[index].amountMinor)
+      )) throw new Error('Simulator journal entries conflict with an existing database record.');
+    }
+    await client.query('COMMIT');
   } catch (error) {
+    if (client) await client.query('ROLLBACK').catch(() => {});
     cache = null;
     remoteDirty = false;
     if (error?.status) throw error;
-    throw Object.assign(new Error('Database save failed'), { status: 503, cause: error });
+    if (error?.code === '23505' || error?.code === '23514') {
+      throw Object.assign(new Error('Simulator journal validation failed; no changes were saved.'), { status: 409 });
+    }
+    throw Object.assign(new Error('Database save failed; no changes were saved.'), { status: 503, cause: error });
+  } finally {
+    client?.release();
   }
   remoteVersion = updatedAt;
   remoteDirty = false;
@@ -785,6 +836,36 @@ export function countUsers() {
 export function insertUser(user) {
   load().users.push(user);
   save();
+}
+
+/** Persist a balanced, app-only journal transaction alongside the simulator state. */
+export function postSimulatorLedgerTransaction({ id, kind, effectiveAt, description, entries, metadata = {} }) {
+  const db = load();
+  if (!id || db.simulatorLedger.some((transaction) => transaction.id === id)) {
+    throw new Error('Simulator ledger transaction id must be unique.');
+  }
+  if (!Array.isArray(entries) || entries.length < 2 || entries.some((entry) =>
+    !entry || typeof entry.accountId !== 'string' || !entry.accountId ||
+    !Number.isSafeInteger(entry.amountMinor) || entry.amountMinor === 0
+  ) || entries.reduce((sum, entry) => sum + entry.amountMinor, 0) !== 0) {
+    throw new Error('Simulator ledger entries must contain at least two non-zero integer-cent postings that balance to zero.');
+  }
+  const effectiveDate = new Date(effectiveAt);
+  if (Number.isNaN(effectiveDate.getTime())) throw new Error('Simulator ledger effective date is invalid.');
+  db.simulatorLedger.push({
+    id,
+    kind: String(kind || 'adjustment'),
+    effectiveAt: effectiveDate.toISOString(),
+    description: String(description || '').slice(0, 200),
+    entries: entries.map((entry) => ({ accountId: entry.accountId, amountMinor: entry.amountMinor })),
+    metadata: metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? metadata : {},
+    recordedAt: new Date().toISOString(),
+  });
+  save();
+}
+
+export function listSimulatorLedgerTransactions() {
+  return [...load().simulatorLedger].sort((a, b) => String(b.effectiveAt).localeCompare(String(a.effectiveAt)));
 }
 
 const MAX_STORED_MESSAGES = 200;

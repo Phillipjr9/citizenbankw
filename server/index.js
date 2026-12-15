@@ -86,6 +86,8 @@ import {
   ensureDbReady,
   flushRemoteSave,
   getStorageBackend,
+  postSimulatorLedgerTransaction,
+  listSimulatorLedgerTransactions,
 } from './db.js';
 import {
   describeUserAgent,
@@ -3319,6 +3321,20 @@ async function handleApi(req, res, url) {
       if (account.type === 'credit-card') account.statementBalance = account.balance;
       const updated = { ...target, accounts };
       updateUser(updated);
+      if (createdTx && status === 'posted') {
+        const accountMinor = Math.round(delta * 100);
+        postSimulatorLedgerTransaction({
+          id: createdTx.id,
+          kind: 'adjustment',
+          effectiveAt: date,
+          description: createdTx.description,
+          entries: [
+            { accountId: account.id, amountMinor: accountMinor },
+            { accountId: `simulator-clearing:${createdTx.id}`, amountMinor: -accountMinor },
+          ],
+          metadata: { userId, category: createdTx.category, source: 'overdraft-adjustment' },
+        });
+      }
       recordAdminAudit('Overdrafted simulator account balance', {
         userId,
         username: target.username,
@@ -3586,6 +3602,20 @@ async function handleApi(req, res, url) {
         if (account.type === 'credit-card') account.statementBalance = account.balance;
         const updated = { ...target, accounts };
         updateUser(updated);
+        if (created.status === 'posted' && created.amount !== 0) {
+          const accountMinor = Math.round(created.amount * 100);
+          postSimulatorLedgerTransaction({
+            id: created.id,
+            kind: created.amount > 0 ? 'deposit' : 'withdrawal',
+            effectiveAt: date,
+            description: created.description,
+            entries: [
+              { accountId: account.id, amountMinor: accountMinor },
+              { accountId: `simulator-clearing:${created.id}`, amountMinor: -accountMinor },
+            ],
+            metadata: { userId, category: created.category },
+          });
+        }
         recordAdminAudit('Created simulator ledger transaction', {
           userId,
           username: target.username,
@@ -3698,6 +3728,11 @@ async function handleApi(req, res, url) {
       }
     }
 
+    if (pathname === '/api/admin/simulator-ledger' && method === 'GET') {
+      if (!isRoot) return sendJson(res, 403, { error: 'Root administrator access required.' });
+      return sendJson(res, 200, { transactions: listSimulatorLedgerTransactions() });
+    }
+
     const adminTransferRoute = pathname.match(/^\/api\/admin\/users\/([^/]+)\/transfers$/);
     if (adminTransferRoute && method === 'POST') {
       const userId = decodeURIComponent(adminTransferRoute[1]);
@@ -3760,6 +3795,17 @@ async function handleApi(req, res, url) {
         updateUser(ownerCopy);
         const updated = { ...target, accounts };
         updateUser(updated);
+        postSimulatorLedgerTransaction({
+          id: transferId,
+          kind: 'transfer',
+          effectiveAt: date,
+          description: customNote || transferMeta.label,
+          entries: [
+            { accountId: fundingAccount.id, amountMinor: -Math.round(amount * 100) },
+            { accountId: to.id, amountMinor: Math.round(amount * 100) },
+          ],
+          metadata: { userId, fromOwnerId: linkedOwner.id, transferType: transferTypeKey },
+        });
         recordAdminAudit('Completed funded transfer', { userId, username: target.username, fromOwnerId: linkedOwner.id, fromAccountId: fundingAccount.id, toAccountId: to.id, amount, transferType: transferTypeKey }, {
           category: 'money',
           outcome: 'success',
@@ -3805,6 +3851,17 @@ async function handleApi(req, res, url) {
       if (to.type === 'credit-card') to.statementBalance = to.balance;
       const updated = { ...target, accounts };
       updateUser(updated);
+      postSimulatorLedgerTransaction({
+        id: transferId,
+        kind: 'transfer',
+        effectiveAt: date,
+        description: customNote || transferMeta.label,
+        entries: [
+          { accountId: customerFrom.id, amountMinor: -Math.round(amount * 100) },
+          { accountId: to.id, amountMinor: Math.round(amount * 100) },
+        ],
+        metadata: { userId, transferType: transferTypeKey },
+      });
       recordAdminAudit('Completed simulated admin transfer', { userId, username: target.username, fromAccountId: customerFrom.id, toAccountId: to.id, amount, transferType: transferTypeKey }, {
         category: 'money',
         outcome: 'success',
@@ -5195,9 +5252,9 @@ async function handleApi(req, res, url) {
 
   if (pathname === '/api/deposit' && method === 'POST') {
     const body = await readBody(req);
-    const amount = money(body.amount, 25000);
+    const amount = money(body.amount, 5000);
     if (amount === null) {
-      return sendJson(res, 400, { error: 'Enter a check amount between $0.01 and $25,000.' });
+      return sendJson(res, 400, { error: 'Enter an application deposit amount between $0.01 and $5,000.' });
     }
     const updated = JSON.parse(JSON.stringify(user));
     const acct = updated.accounts.find((a) => a.id === body.accountId && (a.type === 'checking' || a.type === 'savings'));
@@ -5206,18 +5263,18 @@ async function handleApi(req, res, url) {
     acct.transactions.unshift({
       id: uid(),
       date: new Date().toISOString(),
-      description: `QuickDeposit℠ Check #${String(body.checkNumber || '1042').trim()}`,
+      description: 'Simulated application deposit adjustment',
       amount: round2(amount),
       category: 'Deposit',
       status: 'posted',
     });
     updateUser(updated);
-    recordCustomerAudit('Customer deposited check (QuickDeposit)', {
+    recordCustomerAudit('Customer recorded simulated deposit adjustment', {
       category: 'money',
       outcome: 'success',
       severity: 'medium',
-      summary: `${user.fullName} (@${user.username}) deposited check #${String(body.checkNumber || '1042').trim()} for ${formatUsdSimple(amount)} into ${acct.name} (…${acct.mask}).`,
-      details: { account: `${acct.name} (…${acct.mask})`, checkNumber: String(body.checkNumber || '1042').trim(), amount },
+      summary: `${user.fullName} (@${user.username}) recorded a ${formatUsdSimple(amount)} simulated deposit adjustment for ${acct.name} (…${acct.mask}).`,
+      details: { account: `${acct.name} (…${acct.mask})`, amount, applicationOnly: true },
     });
     return sendJson(res, 200, { user: publicUser(updated) });
   }

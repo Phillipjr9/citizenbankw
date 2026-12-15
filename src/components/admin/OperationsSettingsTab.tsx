@@ -93,6 +93,7 @@ interface OperationsProps {
     toAccountId: string;
     amount: number;
     memo: string;
+    date: string;
   }) => Promise<boolean>;
   onSelectUser: (id: string) => void;
   onTransfer: (payload: {
@@ -101,6 +102,7 @@ interface OperationsProps {
     amount: number;
     description: string;
     transferType?: string;
+    date: string;
   }) => Promise<boolean>;
   onCreatePayee: (payload: {
     name: string;
@@ -193,6 +195,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
   const [railAccountId, setRailAccountId] = useState('');
   const [railCounterparty, setRailCounterparty] = useState('Jordan Taylor');
   const [railAmount, setRailAmount] = useState('350');
+  const [railDate, setRailDate] = useState(inputDate(0));
   const [railMemo, setRailMemo] = useState('Rent split');
 
   // Linked Checking → Assigned User transfer state
@@ -200,6 +203,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
   const [sendToAcctId, setSendToAcctId] = useState('');
   const [sendAmt, setSendAmt] = useState('');
   const [sendMemo, setSendMemo] = useState('');
+  const [sendDate, setSendDate] = useState(inputDate(0));
 
   // Transfer state
   const [fromId, setFromId] = useState('');
@@ -207,6 +211,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
   const [transferAmt, setTransferAmt] = useState('');
   const [transferType, setTransferType] = useState('direct-deposit');
   const [transferDesc, setTransferDesc] = useState('Direct deposit');
+  const [transferDate, setTransferDate] = useState(inputDate(0));
   const [schedAllowOverdraft, setSchedAllowOverdraft] = useState(true);
 
   const transferTypeOptions = [
@@ -368,6 +373,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
                   toAccountId: sendToAcctId,
                   amount: amountNum,
                   memo: sendMemo.trim(),
+                  date: new Date(`${sendDate}T12:00:00`).toISOString(),
                 });
                 if (ok) {
                   setSendAmt('');
@@ -421,6 +427,12 @@ export const OperationsTab: React.FC<OperationsProps> = ({
                   value={sendAmt}
                   onChange={(e) => setSendAmt(e.target.value)}
                 />
+              </label>
+              <label className="block">
+                <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                  Effective date
+                </span>
+                <TextInput type="date" value={sendDate} onChange={(e) => setSendDate(e.target.value)} required />
               </label>
               <label className="block">
                 <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
@@ -601,7 +613,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
                 description: desc,
                 amount: signed,
                 category: cat,
-                date: inputDate(0),
+                date: new Date(`${railDate}T12:00:00`).toISOString(),
                 status: 'posted',
               });
               if (ok) setRailAmount('');
@@ -672,6 +684,10 @@ export const OperationsTab: React.FC<OperationsProps> = ({
               </span>
               <TextInput value={railMemo} onChange={(e) => setRailMemo(e.target.value)} />
             </label>
+            <label className="block">
+              <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">Effective date</span>
+              <TextInput type="date" value={railDate} onChange={(e) => setRailDate(e.target.value)} required />
+            </label>
             <Btn type="submit" variant="primary" disabled={busy || isReadOnly || !railAmount}>
               <Send className="w-3.5 h-3.5" />
               Post {railMode === 'zelle' ? 'Zelle®' : railMode === 'wire' ? 'Wire' : 'Check Deposit'}
@@ -702,6 +718,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
                   amount: Number(transferAmt),
                   description: transferDesc.trim() || 'Customer transfer',
                   transferType,
+                  date: new Date(`${transferDate}T12:00:00`).toISOString(),
                 });
                 if (ok) setTransferAmt('');
               }}
@@ -754,6 +771,12 @@ export const OperationsTab: React.FC<OperationsProps> = ({
                   onChange={(e) => setTransferAmt(e.target.value)}
                   required
                 />
+              </label>
+              <label className="block">
+                <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">
+                  Effective date
+                </span>
+                <TextInput type="date" value={transferDate} onChange={(e) => setTransferDate(e.target.value)} required />
               </label>
               <label className="block">
                 <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-300 mb-1">

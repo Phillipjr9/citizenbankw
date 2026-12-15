@@ -19,7 +19,8 @@ import { DepositsScreen, MessagesScreen, ProfileScreen, SettingsScreen } from '.
 const EMPTY_SETTINGS: AppSettings = { lowBalance: false, largeTxn: false, depositAlerts: false, billReminders: false, fingerprint: false, faceId: false, twoStep: false };
 
 type ApiAccount = { id: string; name: string; type: string; mask?: string; balance: number; createdAt?: string; transactions?: Array<Record<string, unknown>> };
-type ApiCustomer = { id: string; username: string; fullName: string; email: string; phone?: string; address?: string; createdAt?: string; accounts: ApiAccount[]; messages?: Array<Record<string, unknown>>; preferences?: Record<string, boolean> };
+type ApiPayee = { id: string; name: string; accountNumber?: string; category?: string };
+type ApiCustomer = { id: string; username: string; fullName: string; email: string; phone?: string; address?: string; createdAt?: string; accounts: ApiAccount[]; payees?: ApiPayee[]; messages?: Array<Record<string, unknown>>; preferences?: Record<string, boolean> };
 
 function mapCustomer(data: ApiCustomer) {
   const accounts: AppAccount[] = (data.accounts || []).map((account) => {
@@ -34,11 +35,12 @@ function mapCustomer(data: ApiCustomer) {
     const last4 = String(account.mask || '').replace(/\\D/g, '').slice(-4);
     return { id: account.id, name: account.name, masked: last4 ? `x${last4}` : '', accountNumber: last4 ? `••••${last4}` : '', type, group: type === 'Checking' ? 'Checking Accounts' : type === 'Savings' ? 'Savings Accounts' : `${type} Accounts`, available: Number(account.balance || 0), current: Number(account.balance || 0), opened: account.createdAt ? new Date(account.createdAt).toLocaleDateString('en-US') : '', transactions };
   });
+  const payees = data.payees || [];
   const messages: AppMessage[] = (data.messages || []).map((item, index) => ({ id: String(item.id || index), subject: String(item.subject || 'Secure message'), preview: String(item.preview || item.body || ''), body: String(item.body || ''), date: String(item.createdAt || item.date || ''), read: Boolean(item.readByCustomer ?? item.readAt ?? item.read) }));
   const preferences = data.preferences || {};
   const settings = { ...EMPTY_SETTINGS, lowBalance: preferences.balanceAlerts ?? false, largeTxn: preferences.transactionAlerts ?? false, depositAlerts: preferences.depositAlerts ?? false, billReminders: preferences.paymentReminders ?? false, twoStep: Boolean((data as ApiCustomer & { security?: { twoFactor?: boolean } }).security?.twoFactor) };
   const profile: AppUser = { name: data.fullName || data.username, initials: (data.fullName || data.username).split(/\\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase(), username: data.username, email: data.email || '', phone: data.phone || '', address: data.address ? [data.address] : [], memberSince: data.createdAt ? new Date(data.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '' };
-  return { accounts, messages, settings, profile };
+  return { accounts, payees, messages, settings, profile };
 }
 
 export default function AppDashboard({ route }: { route: Route }) {
@@ -48,6 +50,7 @@ export default function AppDashboard({ route }: { route: Route }) {
 
   const [accounts, setAccounts] = useState<AppAccount[]>([]);
   const [messages, setMessages] = useState<AppMessage[]>([]);
+  const [payees, setPayees] = useState<ApiPayee[]>([]);
   const [settings, setSettings] = useState<AppSettings>(EMPTY_SETTINGS);
   const [user, setUser] = useState<AppUser>({ name: '', initials: '', username: '', email: '', phone: '', address: [], memberSince: '' });
   const [authLoading, setAuthLoading] = useState(true);
@@ -63,7 +66,7 @@ export default function AppDashboard({ route }: { route: Route }) {
     if (!response.ok || !result.user) throw new Error(result.error || 'Unable to load your customer account.');
     const mapped = mapCustomer(result.user as ApiCustomer);
     setAccounts(mapped.accounts);
-    setMessages(mapped.messages);
+    setMessages(mapped.messages); setPayees(mapped.payees);
     setSettings(mapped.settings);
     setUser(mapped.profile);
     setAuthError(null);
@@ -78,7 +81,7 @@ export default function AppDashboard({ route }: { route: Route }) {
         if (!response.ok || !result.user) throw new Error(result.error || 'Unable to load your customer account.');
         return mapCustomer(result.user as ApiCustomer);
       })
-      .then((mapped) => { if (active && mapped) { setAccounts(mapped.accounts); setMessages(mapped.messages); setSettings(mapped.settings); setUser(mapped.profile); } })
+      .then((mapped) => { if (active && mapped) { setAccounts(mapped.accounts); setMessages(mapped.messages); setPayees(mapped.payees); setSettings(mapped.settings); setUser(mapped.profile); } })
       .catch((cause) => { if (active) setAuthError(cause instanceof Error ? cause.message : 'Unable to load your account.'); })
       .finally(() => { if (active) setAuthLoading(false); });
     return () => { active = false; };
@@ -89,26 +92,30 @@ export default function AppDashboard({ route }: { route: Route }) {
   const applyApiUser = (apiUser: ApiCustomer) => {
     const mapped = mapCustomer(apiUser);
     setAccounts(mapped.accounts);
-    setMessages(mapped.messages);
+    setMessages(mapped.messages); setPayees(mapped.payees);
     setSettings(mapped.settings);
     setUser(mapped.profile);
   };
 
   const transfer = async (input: TransferInput) => {
-    try {
-      const endpoint = input.rail === 'p2p' ? '/api/zelle' : input.rail === 'billpay' ? '/api/billpay' : '/api/transfers';
-      const payload = input.rail === 'p2p'
-        ? { to: input.recipientContact || input.payeeName, amount: input.amount }
-        : input.rail === 'billpay'
-          ? { fromId: input.fromId, payeeId: input.payeeName, amount: input.amount }
-          : { fromId: input.fromId, toId: input.toId, amount: input.amount, memo: input.memo };
-      const response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || 'This request could not be completed.');
-      if (result.user) applyApiUser(result.user as ApiCustomer);
-    } catch (cause) {
-      setAuthError(cause instanceof Error ? cause.message : 'This request could not be completed.');
-    }
+    const endpoint = input.rail === 'p2p' ? '/api/zelle' : input.rail === 'billpay' ? '/api/billpay' : '/api/transfers';
+    const payload = input.rail === 'p2p'
+      ? { to: input.recipientContact || input.payeeName, amount: input.amount }
+      : input.rail === 'billpay'
+        ? { fromId: input.fromId, payeeId: input.payeeId, amount: input.amount }
+        : { fromId: input.fromId, toId: input.toId, amount: input.amount, memo: input.memo };
+    const response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'This request could not be completed.');
+    if (result.user) applyApiUser(result.user as ApiCustomer);
+  };
+
+  const addPayee = async (name: string, accountNumber: string): Promise<ApiPayee> => {
+    const response = await fetch('/api/payees', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, accountNumber, category: 'Other' }) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.user || !result.payee) throw new Error(result.error || 'Payee could not be saved.');
+    applyApiUser(result.user as ApiCustomer);
+    return result.payee as ApiPayee;
   };
 
   const deposit = async (accountId: string, amount: number) => {
@@ -198,7 +205,7 @@ export default function AppDashboard({ route }: { route: Route }) {
     case 'transfers':
       content = (
         <div className="csi-card-surface">
-          <TransferScreen mode={param === 'activity' ? 'activity' : 'new'} accounts={accounts} onTransfer={transfer} />
+          <TransferScreen mode={param === 'activity' ? 'activity' : 'new'} accounts={accounts} payees={payees} onTransfer={transfer} onAddPayee={addPayee} />
         </div>
       );
       break;

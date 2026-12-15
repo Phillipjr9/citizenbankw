@@ -1202,6 +1202,7 @@ export const AdminPage: React.FC<{
     amount: number;
     description: string;
     transferType?: string;
+    date: string;
   }): Promise<boolean> => {
     if (!selectedUser) return false;
     setBusy(true);
@@ -1226,6 +1227,7 @@ export const AdminPage: React.FC<{
     toAccountId: string;
     amount: number;
     memo: string;
+    date: string;
   }): Promise<boolean> => {
     setBusy(true);
     try {
@@ -1241,6 +1243,7 @@ export const AdminPage: React.FC<{
             toAccountId: payload.toAccountId,
             amount: payload.amount,
             memo: payload.memo,
+            date: payload.date,
           }),
         }
       );

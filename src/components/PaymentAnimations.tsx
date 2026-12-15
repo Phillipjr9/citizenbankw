@@ -106,9 +106,9 @@ export function PaymentFlowTrack({
    Multi-Stage Payment Processing Animation
 ------------------------------------------------------------------- */
 const DEFAULT_STEPS = [
-  'Verifying account & available funds',
-  'Encrypting Citizens secure payment rail',
-  'Posting real-time confirmation receipt',
+  'Validating the submitted application details',
+  'Recording the requested account activity',
+  'Updating application balances and history',
 ];
 
 export function PaymentProcessingStage({
@@ -246,7 +246,7 @@ export function PaymentSuccessCelebration({
 
       <div className="pay-receipt">
         <div className="pay-receipt-head">
-          <span>CONFIRMATION RECEIPT</span>
+          <span>APPLICATION ACTIVITY RECORD</span>
           <button type="button" className="pay-copy-btn" onClick={copyRef}>
             {copied ? 'Copied ✓' : `${reference} ⧉`}
           </button>

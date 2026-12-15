@@ -4,12 +4,12 @@ This repository contains an **empty relational schema foundation**, not an opera
 
 ## Current deployed database behavior
 
-The existing server store recognizes `DATABASE_URL` / `POSTGRES_URL` and persists its current application state as a JSON document in `citizens_admin_state`. That store currently backs the existing API's customer/admin records. The schema below is separate and is **not yet used by customer dashboard routes**. Do not assume applying the SQL switches the application over to relational reads or writes.
+The existing server store recognizes `DATABASE_URL` / `POSTGRES_URL` and persists its current application state as a JSON document in `citizens_admin_state`. That store continues to back customer/admin account records; migration 0002 additionally mirrors supported administrator-posted ledger adjustments and paired transfers into normalized journal tables in the same PostgreSQL transaction as the state save. Customer-side payment/deposit routes are not yet fully wired to the normalized journal. This is not a customer/account cutover: the normalized customer/account tables remain unused, no JSON customer data is imported, and the journal is not a payment rail or proof of settlement. Apply migrations 0001 and 0002 before running this mirrored journal path against Neon.
 
 ## Apply the schema
 
 1. Confirm the Neon project and branch are the intended environment. Use a dedicated migration/owner role and a secure Neon SQL editor or a trusted migration runner.
-2. Review `server/migrations/0001_customer_banking_core.sql` with the application/security owners.
+2. Review `server/migrations/0001_customer_banking_core.sql` and `server/migrations/0002_simulator_ledger.sql` with the application/security owners. Migration 0002 creates a separate balanced journal for new application-simulator postings; it imports no customer data.
 3. Apply the complete file in one transaction. It records `0001_customer_banking_core` in `schema_migrations` and can be safely re-run for the `IF NOT EXISTS` objects. You may run `DATABASE_URL='(securely supplied in your shell)' ALLOW_DB_MIGRATIONS=true npm run db:migrate`; do not put a real URL in chat or commit it. Prefer a local `.env` excluded from Git, then run `ALLOW_DB_MIGRATIONS=true npm run db:migrate`.
 4. Verify tables and indexes exist, then keep the DB URL server-side only. Never put `DATABASE_URL` in a `VITE_*` variable or browser bundle.
 5. Do not add customer rows or move existing data until data ownership, retention, access controls, backups, and migration/reconciliation procedures have been approved.

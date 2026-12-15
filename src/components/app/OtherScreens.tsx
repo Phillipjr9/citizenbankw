@@ -70,7 +70,7 @@ export function DepositsScreen({
       return;
     }
     if (value > 5000) {
-      setError('Mobile deposits are limited to $5,000 per check.');
+      setError('Application deposit entries are limited to $5,000.');
       return;
     }
     setError(null);
@@ -90,13 +90,13 @@ export function DepositsScreen({
   return (
     <div className="app-screen-pad">
       <h1 className="app-page-title">Deposits</h1>
-      <p className="app-view-intro">Deposit a check from anywhere with your phone camera.</p>
+      <p className="app-view-intro">Record a deposit adjustment in this application. No check image is captured and no funds are sent or verified.</p>
 
       <section className="app-card" aria-labelledby="dep-title">
         {stage === 'form' && (
           <div className="pay-stage-enter">
             <h2 className="app-card-title" id="dep-title">
-              Deposit a Check
+              Record a Deposit
             </h2>
             <form onSubmit={submit} noValidate>
               <div className="tf-field">
@@ -139,24 +139,21 @@ export function DepositsScreen({
                 </p>
               )}
               <button type="submit" className="tf-continue pay-btn-shine">
-                DEPOSIT CHECK
+                RECORD DEPOSIT
               </button>
             </form>
-            <p className="app-small">
-              Endorse the back of your check with your signature and “For mobile deposit only.” Keep the check for 14
-              days.
-            </p>
+            <p className="app-small">This records a simulated deposit in the application only. It does not capture a check, create a deposit claim, or confirm funds availability.</p>
           </div>
         )}
 
         {stage === 'processing' && (
           <PaymentProcessingStage
             amount={lastAmt}
-            headline="Scanning & Verifying Check"
+            headline="Recording Application Adjustment"
             steps={[
-              'Reading front & back check image',
-              'Validating MICR routing & endorsement',
-              `Crediting ${targetAccount?.name ?? 'account'}`,
+              'Validating the amount and selected account',
+              'Saving an application-only ledger entry',
+              `Updating the displayed ${targetAccount?.name ?? 'account'} balance`,
             ]}
             onComplete={finishDeposit}
           />
@@ -164,15 +161,15 @@ export function DepositsScreen({
 
         {stage === 'done' && targetAccount && (
           <PaymentSuccessCelebration
-            title="Check Deposit Submitted"
-            subtitle={`Credited to ${targetAccount.name} ${targetAccount.masked}`}
+            title="Application Deposit Recorded"
+            subtitle={`Application balance adjusted for ${targetAccount.name} ${targetAccount.masked}`}
             amount={lastAmt}
             reference={refCode}
-            railBadge="MOBILE CHECK DEPOSIT"
+            railBadge="SIMULATED DEPOSIT ENTRY"
             rows={[
               { label: 'Deposit Account', value: `${targetAccount.name} ${targetAccount.masked}` },
-              { label: 'Availability', value: 'Next Business Day' },
-              { label: 'Updated Balance', value: money(targetAccount.available) },
+              { label: 'Record status', value: 'Application record only; no funds availability determination' },
+              { label: 'Displayed balance', value: money(targetAccount.available) },
             ]}
             primaryAction={{
               label: 'DEPOSIT ANOTHER CHECK',

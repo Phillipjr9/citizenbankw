@@ -1638,6 +1638,8 @@ section[id], div[id] { scroll-margin-top: 16px; }
 .tf-amount:focus-within { border-color: #004785; box-shadow: 0 0 0 3px rgba(0, 72, 133, .16); }
 .tf-dollar { font-family: var(--bank-font); font-size: 19px; color: #140c00; flex: 0 0 auto; padding-right: 4px; }
 .tf-amount input { flex: 1 1 auto; min-width: 0; width: 100%; border: 0; outline: none; background: transparent; padding: 0 2px; font-family: var(--bank-font); font-size: 19px; color: #140c00; }
+.tf-payee-input { width: 100%; height: 50px; padding: 0 12px; border: 1.5px solid #8f8f8f; border-radius: 2px; font: 16px var(--bank-font); color: #140c00; background: #fff; }
+.tf-payee-input:focus { outline: none; border-color: #004785; box-shadow: 0 0 0 3px rgba(0, 72, 133, .16); }
 .app-page .tf-hint { margin: 7px 0 0; font-size: 13px; color: #666; }
 .app-page .tf-error { margin: 0 0 16px; padding: 10px 13px; background: #fdecea; border-left: 4px solid #b3261e; color: #7a1a13; font-size: 14px; line-height: 1.45; }
 .tf-continue { display: block; width: 100%; margin-top: 20px; padding: 16px 18px; border: 0; border-radius: 2px; background: #76321e; color: #fff; font-family: var(--bank-font); font-size: 16.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; cursor: pointer; }

@@ -8,15 +8,7 @@ import {
 } from '../PaymentAnimations';
 import { EXAMPLE_TODAY, money, signedMoney, type AppAccount } from './appData';
 
-const SCHEDULES = ['Immediate (One Time)', 'Weekly', 'Bi-Weekly', 'Twice a Month', 'Monthly'];
-
-const SAVED_PAYEES = [
-  { id: 'dominion', name: 'Dominion Energy', acct: 'Acct •••• 4812', delivery: 'Electronic ACH (Next Business Day)' },
-  { id: 'monpower', name: 'Mon Power (FirstEnergy)', acct: 'Acct •••• 9104', delivery: 'Electronic ACH (Next Business Day)' },
-  { id: 'elkinswater', name: 'City of Elkins Water & Sewer', acct: 'Acct •••• 2230', delivery: 'Electronic ACH (1–2 Business Days)' },
-  { id: 'citizensvisa', name: 'Citizens Visa® Platinum Card', acct: 'Card •••• 9010', delivery: 'Same-Day Internal Credit' },
-  { id: 'mountaineergas', name: 'Mountaineer Gas Company', acct: 'Acct •••• 6751', delivery: 'Electronic ACH (Next Business Day)' },
-];
+type AppPayee = { id: string; name: string; accountNumber?: string; category?: string };
 
 export type PaymentRail = 'transfer' | 'billpay' | 'p2p';
 
@@ -25,10 +17,10 @@ export type TransferInput = {
   fromId: string;
   toId?: string;
   payeeName?: string;
+  payeeId?: string;
   recipientContact?: string;
   memo?: string;
   amount: number;
-  schedule: string;
   reference?: string;
 };
 
@@ -92,7 +84,7 @@ function ActivityView({ accounts }: { accounts: AppAccount[] }) {
   return (
     <div className="tf-screen pay-stage-enter">
       <h1 className="app-page-title">Payment &amp; Transfer Activity</h1>
-      <p className="app-view-intro">Recent transfers, Bill Pay disbursements, and SPIN P2P payments.</p>
+      <p className="app-view-intro">Recent application-recorded transfers and payment entries. They are not processed through bank payment networks.</p>
 
       <div className="pay-filter-pills" role="tablist" aria-label="Filter payment activity">
         {[
@@ -145,21 +137,27 @@ function ActivityView({ accounts }: { accounts: AppAccount[] }) {
 export default function TransferScreen({
   mode,
   accounts,
+  payees,
   onTransfer,
+  onAddPayee,
 }: {
   mode: 'new' | 'activity';
   accounts: AppAccount[];
-  onTransfer: (input: TransferInput) => void;
+  payees: AppPayee[];
+  onTransfer: (input: TransferInput) => Promise<void>;
+  onAddPayee: (name: string, accountNumber: string) => Promise<AppPayee>;
 }) {
   const [rail, setRail] = useState<PaymentRail>('transfer');
   const [fromId, setFromId] = useState('');
   const [toId, setToId] = useState('');
-  const [payeeId, setPayeeId] = useState(SAVED_PAYEES[0].id);
+  const [payeeId, setPayeeId] = useState('');
+  const [newPayeeName, setNewPayeeName] = useState('');
+  const [newPayeeAccount, setNewPayeeAccount] = useState('');
+  const [payeeSaving, setPayeeSaving] = useState(false);
   const [recipientName, setRecipientName] = useState('');
   const [recipientContact, setRecipientContact] = useState('');
   const [memo, setMemo] = useState('');
   const [amount, setAmount] = useState('');
-  const [schedule, setSchedule] = useState(SCHEDULES[0]);
   const [step, setStep] = useState<'form' | 'review' | 'processing' | 'done'>('form');
   const [error, setError] = useState<string | null>(null);
   const [reference, setReference] = useState('');
@@ -168,7 +166,7 @@ export default function TransferScreen({
 
   const from = accounts.find((account) => account.id === fromId);
   const to = accounts.find((account) => account.id === toId);
-  const payee = SAVED_PAYEES.find((p) => p.id === payeeId) ?? SAVED_PAYEES[0];
+  const payee = payees.find((p) => p.id === payeeId) ?? payees[0];
   const parsed = Number.parseFloat(amount);
   const transferAmount = Number.isFinite(parsed) ? round2(parsed) : 0;
 
@@ -190,7 +188,7 @@ export default function TransferScreen({
         ? `${to.name} ${to.masked}`
         : ''
       : rail === 'billpay'
-        ? payee.name
+        ? payee?.name || ''
         : recipientName.trim();
 
   const destinationSub =
@@ -199,33 +197,33 @@ export default function TransferScreen({
         ? `Available ${money(to.available)}`
         : 'Citizens Account'
       : rail === 'billpay'
-        ? payee.acct
-        : recipientContact.trim() || 'Instant Debit Rail';
+        ? (payee?.accountNumber ? `Account ending ${payee.accountNumber.slice(-4)}` : 'Saved payee')
+        : recipientContact.trim() || 'Application-recorded recipient';
 
   const railBadge =
-    rail === 'transfer' ? 'INTERNAL TRANSFER' : rail === 'billpay' ? 'ONLINE BILL PAY' : 'SPIN P2P INSTANT';
+    rail === 'transfer' ? 'INTERNAL ACCOUNT TRANSFER' : rail === 'billpay' ? 'BILL PAY RECORD' : 'PERSON-TO-PERSON RECORD';
 
   const processingSteps = useMemo(() => {
     if (rail === 'billpay') {
       return [
         `Verifying funds in ${from?.name ?? 'account'}`,
-        `Formatting electronic remittance for ${payee.name}`,
-        'Issuing Bill Pay confirmation receipt',
+        `Recording a simulated payment to ${payee?.name || 'the selected payee'}`,
+        'Saving application activity confirmation',
       ];
     }
     if (rail === 'p2p') {
       return [
         `Verifying debit rail for ${from?.name ?? 'account'}`,
-        `Sending encrypted SPIN P2P notice to ${recipientName.trim() || 'recipient'}`,
-        'Posting real-time P2P transfer receipt',
+        `Recording a person-to-person entry for ${recipientName.trim() || 'the recipient'}`,
+        'Saving application activity confirmation',
       ];
     }
     return [
       `Verifying available funds in ${from?.name ?? 'source account'}`,
-      'Executing encrypted Citizens internal transfer',
-      'Updating real-time account balances',
+      'Posting the internal transfer to application account records',
+      'Updating displayed application balances',
     ];
-  }, [from?.name, payee.name, rail, recipientName]);
+  }, [from?.name, payee?.name, rail, recipientName]);
 
   const switchRail = (next: PaymentRail) => {
     setRail(next);
@@ -248,6 +246,10 @@ export default function TransferScreen({
     }
     if (rail === 'transfer' && !to) {
       setError('Select the account to transfer to.');
+      return;
+    }
+    if (rail === 'billpay' && !payee) {
+      setError('Select a saved payee before continuing.');
       return;
     }
     if (rail === 'p2p' && (!recipientName.trim() || !recipientContact.trim())) {
@@ -274,20 +276,25 @@ export default function TransferScreen({
     setStep('processing');
   };
 
-  const finalizePayment = useCallback(() => {
-    onTransfer({
+  const finalizePayment = useCallback(async () => {
+    try {
+      await onTransfer({
       rail,
       fromId,
       toId: rail === 'transfer' ? toId : undefined,
-      payeeName: rail === 'billpay' ? payee.name : rail === 'p2p' ? recipientName.trim() : undefined,
+      payeeName: rail === 'billpay' ? payee?.name : rail === 'p2p' ? recipientName.trim() : undefined,
+      payeeId: rail === 'billpay' ? payee?.id : undefined,
       recipientContact: rail === 'p2p' ? recipientContact.trim() : undefined,
       memo: memo.trim() || undefined,
       amount: transferAmount,
-      schedule,
       reference,
-    });
-    setStep('done');
-  }, [fromId, memo, onTransfer, payee.name, rail, recipientContact, recipientName, reference, schedule, toId, transferAmount]);
+      });
+      setStep('done');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The application record could not be saved.');
+      setStep('form');
+    }
+  }, [fromId, memo, onTransfer, payee?.id, payee?.name, rail, recipientContact, recipientName, reference, toId, transferAmount]);
 
   const reset = () => {
     setStep('form');
@@ -303,7 +310,7 @@ export default function TransferScreen({
       <div className="pay-header-row">
         <div>
           <h1 className="app-page-title">Move Money &amp; Payments</h1>
-          <p className="app-view-intro">Transfer between accounts, pay bills, or send real-time SPIN P2P payments.</p>
+          <p className="app-view-intro">Record an internal account transfer, a payment to a saved payee, or a person-to-person activity entry. No external payment is sent.</p>
         </div>
         <button
           type="button"
@@ -320,7 +327,7 @@ export default function TransferScreen({
           [
             ['transfer', 'Account Transfer'],
             ['billpay', 'Bill Pay'],
-            ['p2p', 'SPIN P2P'],
+            ['p2p', 'Person to Person'],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -374,16 +381,27 @@ export default function TransferScreen({
                 Payee
               </label>
               <span className="tf-select">
-                <select id="tf-payee" value={payeeId} onChange={(e) => setPayeeId(e.target.value)}>
-                  {SAVED_PAYEES.map((p) => (
+                <select id="tf-payee" value={payeeId} onChange={(e) => setPayeeId(e.target.value)} required>
+                  <option value="">Select a saved payee</option>
+                  {payees.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} ({p.acct})
+                      {p.name}{p.accountNumber ? ` (•••• ${p.accountNumber.slice(-4)})` : ''}
                     </option>
                   ))}
                 </select>
                 <ChevronDown className="tf-chev" />
               </span>
-              <p className="tf-hint">{payee.delivery} · $0 Bill Pay Fee</p>
+              {!payees.length && <p className="tf-hint">Add a payee below before scheduling or submitting a payment.</p>}
+              <div className="grid gap-2 mt-3">
+                <input aria-label="New payee name" className="tf-payee-input" placeholder="Payee name" value={newPayeeName} onChange={(e) => setNewPayeeName(e.target.value)} />
+                <input aria-label="New payee account number" className="tf-payee-input" placeholder="Payee account number" value={newPayeeAccount} onChange={(e) => setNewPayeeAccount(e.target.value)} />
+                <button type="button" className="tf-secondary-btn" disabled={payeeSaving || !newPayeeName.trim() || newPayeeAccount.replace(/\\D/g, '').length < 4} onClick={async () => {
+                  setPayeeSaving(true);
+                  try { const created = await onAddPayee(newPayeeName.trim(), newPayeeAccount); setPayeeId(created.id); setNewPayeeName(''); setNewPayeeAccount(''); }
+                  catch (cause) { setError(cause instanceof Error ? cause.message : 'Payee could not be saved.'); }
+                  finally { setPayeeSaving(false); }
+                }}>{payeeSaving ? 'Saving…' : 'Add saved payee'}</button>
+              </div>
             </div>
           )}
 
@@ -458,17 +476,8 @@ export default function TransferScreen({
           </div>
 
           <div className="tf-field">
-            <label className="tf-label" htmlFor="tf-schedule">
-              {rail === 'p2p' ? 'Delivery Speed' : 'Schedule'}
-            </label>
-            <span className="tf-select">
-              <select id="tf-schedule" value={schedule} onChange={(event) => setSchedule(event.target.value)}>
-                {(rail === 'p2p' ? ['Immediate (Real-Time SPIN P2P)'] : SCHEDULES).map((option) => (
-                  <option key={option}>{option}</option>
-                ))}
-              </select>
-              <ChevronDown className="tf-chev" />
-            </span>
+            <span className="tf-label">Processing</span>
+            <p className="tf-hint">One-time application record; this screen does not set up recurring payments or send funds externally.</p>
           </div>
 
           {rail !== 'transfer' && (
@@ -542,7 +551,7 @@ export default function TransferScreen({
             </div>
             <div>
               <dt>Schedule</dt>
-              <dd>{rail === 'p2p' ? 'Immediate (SPIN P2P)' : schedule}</dd>
+              <dd>One-time application record</dd>
             </div>
             {memo.trim() && (
               <div>
@@ -570,10 +579,10 @@ export default function TransferScreen({
             amount={transferAmount}
             headline={
               rail === 'billpay'
-                ? `Sending Bill Payment to ${payee.name}`
+                ? `Recording Bill Pay for ${payee?.name || 'the selected payee'}`
                 : rail === 'p2p'
-                  ? `Sending SPIN P2P to ${recipientName.trim()}`
-                  : 'Authorizing Account Transfer'
+                  ? `Recording person-to-person activity for ${recipientName.trim()}`
+                  : 'Recording Internal Account Transfer'
             }
             steps={processingSteps}
             onComplete={finalizePayment}
@@ -586,10 +595,10 @@ export default function TransferScreen({
           <PaymentSuccessCelebration
             title={
               rail === 'billpay'
-                ? 'Bill Payment Scheduled'
+                ? 'Bill Pay Entry Recorded'
                 : rail === 'p2p'
-                  ? 'SPIN P2P Payment Sent'
-                  : 'Transfer Scheduled'
+                  ? 'Person-to-Person Entry Recorded'
+                  : 'Internal Transfer Recorded'
             }
             subtitle={`${from.name} ${from.masked} → ${destinationLabel}`}
             amount={transferAmount}
@@ -598,7 +607,7 @@ export default function TransferScreen({
             rows={[
               { label: 'From Account', value: `${from.name} ${from.masked}` },
               { label: rail === 'transfer' ? 'To Account' : 'Recipient / Payee', value: destinationLabel },
-              { label: 'Delivery / Schedule', value: rail === 'p2p' ? 'Instant SPIN P2P' : schedule },
+              { label: 'Processing', value: 'One-time application record' },
               { label: 'Effective Date', value: EXAMPLE_TODAY },
               { label: 'Remaining Available', value: money(from.available) },
             ]}
