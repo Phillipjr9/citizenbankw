@@ -444,7 +444,6 @@ export default function TransferScreen({
               <div className="tf-field">
                 <label className="tf-label" htmlFor="tf-p2p-contact">Mobile Number or Email</label>
                 <span className="tf-amount"><input id="tf-p2p-contact" type="text" placeholder="Phone or email" value={recipientContact} onChange={(e) => setRecipientContact(e.target.value)} /></span>
-                <p className="tf-hint">Application-recorded person-to-person entry only; it is not delivered to the recipient.</p>
               </div>
             </>
           )}
