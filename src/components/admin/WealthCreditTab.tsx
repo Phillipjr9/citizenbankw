@@ -675,7 +675,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
               pct={Math.round(((Number(score) - 300) / 550) * 100)}
               label={`${score} / 850`}
               sub={`Goal ${goal}`}
-              color={Number(score) >= 740 ? '#12B76A' : Number(score) >= 670 ? '#0060F0' : '#F79009'}
+              color={Number(score) >= 740 ? '#12B76A' : Number(score) >= 670 ? '#2D5B83' : '#F79009'}
               size={140}
             />
             <div className="space-y-1 text-[12px]">
@@ -1413,7 +1413,7 @@ export const WealthCreditTab: React.FC<WealthCreditProps> = ({
           {/* Targeted Customer offers */}
           <div className="pt-3 border-t border-gray-100 space-y-2.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#117ACA]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#3F7194]" />
               Targeted Customer offers ({(selectedUser.customOffers || []).length})
             </p>
             {(selectedUser.customOffers || []).length > 0 && (

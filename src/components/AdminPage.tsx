@@ -84,11 +84,11 @@ import {
 import { showDesktopNotification, takeNewMessageIds } from '../utils/webNotify';
 
 /* Authentic Citizens Bank Online colors sampled from secure.citizens.com (same as BankingDashboard) */
-const NAVY = '#081427';
-const BTN_BLUE = '#1A4488';
-const BTN_BLUE_HOVER = '#143669';
-const INK = '#131313';
-const MUTED = '#5C5C5C';
+const NAVY = '#173450';
+const BTN_BLUE = '#2D5B83';
+const BTN_BLUE_HOVER = '#254B6B';
+const INK = '#263443';
+const MUTED = '#657386';
 const LINE = '#E4E6E8';
 
 /* The JSON record studio is pretty-printed for normal records, but a customer
@@ -2169,8 +2169,8 @@ export const AdminPage: React.FC<{
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen flex flex-col bg-white text-[#131313]">
-        <header className="flex min-h-[68px] items-center justify-between bg-[#003a70] px-5 py-3 text-white sm:px-10">
+      <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-[#263443]">
+        <header className="flex min-h-[64px] items-center justify-between bg-[#244868] px-5 py-3 text-white sm:px-10">
           <a href="#/" aria-label="Citizens Bank of West Virginia home" className="inline-flex items-center">
             <img src={citizensLogo} alt="Citizens Bank of West Virginia" className="h-10 w-auto" />
           </a>
@@ -2178,7 +2178,7 @@ export const AdminPage: React.FC<{
         </header>
 
         {/* Authentic Citizens Blue Sign-In Hero matching HeroSection.tsx */}
-        <main className="flex-1 bg-gradient-to-r from-[#00468B] via-[#005EB8] to-[#08306B] py-12 px-4 sm:px-8">
+        <main className="flex-1 bg-gradient-to-br from-[#315A7D] via-[#3B688A] to-[#2D4B6A] py-9 px-4 sm:px-8">
           <div className="max-w-[1180px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left Copy */}
             <div className="lg:col-span-7 text-white space-y-4">
@@ -2186,13 +2186,13 @@ export const AdminPage: React.FC<{
                 <ShieldCheck className="w-4 h-4" />
                 Citizens Bank Online · Operations Control
               </p>
-              <h1 className="text-[32px] sm:text-[42px] font-light leading-tight tracking-tight">
+              <h1 className="text-[28px] sm:text-[34px] font-light leading-tight tracking-tight">
                 {t(
                   'Complete banking administration in one Citizens Bank Online workspace.',
                   'Administración bancaria completa en un solo espacio de Citizens Bank Online.'
                 )}
               </h1>
-              <p className="text-[15.5px] text-blue-100 max-w-[600px] leading-relaxed">
+              <p className="text-[14px] text-[#E4ECF3] max-w-[600px] leading-relaxed">
                 {t(
                   'Manage customer profiles, checking & Sapphire cards, balance-reconciled ledgers, internal and wire transfers, wealth management, credit reporting, and card dispute refunds — or preview any account live as the customer.',
                   'Administre perfiles de clientes, cuentas y tarjetas Sapphire, libros contables, transferencias Zelle® y cables, inversiones J.P. Morgan y Credit Journey®.'
@@ -2212,11 +2212,11 @@ export const AdminPage: React.FC<{
 
             {/* Right Authentic Citizens Sign-In Card */}
             <div className="lg:col-span-5">
-              <div className="bg-white rounded-[8px] shadow-[0_14px_40px_rgba(0,18,50,0.32)] p-6 sm:p-7 text-[#131313] max-w-[420px] lg:ml-auto">
+              <div className="bg-[#FCFDFE] border border-white/70 rounded-[8px] shadow-[0_10px_28px_rgba(18,38,58,0.22)] p-5 sm:p-6 text-[#263443] max-w-[420px] lg:ml-auto">
                 <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: LINE }}>
                   <div className="flex items-center gap-2">
                     <LockKeyhole className="w-4 h-4" style={{ color: BTN_BLUE }} />
-                    <h2 className="text-[18px] font-semibold" style={{ color: INK }}>
+                    <h2 className="text-[16px] font-semibold" style={{ color: INK }}>
                       {t('Administrator Sign In', 'Acceso de Administrador')}
                     </h2>
                   </div>
@@ -2236,7 +2236,7 @@ export const AdminPage: React.FC<{
 
                 <form className="mt-4 space-y-4" onSubmit={signIn}>
                   <label className="block">
-                    <span className="block text-[12px] font-semibold mb-1" style={{ color: MUTED }}>
+                    <span className="block text-[11.5px] font-semibold mb-1" style={{ color: MUTED }}>
                       {t('Admin username', 'Usuario administrador')}
                     </span>
                     <input
@@ -2244,7 +2244,7 @@ export const AdminPage: React.FC<{
                       value={loginUser}
                       onChange={(e) => setLoginUser(e.target.value)}
                       required
-                      className="w-full h-10 px-3 border border-[#8A929A] rounded-[4px] text-[14px] text-[#131313] focus:border-[#1A4488] outline-none"
+                      className="w-full h-9 px-3 border border-[#A4AFBB] rounded-[4px] text-[13px] text-[#263443] focus:border-[#2D5B83] outline-none"
                     />
                   </label>
                   <label className="block">
@@ -2267,14 +2267,14 @@ export const AdminPage: React.FC<{
                       value={loginPass}
                       onChange={(e) => setLoginPass(e.target.value)}
                       required
-                      className="w-full h-10 px-3 border border-[#8A929A] rounded-[4px] text-[14px] text-[#131313] focus:border-[#1A4488] outline-none"
+                      className="w-full h-9 px-3 border border-[#A4AFBB] rounded-[4px] text-[13px] text-[#263443] focus:border-[#2D5B83] outline-none"
                     />
                   </label>
 
                   <button
                     type="submit"
                     disabled={busy}
-                    className="w-full h-10 rounded-[4px] text-white font-semibold text-[14px] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60"
+                    className="w-full h-9 rounded-[4px] text-white font-semibold text-[13px] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60"
                     style={{ backgroundColor: BTN_BLUE }}
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = BTN_BLUE_HOVER)}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = BTN_BLUE)}
@@ -2308,9 +2308,9 @@ export const AdminPage: React.FC<{
     : 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#131313]">
+    <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-[#263443]">
       {/* 1. Top Citizens Bank Online Utility Strip — identical to BankingDashboard.tsx */}
-      <div className="bg-[#F4F5F6] border-b border-[#E4E6E8]">
+      <div className="bg-[#F4F6F8] border-b border-[#E6EAF0]">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-8 h-[30px] flex items-center justify-between gap-3 text-[11.5px] text-[#5C5C5C]">
           <span className="hidden sm:inline-flex items-center gap-1.5 font-medium">
             <ShieldCheck className="w-3.5 h-3.5 text-[#1A4488]" />
@@ -2348,7 +2348,7 @@ export const AdminPage: React.FC<{
         </div>
       </div>
 
-      {/* 2. Authentic Citizens Bank Online Dark Navy Header (#081427) — identical to BankingDashboard.tsx */}
+      {/* 2. Authentic Citizens Bank Online muted navy header — identical to BankingDashboard.tsx */}
       <header style={{ backgroundColor: NAVY }} className="text-white sticky top-0 z-40 shadow-sm">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-8">
           <div className="h-[58px] flex items-center justify-between gap-4">

@@ -411,7 +411,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                 checked={away}
                 disabled={readOnly}
                 onChange={(e) => setAway(e.target.checked)}
-                className="h-4 w-4 rounded border-gray-300 text-[#117ACA]"
+                className="h-4 w-4 rounded border-gray-300 text-[#3F7194]"
               />
               I'm away
             </label>
@@ -485,7 +485,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#117ACA] text-[12px] font-bold text-white">
+                      <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#3F7194] text-[12px] font-bold text-white">
                         {initials(t.fullName)}
                       </span>
                       <div className="min-w-0 flex-1">
@@ -493,7 +493,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                           <span className="truncate text-sm font-bold text-gray-900 dark:text-white">
                             {t.fullName}
                             {t.ownProfile ? (
-                              <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#0B5FA5]">
+                              <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#315F87]">
                                 {ownLinkedUserId === t.userId ? 'Your profile' : 'Own profile'}
                               </span>
                             ) : null}
@@ -530,7 +530,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
         <div className={`lg:col-span-8 ${deskOpen ? 'xl:col-span-5' : ''}`}>
           <Card className="p-0 overflow-hidden flex flex-col min-h-[640px]">
             <div className="flex items-center gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-800">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0B5FA5] text-[12px] font-bold text-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#315F87] text-[12px] font-bold text-white">
                 {initials(selectedUser?.fullName || activeThread?.fullName || '?')}
               </span>
               <div className="min-w-0 flex-1">
@@ -558,7 +558,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                   type="button"
                   onClick={() => setDeskOpen((v) => !v)}
                   className={`inline-flex h-9 w-9 items-center justify-center rounded-full cursor-pointer ${
-                    deskOpen ? 'bg-[#EAF3FB] text-[#0B5FA5]' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'
+                    deskOpen ? 'bg-[#EAF3FB] text-[#315F87]' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'
                   }`}
                   aria-label={deskOpen ? 'Hide chat details' : 'Show chat details'}
                   aria-pressed={deskOpen}
@@ -587,7 +587,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                       <div
                         className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-sm shadow-sm ${
                           mine
-                            ? 'rounded-br-md bg-[#117ACA] text-white'
+                            ? 'rounded-br-md bg-[#3F7194] text-white'
                             : 'rounded-bl-md bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100'
                         }`}
                       >
@@ -625,9 +625,9 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                       type="button"
                       disabled={readOnly}
                       onClick={() => { setCategory(tpl.category); setSubject(tpl.subject); setBody(tpl.body); }}
-                      className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[11px] font-semibold text-gray-700 hover:border-[#117ACA] disabled:opacity-50 cursor-pointer dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                      className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[11px] font-semibold text-gray-700 hover:border-[#3F7194] disabled:opacity-50 cursor-pointer dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                     >
-                      <Mail className="h-3 w-3 text-[#117ACA]" />
+                      <Mail className="h-3 w-3 text-[#3F7194]" />
                       {tpl.label}
                     </button>
                   ))}
@@ -653,7 +653,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                     }
                   }}
                   placeholder="Type a message"
-                  className="min-h-[44px] flex-1 resize-none rounded-2xl border border-gray-300 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 focus:border-[#117ACA] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="min-h-[44px] flex-1 resize-none rounded-2xl border border-gray-300 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 focus:border-[#3F7194] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 />
                 <Btn
                   type="submit"
@@ -735,9 +735,9 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                     setBannerMessage(p.message);
                     setBannerDismissible(p.dismissible);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-700 hover:border-[#117ACA] disabled:opacity-50 cursor-pointer dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-700 hover:border-[#3F7194] disabled:opacity-50 cursor-pointer dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                 >
-                  <Sparkles className="h-3 w-3 text-[#117ACA]" />
+                  <Sparkles className="h-3 w-3 text-[#3F7194]" />
                   {p.label}
                 </button>
               ))}
@@ -766,7 +766,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
               <TextInput value={bannerMessage} disabled={readOnly} onChange={(e) => setBannerMessage(e.target.value)} placeholder="Explain what the customer needs to know…" className="w-full" />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <label className="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  <input type="checkbox" checked={bannerDismissible} disabled={readOnly} onChange={(e) => setBannerDismissible(e.target.checked)} className="h-4 w-4 rounded border-gray-300 text-[#117ACA]" />
+                  <input type="checkbox" checked={bannerDismissible} disabled={readOnly} onChange={(e) => setBannerDismissible(e.target.checked)} className="h-4 w-4 rounded border-gray-300 text-[#3F7194]" />
                   Allow customer to dismiss
                 </label>
                 <div className="flex items-center gap-2">

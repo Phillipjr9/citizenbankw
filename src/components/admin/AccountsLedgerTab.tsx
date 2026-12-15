@@ -685,7 +685,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
       {/* Bulk Account Controls */}
       {selectedAccountIds.length > 0 && !isReadOnly && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/15 px-4 py-2.5 text-[12.5px]">
-          <span className="font-semibold text-[#0060F0] dark:text-blue-300">
+          <span className="font-semibold text-[#2D5B83] dark:text-blue-300">
             {selectedAccountIds.length} account{selectedAccountIds.length === 1 ? '' : 's'} selected
           </span>
           <div className="flex flex-wrap gap-2">
@@ -840,7 +840,7 @@ export const AccountsTab: React.FC<AccountsProps> = ({
                         {account.rewardsPoints ? ` · ${account.rewardsPoints.toLocaleString()} pts` : ''}
                       </p>
                       <p
-                        className={`text-[20px] font-light tracking-tight mt-1 tabular-nums ${
+                        className={`text-[18px] font-light tracking-tight mt-1 tabular-nums ${
                           !isCard && !isLoan && account.balance < 0
                             ? 'text-rose-600 dark:text-rose-400'
                             : 'text-gray-900 dark:text-white'

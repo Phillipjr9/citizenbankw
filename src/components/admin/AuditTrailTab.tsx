@@ -477,7 +477,7 @@ export const AuditTrailTab: React.FC<Props> = ({
               className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                 integrity?.status === 'tampered'
                   ? 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300'
-                  : 'bg-[#EBF4FF] text-[#0B6EFD] dark:bg-[#0B6EFD]/20 dark:text-[#60A5FA]'
+                  : 'bg-[#EBF4FF] text-[#3B6C93] dark:bg-[#3B6C93]/20 dark:text-[#60A5FA]'
               }`}
             >
               {integrity?.status === 'tampered' ? (
@@ -589,15 +589,15 @@ export const AuditTrailTab: React.FC<Props> = ({
           onClick={clearFilters}
           className={`text-left rounded-xl border p-4 transition-all cursor-pointer bg-white dark:bg-[#0D1829] ${
             categoryFilter === 'all' && outcomeFilter === 'all'
-              ? 'border-[#0B6EFD] ring-2 ring-[#0B6EFD]/15'
+              ? 'border-[#3B6C93] ring-2 ring-[#3B6C93]/15'
               : 'border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700'
           }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-gray-500 dark:text-gray-400">Total Activity</span>
-            <Activity className="w-4 h-4 text-[#0B6EFD]" />
+            <Activity className="w-4 h-4 text-[#3B6C93]" />
           </div>
-          <div className="mt-1.5 text-[22px] font-bold text-gray-900 dark:text-white">
+          <div className="mt-1.5 text-[20px] font-bold text-gray-900 dark:text-white">
             {computedStats.total.toLocaleString()}
           </div>
           <p className="text-[11.5px] text-gray-500 dark:text-gray-400 mt-0.5">
@@ -625,7 +625,7 @@ export const AuditTrailTab: React.FC<Props> = ({
             <ShieldAlert className={`w-4 h-4 ${failedBlockedCount > 0 ? 'text-red-500' : 'text-gray-400'}`} />
           </div>
           <div
-            className={`mt-1.5 text-[22px] font-bold ${
+            className={`mt-1.5 text-[20px] font-bold ${
               failedBlockedCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'
             }`}
           >
@@ -645,7 +645,7 @@ export const AuditTrailTab: React.FC<Props> = ({
           }}
           className={`text-left rounded-xl border p-4 transition-all cursor-pointer bg-white dark:bg-[#0D1829] ${
             categoryFilter === 'auth'
-              ? 'border-[#0B6EFD] ring-2 ring-[#0B6EFD]/15'
+              ? 'border-[#3B6C93] ring-2 ring-[#3B6C93]/15'
               : 'border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700'
           }`}
         >
@@ -653,7 +653,7 @@ export const AuditTrailTab: React.FC<Props> = ({
             <span className="text-[12px] font-medium text-gray-500 dark:text-gray-400">Logins & Security</span>
             <KeyRound className="w-4 h-4 text-violet-500" />
           </div>
-          <div className="mt-1.5 text-[22px] font-bold text-gray-900 dark:text-white">
+          <div className="mt-1.5 text-[20px] font-bold text-gray-900 dark:text-white">
             {computedStats.authEvents.toLocaleString()}
           </div>
           <p className="text-[11.5px] text-gray-500 dark:text-gray-400 mt-0.5">
@@ -678,7 +678,7 @@ export const AuditTrailTab: React.FC<Props> = ({
             <span className="text-[12px] font-medium text-gray-500 dark:text-gray-400">Money & Balances</span>
             <DollarSign className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="mt-1.5 text-[22px] font-bold text-gray-900 dark:text-white">
+          <div className="mt-1.5 text-[20px] font-bold text-gray-900 dark:text-white">
             {computedStats.moneyEvents.toLocaleString()}
           </div>
           <p className="text-[11.5px] text-gray-500 dark:text-gray-400 mt-0.5">
@@ -706,7 +706,7 @@ export const AuditTrailTab: React.FC<Props> = ({
                     active
                       ? pill.id === 'failed_blocked'
                         ? 'bg-red-600 text-white'
-                        : 'bg-[#0B6EFD] text-white'
+                        : 'bg-[#3B6C93] text-white'
                       : pill.alert
                       ? 'bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-950/50 dark:text-red-300 dark:hover:bg-red-950/80'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-white/[0.06] dark:text-gray-300 dark:hover:bg-white/[0.12]'
@@ -934,7 +934,7 @@ export const AuditTrailTab: React.FC<Props> = ({
                           setSelectedEntry(entry);
                           setShowRawJson(false);
                         }}
-                        className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#0B6EFD] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#3B6C93] hover:underline cursor-pointer"
                       >
                         Details
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -1129,7 +1129,7 @@ export const AuditTrailTab: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => void copyHash(selectedEntry.entryHash!)}
-                      className="inline-flex items-center gap-1 font-mono text-[11px] text-[#0B6EFD] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] text-[#3B6C93] hover:underline cursor-pointer"
                     >
                       {selectedEntry.entryHash.slice(0, 20)}…
                       {copiedHash ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}

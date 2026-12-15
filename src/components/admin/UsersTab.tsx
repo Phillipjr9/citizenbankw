@@ -452,7 +452,7 @@ export const UsersTab: React.FC<Props> = ({
           {/* Bulk action bar */}
           {selectedIds.length > 0 && canManageAccess && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 px-3 py-2 text-[12px]">
-              <span className="font-semibold text-[#0060F0] dark:text-blue-300">
+              <span className="font-semibold text-[#2D5B83] dark:text-blue-300">
                 {selectedIds.length} selected
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -597,7 +597,7 @@ export const UsersTab: React.FC<Props> = ({
                   <Avatar name={selectedUser.fullName} size={48} />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-[18px] font-bold text-gray-900 dark:text-white">
+                      <h2 className="text-[16px] font-bold text-gray-900 dark:text-white">
                         {selectedUser.fullName}
                       </h2>
                       <Badge tone={selectedUser.status === 'suspended' ? 'error' : 'success'}>
@@ -746,20 +746,20 @@ export const UsersTab: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('accounts')}
-                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#0060F0] transition-colors cursor-pointer"
+                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
                 >
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">Deposits</p>
                   <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
                     {fmtMoneyFull(selectedTotals.deposits)}
                   </p>
-                  <p className="text-[11px] text-[#0060F0] mt-0.5">
+                  <p className="text-[11px] text-[#2D5B83] mt-0.5">
                     {selectedUser.accounts.length} accounts →
                   </p>
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('accounts')}
-                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#0060F0] transition-colors cursor-pointer"
+                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
                 >
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">Card Balances</p>
                   <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
@@ -772,24 +772,24 @@ export const UsersTab: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('transactions')}
-                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#0060F0] transition-colors cursor-pointer"
+                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
                 >
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">Ledger Entries</p>
                   <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
                     {selectedTotals.txCount.toLocaleString()}
                   </p>
-                  <p className="text-[11px] text-[#0060F0] mt-0.5">Open ledger →</p>
+                  <p className="text-[11px] text-[#2D5B83] mt-0.5">Open ledger →</p>
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('accounts')}
-                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#0060F0] transition-colors cursor-pointer"
+                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
                 >
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">401(k) Retirement</p>
                   <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
                     {fmtMoneyFull(selectedTotals.retirement)}
                   </p>
-                  <p className="text-[11px] text-[#0060F0] mt-0.5">
+                  <p className="text-[11px] text-[#2D5B83] mt-0.5">
                     {(selectedUser.accounts || []).filter((a) => a.type === '401k').length} plan{(
                       (selectedUser.accounts || []).filter((a) => a.type === '401k').length === 1 ? '' : 's'
                     )} →
@@ -798,13 +798,13 @@ export const UsersTab: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('operations')}
-                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#0060F0] transition-colors cursor-pointer"
+                  className="text-left rounded-xl border border-gray-200 dark:border-gray-800 p-3 hover:border-[#2D5B83] transition-colors cursor-pointer"
                 >
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">Schedules &amp; Disputes</p>
                   <p className="mt-0.5 text-[15px] font-bold text-gray-900 dark:text-white tabular-nums">
                     {(selectedUser.scheduledPayments || []).length} / {(selectedUser.disputes || []).length}
                   </p>
-                  <p className="text-[11px] text-[#0060F0] mt-0.5">Manage ops →</p>
+                  <p className="text-[11px] text-[#2D5B83] mt-0.5">Manage ops →</p>
                 </button>
               </div>
             </Card>
@@ -959,7 +959,7 @@ export const UsersTab: React.FC<Props> = ({
                     onClick={() => setStudioMode('quick')}
                     className={`px-3 py-1 rounded-md text-[12px] font-semibold cursor-pointer ${
                       studioMode === 'quick'
-                        ? 'bg-white dark:bg-[#0060F0] text-[#0060F0] dark:text-white shadow-xs'
+                        ? 'bg-white dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
                         : 'text-gray-500 dark:text-gray-400'
                     }`}
                   >
@@ -970,7 +970,7 @@ export const UsersTab: React.FC<Props> = ({
                     onClick={() => setStudioMode('json')}
                     className={`px-3 py-1 rounded-md text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer ${
                       studioMode === 'json'
-                        ? 'bg-white dark:bg-[#0060F0] text-[#0060F0] dark:text-white shadow-xs'
+                        ? 'bg-white dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
                         : 'text-gray-500 dark:text-gray-400'
                     }`}
                   >
@@ -1094,7 +1094,7 @@ export const UsersTab: React.FC<Props> = ({
                   {/* Password Reset Subpanel */}
                   <div className="pt-4 border-t border-gray-200 dark:border-gray-800">
                     <p className="text-[13px] font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-1.5">
-                      <KeyRound className="w-4 h-4 text-[#0060F0]" />
+                      <KeyRound className="w-4 h-4 text-[#2D5B83]" />
                       Reset Customer Password
                     </p>
                     <p className="text-[11.5px] text-gray-500 dark:text-gray-400 mt-0.5">
@@ -1131,7 +1131,7 @@ export const UsersTab: React.FC<Props> = ({
                     onChange={(e) => onChangeUserJson(e.target.value)}
                     rows={16}
                     spellCheck={false}
-                    className="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-950 text-emerald-300 font-mono text-[12px] leading-relaxed p-4 outline-none focus:border-[#0060F0]"
+                    className="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-950 text-emerald-300 font-mono text-[12px] leading-relaxed p-4 outline-none focus:border-[#2D5B83]"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex gap-2">

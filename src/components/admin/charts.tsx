@@ -5,7 +5,7 @@
 import React, { useId, useMemo, useState } from 'react';
 
 export const CHART_COLORS = [
-  '#0060F0',
+  '#2D5B83',
   '#12B76A',
   '#F79009',
   '#7A5AF8',
@@ -16,7 +16,7 @@ export const CHART_COLORS = [
 ];
 
 export const ACCOUNT_TYPE_COLORS: Record<string, string> = {
-  checking: '#0060F0',
+  checking: '#2D5B83',
   savings: '#12B76A',
   'credit-card': '#7A5AF8',
   cd: '#0BA5EC',
@@ -70,7 +70,7 @@ export const Sparkline: React.FC<{
   color?: string;
   width?: number;
   height?: number;
-}> = ({ data, color = '#0060F0', width = 120, height = 36 }) => {
+}> = ({ data, color = '#2D5B83', width = 120, height = 36 }) => {
   const gid = useId();
   const pts = useMemo(() => {
     if (!data.length) return [] as [number, number][];
@@ -115,7 +115,7 @@ export const AreaChart: React.FC<{
   bColor?: string;
   height?: number;
   valueFmt?: (n: number) => string;
-}> = ({ data, aLabel, bLabel, aColor = '#0060F0', bColor = '#F04438', height = 280, valueFmt = fmtCompactMoney }) => {
+}> = ({ data, aLabel, bLabel, aColor = '#2D5B83', bColor = '#F04438', height = 280, valueFmt = fmtCompactMoney }) => {
   const gid = useId();
   const [hover, setHover] = useState<number | null>(null);
   const W = 760;
@@ -225,7 +225,7 @@ export const BarChart: React.FC<{
   color?: string;
   height?: number;
   valueFmt?: (n: number) => string;
-}> = ({ data, color = '#0060F0', height = 260, valueFmt = fmtCompactMoney }) => {
+}> = ({ data, color = '#2D5B83', height = 260, valueFmt = fmtCompactMoney }) => {
   const gid = useId();
   const [hover, setHover] = useState<number | null>(null);
   const W = 760;
@@ -388,7 +388,7 @@ export const RadialGauge: React.FC<{
   sub?: string;
   color?: string;
   size?: number;
-}> = ({ pct, label, sub, color = '#0060F0', size = 200 }) => {
+}> = ({ pct, label, sub, color = '#2D5B83', size = 200 }) => {
   const gid = useId();
   const clamped = Math.max(0, Math.min(100, pct));
   const cx = 100;

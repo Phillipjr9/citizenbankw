@@ -456,7 +456,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
 
       {/* Batch Engine: Executable Scheduled Payments & Month-End Statement Close (Super Admin only) */}
       {canRunBatchEngines && (
-        <Card className="p-5 border-t-[3px] border-t-[#117ACA]">
+        <Card className="p-5 border-t-[3px] border-t-[#3F7194]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
@@ -501,7 +501,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
                     disabled={busy}
                     onClick={() => void onRunMonthEndClose({ userId: selectedUser.id })}
                   >
-                    <RefreshCw className="w-3.5 h-3.5 text-[#117ACA]" /> Month-End Close ({selectedUser.fullName.split(' ')[0]})
+                    <RefreshCw className="w-3.5 h-3.5 text-[#3F7194]" /> Month-End Close ({selectedUser.fullName.split(' ')[0]})
                   </Btn>
                 )}
                 {onRunMonthEndClose && (
@@ -702,7 +702,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
           <CardHeader
             title="Test Account / Debt Transfer"
             subtitle="Reconciles both source deposit balance and destination deposit, card, or loan ledger"
-            action={<ArrowRightLeft className="w-4 h-4 text-[#0060F0]" />}
+            action={<ArrowRightLeft className="w-4 h-4 text-[#2D5B83]" />}
           />
           {!selectedUser || depositAccounts.length === 0 ? (
             <p className="mt-4 text-[12.5px] text-gray-500">
@@ -934,7 +934,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
         <CardHeader
           title="Scheduled Payments & Recurring Instructions"
           subtitle="Create, pause, resume, edit, or cancel test scheduled transfers and bill payments"
-          action={<CalendarClock className="w-4 h-4 text-[#0060F0]" />}
+          action={<CalendarClock className="w-4 h-4 text-[#2D5B83]" />}
         />
         {!isReadOnly && selectedUser && selectedUser.accounts.length > 0 && (
           <form
@@ -1210,7 +1210,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
               onClick={() => setDisputeScope('global')}
               className={`px-3 py-1 rounded-md text-[12px] font-semibold cursor-pointer ${
                 disputeScope === 'global'
-                  ? 'bg-white dark:bg-[#0060F0] text-[#0060F0] dark:text-white shadow-xs'
+                  ? 'bg-white dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
                   : 'text-gray-500'
               }`}
             >
@@ -1221,7 +1221,7 @@ export const OperationsTab: React.FC<OperationsProps> = ({
               onClick={() => setDisputeScope('customer')}
               className={`px-3 py-1 rounded-md text-[12px] font-semibold cursor-pointer ${
                 disputeScope === 'customer'
-                  ? 'bg-white dark:bg-[#0060F0] text-[#0060F0] dark:text-white shadow-xs'
+                  ? 'bg-white dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
                   : 'text-gray-500'
               }`}
             >
@@ -1699,7 +1699,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
           <CardHeader
             title="Access Guardrails"
             subtitle="Server-enforced public customer enrollment & password recovery controls"
-            action={<LockKeyhole className="w-4 h-4 text-[#0060F0]" />}
+            action={<LockKeyhole className="w-4 h-4 text-[#2D5B83]" />}
           />
           <div className="mt-4 space-y-3">
             <label className="flex items-start gap-3 rounded-xl border border-gray-200 dark:border-gray-800 p-3.5 cursor-pointer">
@@ -1760,7 +1760,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
           <CardHeader
             title="Support phone number"
             subtitle="Shown to customers in the header, footer, statements and secure messages"
-            action={<Phone className="w-4 h-4 text-[#0060F0]" />}
+            action={<Phone className="w-4 h-4 text-[#2D5B83]" />}
           />
           <div className="mt-4 space-y-3">
             <label className="block">
@@ -1832,7 +1832,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
           <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3 text-[12.5px]">
             <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3">
               <p className="text-gray-500 flex items-center gap-1.5">
-                <Server className="w-3.5 h-3.5 text-[#0060F0]" /> Runtime
+                <Server className="w-3.5 h-3.5 text-[#2D5B83]" /> Runtime
               </p>
               <p className="mt-1 font-bold text-gray-900 dark:text-white">
                 {system?.nodeVersion || 'Node.js'}
@@ -1873,7 +1873,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
             </div>
             <div className="rounded-xl bg-gray-50 dark:bg-white/[0.04] p-3">
               <p className="text-gray-500 flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#0060F0]" /> Admin Sessions
+                <ShieldCheck className="w-3.5 h-3.5 text-[#2D5B83]" /> Admin Sessions
               </p>
               <p className="mt-1 font-bold text-gray-900 dark:text-white">
                 {system?.activeAdminSessions ?? 1}
@@ -2070,7 +2070,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenLinkedCustomer(adm.linkedUserId!)}
-                            className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-500/20 px-2 py-0.5 text-[10.5px] font-semibold text-[#0060F0] dark:text-blue-300 hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-500/20 px-2 py-0.5 text-[10.5px] font-semibold text-[#2D5B83] dark:text-blue-300 hover:underline cursor-pointer"
                             title="Inspect linked personal customer profile"
                           >
                             <Link2 className="w-3 h-3" />
@@ -2135,7 +2135,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                                 setSuperFullDraft(true);
                                 setSuperDraft({ ...DEFAULT_ADMIN_SUPER_PRIVILEGES });
                               }}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0060F0] hover:underline cursor-pointer"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2D5B83] hover:underline cursor-pointer"
                             >
                               <SlidersHorizontal className="w-3 h-3" />
                               Super Admin Access
@@ -2178,7 +2178,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                                 setCapStaff(adm);
                                 setCapDraft({ ...DEFAULT_ADMIN_CAPABILITIES, ...(adm.capabilities || {}) });
                               }}
-                              className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#0060F0] hover:underline cursor-pointer"
+                              className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#2D5B83] hover:underline cursor-pointer"
                             >
                               <SlidersHorizontal className="w-3 h-3" />
                               Capabilities ({enabledCapCount}/{CAPABILITY_LABELS.length})
@@ -2195,7 +2195,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                                   ...(adm.superPrivileges || {}),
                                 });
                               }}
-                              className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#0060F0] hover:underline cursor-pointer"
+                              className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#2D5B83] hover:underline cursor-pointer"
                             >
                               <ShieldCheck className="w-3 h-3" />
                               Super Admin Access ({countSuperPrivileges(adm.superPrivileges)}/
@@ -2215,7 +2215,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
                         <button
                           type="button"
                           onClick={() => onInspectAdminCustomers(adm.id)}
-                          className="text-xs font-semibold text-[#0060F0] hover:underline cursor-pointer tabular-nums"
+                          className="text-xs font-semibold text-[#2D5B83] hover:underline cursor-pointer tabular-nums"
                           title="Filter Users directory by this administrator"
                         >
                           {adm.customerCount ?? 0} / {adm.unreadCount ?? 0}
@@ -2954,7 +2954,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
               type="button"
               onClick={() => setLinkMode('create')}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
-                linkMode === 'create' ? 'bg-white dark:bg-[#0060F0] text-[#0060F0] dark:text-white shadow-xs' : 'text-gray-500'
+                linkMode === 'create' ? 'bg-white dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs' : 'text-gray-500'
               }`}
             >
               Create New Customer
@@ -2963,7 +2963,7 @@ export const SettingsTab: React.FC<SettingsProps> = ({
               type="button"
               onClick={() => setLinkMode('existing')}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
-                linkMode === 'existing' ? 'bg-white dark:bg-[#0060F0] text-[#0060F0] dark:text-white shadow-xs' : 'text-gray-500'
+                linkMode === 'existing' ? 'bg-white dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs' : 'text-gray-500'
               }`}
             >
               Link Existing Customer

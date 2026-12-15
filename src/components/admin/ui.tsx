@@ -174,7 +174,7 @@ export const Btn: React.FC<BtnProps> = ({ variant = 'secondary', size = 'sm', cl
       size === 'xs' && 'text-[11.5px] px-2.5 py-1.5',
       size === 'sm' && 'text-[12.5px] px-3.5 py-2',
       size === 'md' && 'text-[13.5px] px-4 py-2.5',
-      variant === 'primary' && 'bg-[#0060F0] text-white hover:bg-[#004EC4] shadow-[0_1px_2px_rgba(0,96,240,0.3)]',
+      variant === 'primary' && 'bg-[#2D5B83] text-white hover:bg-[#254B6B] shadow-[0_1px_2px_rgba(0,96,240,0.3)]',
       variant === 'secondary' &&
         'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10',
       variant === 'ghost' && 'text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200',
@@ -202,7 +202,7 @@ export const ExportBtn: React.FC<{ onClick: () => void; label?: string; disabled
 export const TextInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, ...rest }) => (
   <input
     className={cn(
-      'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-[13px] text-gray-800 placeholder-gray-400 outline-none transition-colors focus:border-[#0060F0] focus:ring-2 focus:ring-[#0060F0]/20 dark:border-gray-700 dark:bg-white/5 dark:text-gray-100 dark:placeholder-gray-500',
+      'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-[13px] text-gray-800 placeholder-gray-400 outline-none transition-colors focus:border-[#2D5B83] focus:ring-2 focus:ring-[#2D5B83]/20 dark:border-gray-700 dark:bg-white/5 dark:text-gray-100 dark:placeholder-gray-500',
       className
     )}
     {...rest}
@@ -212,7 +212,7 @@ export const TextInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = 
 export const SelectInput: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = ({ className, children, ...rest }) => (
   <select
     className={cn(
-      'rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-[12.5px] font-medium text-gray-700 outline-none transition-colors focus:border-[#0060F0] focus:ring-2 focus:ring-[#0060F0]/20 cursor-pointer dark:border-gray-700 dark:bg-[#111C2E] dark:text-gray-200',
+      'rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-[12.5px] font-medium text-gray-700 outline-none transition-colors focus:border-[#2D5B83] focus:ring-2 focus:ring-[#2D5B83]/20 cursor-pointer dark:border-gray-700 dark:bg-[#111C2E] dark:text-gray-200',
       className
     )}
     {...rest}
@@ -225,7 +225,7 @@ export const Checkbox: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = (
   <input
     type="checkbox"
     className={cn(
-      'w-4 h-4 rounded border-gray-300 accent-[#0060F0] cursor-pointer dark:border-gray-600 dark:bg-white/5',
+      'w-4 h-4 rounded border-gray-300 accent-[#2D5B83] cursor-pointer dark:border-gray-600 dark:bg-white/5',
       className
     )}
     {...rest}
@@ -246,7 +246,7 @@ export const Th: React.FC<{
     <span className="inline-flex items-center gap-1">
       {children}
       {sortKey && (
-        <ChevronsUpDown className={cn('w-3 h-3', active ? 'text-[#0060F0] dark:text-[#5EA0EF]' : 'text-gray-300 dark:text-gray-600')} />
+        <ChevronsUpDown className={cn('w-3 h-3', active ? 'text-[#2D5B83] dark:text-[#5EA0EF]' : 'text-gray-300 dark:text-gray-600')} />
       )}
     </span>
   );
@@ -309,7 +309,7 @@ export const Pagination: React.FC<{
               className={cn(
                 'min-w-[30px] h-[30px] rounded-lg text-[12.5px] font-medium tabular-nums cursor-pointer transition-colors',
                 p === page
-                  ? 'bg-[#0060F0] text-white'
+                  ? 'bg-[#2D5B83] text-white'
                   : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10'
               )}
             >
@@ -327,7 +327,7 @@ export const Pagination: React.FC<{
 
 /* --------------------------------- Avatar ---------------------------------- */
 
-const AVATAR_COLORS = ['#0060F0', '#12B76A', '#F79009', '#7A5AF8', '#0BA5EC', '#D92D20', '#EC4899', '#0F766E'];
+const AVATAR_COLORS = ['#2D5B83', '#12B76A', '#F79009', '#7A5AF8', '#0BA5EC', '#D92D20', '#EC4899', '#0F766E'];
 
 export const Avatar: React.FC<{ name: string; size?: number; className?: string }> = ({ name, size = 36, className }) => {
   const initials = name

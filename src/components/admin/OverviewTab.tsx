@@ -186,10 +186,10 @@ export const OverviewTab: React.FC<Props> = ({
         metrics && metrics.suspendedUsers > 0
           ? `${metrics.suspendedUsers} suspended · ${metrics.users - metrics.suspendedUsers} active`
           : 'All profiles active',
-      icon: <Users className="w-5 h-5 text-[#0060F0]" />,
+      icon: <Users className="w-5 h-5 text-[#2D5B83]" />,
       iconBg: 'bg-blue-50 dark:bg-blue-500/15',
       spark: [2, 3, 4, 4, 5, Math.max(1, metrics?.users ?? 1)],
-      sparkColor: '#0060F0',
+      sparkColor: '#2D5B83',
       onClick: () => onNavigate('users'),
     },
     {
@@ -232,7 +232,7 @@ export const OverviewTab: React.FC<Props> = ({
           <Card
             key={kpi.label}
             onClick={kpi.onClick}
-            className="p-5 cursor-pointer transition-all hover:border-[#0060F0]/50 hover:shadow-md"
+            className="p-5 cursor-pointer transition-all hover:border-[#2D5B83]/50 hover:shadow-md"
           >
             <div className="flex items-start justify-between gap-3">
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${kpi.iconBg}`}>
@@ -243,7 +243,7 @@ export const OverviewTab: React.FC<Props> = ({
             <div className="mt-4">
               <p className="text-[12px] font-medium text-gray-500 dark:text-gray-400">{kpi.label}</p>
               <div className="mt-1 flex items-baseline justify-between gap-2">
-                <p className="text-[26px] font-bold tracking-tight text-gray-900 dark:text-white tabular-nums">
+                <p className="text-[22px] font-bold tracking-tight text-gray-900 dark:text-white tabular-nums">
                   {kpi.value}
                 </p>
                 <ArrowUpRight className="w-4 h-4 text-gray-400" />
@@ -269,7 +269,7 @@ export const OverviewTab: React.FC<Props> = ({
             <div className="flex items-center gap-3">
               <div className="hidden sm:flex items-center gap-3 text-[12px] text-gray-500 dark:text-gray-400">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#0060F0]" /> Inflows
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#2D5B83]" /> Inflows
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#F04438]" /> Outflows
@@ -287,7 +287,7 @@ export const OverviewTab: React.FC<Props> = ({
                     onClick={() => onRangeChange(opt)}
                     className={`px-2.5 py-1 rounded-md text-[11.5px] font-semibold uppercase transition-colors cursor-pointer ${
                       range === opt
-                        ? 'bg-white dark:bg-[#0060F0] text-[#0060F0] dark:text-white shadow-xs'
+                        ? 'bg-white dark:bg-[#2D5B83] text-[#2D5B83] dark:text-white shadow-xs'
                         : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white'
                     }`}
                   >
@@ -382,7 +382,7 @@ export const OverviewTab: React.FC<Props> = ({
           />
           <div className="mt-3">
             {categoryBars.length > 0 ? (
-              <BarChart data={categoryBars} color="#0060F0" height={225} />
+              <BarChart data={categoryBars} color="#2D5B83" height={225} />
             ) : (
               <EmptyState title="No category spend recorded" />
             )}
@@ -395,7 +395,7 @@ export const OverviewTab: React.FC<Props> = ({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#0060F0]" />
+              <Calendar className="w-4 h-4 text-[#2D5B83]" />
               <h3 className="text-[15.5px] font-semibold text-gray-900 dark:text-white">
                 Date-Range Ledger Activity Report
               </h3>
@@ -487,7 +487,7 @@ export const OverviewTab: React.FC<Props> = ({
                   <span className="text-gray-400 tabular-nums">{m.count} tx</span>
                 </div>
                 <div className="my-2.5 h-1.5 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
-                  <div className="h-full rounded-full bg-[#0060F0]" style={{ width: `${pct}%` }} />
+                  <div className="h-full rounded-full bg-[#2D5B83]" style={{ width: `${pct}%` }} />
                 </div>
                 <p className="text-[11px] text-gray-500 dark:text-gray-400 tabular-nums truncate">
                   Net {fmtCompactMoney(m.net)}
@@ -535,7 +535,7 @@ export const OverviewTab: React.FC<Props> = ({
                     >
                       <Avatar name={u.fullName} size={32} />
                       <div>
-                        <p className="font-semibold text-gray-900 dark:text-white group-hover:text-[#0060F0]">
+                        <p className="font-semibold text-gray-900 dark:text-white group-hover:text-[#2D5B83]">
                           {u.fullName}
                         </p>
                         <p className="text-[11.5px] text-gray-500 dark:text-gray-400">
@@ -740,13 +740,13 @@ export const DeskOverview: React.FC<DeskOverviewProps> = ({
       )}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <button type="button" onClick={onOpenCustomers} className="text-left cursor-pointer">
-          <Card className="p-4 hover:border-[#117ACA]">
+          <Card className="p-4 hover:border-[#3F7194]">
             <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">My customers</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{users.length}</p>
           </Card>
         </button>
         <button type="button" onClick={onOpenMessages} className="text-left cursor-pointer">
-          <Card className="p-4 hover:border-[#117ACA]">
+          <Card className="p-4 hover:border-[#3F7194]">
             <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Unread chats</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{unread}</p>
           </Card>
