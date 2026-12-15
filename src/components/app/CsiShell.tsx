@@ -97,9 +97,6 @@ export default function CsiShell({ activeKey, unread = 0, customerName = 'Custom
         </header>
 
         <div className="csi-content">
-          <p className="csi-preview-disclosure" role="note">
-            Application-recorded account activity only. Payments are not processed through bank networks.
-          </p>
           {children}
         </div>
 

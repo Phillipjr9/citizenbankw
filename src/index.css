@@ -2892,7 +2892,6 @@ section[id], div[id] { scroll-margin-top: 16px; }
 .bank-admin-entry a { color: #174f7c; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .bank-admin-entry a:hover { color: #0a3152; }
 
-.csi-preview-disclosure { margin: 8px 18px 12px; padding: 0; color: #596579; font-size: 11px; line-height: 1.45; }
 
 /* Secure support conversation */
 .support-chat-heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
