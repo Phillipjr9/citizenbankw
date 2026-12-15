@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { jsPDF } from 'jspdf';
 import { navigate, type Route } from '../../router';
 import {
   type AppAccount,
@@ -121,6 +122,37 @@ export default function AppDashboard({ route }: { route: Route }) {
     }
   };
 
+  const downloadActivityCsv = (account: AppAccount) => {
+    const rows = [['Date', 'Description', 'Type', 'Amount', 'Status'], ...account.transactions.map((transaction) => [transaction.date, transaction.description, transaction.type, transaction.amount.toFixed(2), transaction.status])];
+    const csv = rows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `account-activity-${account.id}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadActivityPdf = (account: AppAccount) => {
+    const pdf = new jsPDF();
+    pdf.setFontSize(17); pdf.text('Account Activity Summary', 16, 18);
+    pdf.setFontSize(10); pdf.text(`${account.name} ${account.masked}`, 16, 27);
+    pdf.text(`Current application balance: ${account.available.toFixed(2)}`, 16, 34);
+    pdf.text('Not an official bank statement. Activity shown is application data only.', 16, 42);
+    let y = 54;
+    pdf.setFont('helvetica', 'bold'); pdf.text('Date', 16, y); pdf.text('Description', 44, y); pdf.text('Amount', 152, y); pdf.setFont('helvetica', 'normal');
+    for (const transaction of account.transactions) {
+      y += 7;
+      if (y > 275) { pdf.addPage(); y = 18; }
+      const desc = pdf.splitTextToSize(transaction.description, 95) as string[];
+      pdf.text(transaction.date || '', 16, y);
+      pdf.text(desc.slice(0, 2), 44, y);
+      pdf.text(transaction.amount.toFixed(2), 152, y);
+      y += (desc.length > 1 ? 5 : 0);
+    }
+    pdf.save(`account-activity-${account.id}.pdf`);
+  };
+
   const markRead = (_id: string) => {
     void fetch('/api/messages/read', { method: 'POST', credentials: 'same-origin' })
       .then(async (response) => { const result = await response.json().catch(() => ({})); if (!response.ok || !result.user) throw new Error(result.error || 'Messages could not be updated.'); applyApiUser(result.user as ApiCustomer); })
@@ -222,7 +254,8 @@ export default function AppDashboard({ route }: { route: Route }) {
       content = (
         <div className="csi-card-surface app-screen-pad">
           <h1 className="app-page-title">Reports</h1>
-          <p className="app-view-intro">Reports are unavailable because this application is not connected to Citizens Bank reporting systems.</p>
+          <p className="app-view-intro">Export transaction activity recorded for your application accounts. These files are not bank-issued reports.</p>
+          {accounts.length ? <ul className="app-list">{accounts.map((account) => <li key={account.id} className="app-list-row"><span className="app-list-main"><strong>{account.name} {account.masked}</strong><small>{account.transactions.length} recorded transactions · CSV</small></span><button type="button" className="dmod-btn dmod-btn--sm dmod-btn--outline" onClick={() => downloadActivityCsv(account)}>Download</button></li>)}</ul> : <p>No account activity is available for export.</p>}
         </div>
       );
       break;
@@ -230,7 +263,8 @@ export default function AppDashboard({ route }: { route: Route }) {
       content = (
         <div className="csi-card-surface app-screen-pad">
           <h1 className="app-page-title">Documents &amp; eStatements</h1>
-          <p className="app-view-intro">No statements or tax documents are available from a connected bank document service.</p>
+          <p className="app-view-intro">Download an account activity summary generated from this application’s records. These are not official bank statements or tax documents.</p>
+          {accounts.length ? <ul className="app-list">{accounts.map((account) => <li key={account.id} className="app-list-row"><span className="app-list-main"><strong>{account.name} {account.masked}</strong><small>Application activity summary · PDF</small></span><button type="button" className="dmod-btn dmod-btn--sm dmod-btn--outline" onClick={() => downloadActivityPdf(account)}>Download</button></li>)}</ul> : <p>No account documents are available.</p>}
         </div>
       );
       break;
