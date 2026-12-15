@@ -1,0 +1,220 @@
+[
+ {
+  "label": "PERSONAL",
+  "href": "#",
+  "items": [
+   {
+    "label": "CHECKING",
+    "href": "https://www.citizenswv.com/personal/checking/"
+   },
+   {
+    "label": "SAVINGS, CDs & IRAs",
+    "href": "https://www.citizenswv.com/personal/savings/"
+   },
+   {
+    "label": "LOANS",
+    "href": "https://www.citizenswv.com/personal/loans/"
+   },
+   {
+    "label": "CREDIT CARDS",
+    "href": "https://www.citizenswv.com/personal/credit-cards/"
+   },
+   {
+    "label": "ICS & CDARS",
+    "href": "https://www.citizenswv.com/personal/insured-cash-sweep-cdars/"
+   },
+   {
+    "label": "OTHER SERVICES",
+    "href": "https://www.citizenswv.com/personal/others-services/"
+   }
+  ]
+ },
+ {
+  "label": "BUSINESS",
+  "href": "#",
+  "items": [
+   {
+    "label": "CHECKING",
+    "href": "https://www.citizenswv.com/business/checking/"
+   },
+   {
+    "label": "SAVINGS, CDs & IRAs",
+    "href": "https://www.citizenswv.com/business/savings/"
+   },
+   {
+    "label": "LOANS",
+    "href": "https://www.citizenswv.com/business/business-loans/"
+   },
+   {
+    "label": "DIGITAL BANKING",
+    "href": "https://www.citizenswv.com/business/business-digital-banking/"
+   },
+   {
+    "label": "TREASURY MANAGEMENT",
+    "href": "https://www.citizenswv.com/business/treasury-management/"
+   },
+   {
+    "label": "REMOTE DEPOSIT",
+    "href": "https://www.citizenswv.com/business/remote-deposit/"
+   },
+   {
+    "label": "CREDIT CARDS",
+    "href": "https://www.citizenswv.com/business/credit-cards/"
+   },
+   {
+    "label": "CREDIT CARD PROCESSING",
+    "href": "https://www.citizenswv.com/business/credit-card-processing/"
+   },
+    {
+     "label": "ICS & CDARS",
+     "href": "https://www.citizenswv.com/business/insured-cash-sweep-cdars/"
+    },
+    {
+     "label": "OTHER SERVICES",
+     "href": "https://www.citizenswv.com/business/other-services/"
+    },
+    {
+     "label": "BUSINESS TEAM",
+     "href": "https://www.citizenswv.com/business/our-business-team/"
+    }
+  ]
+ },
+ {
+  "label": "DIGITAL BANKING",
+  "href": "#",
+  "items": [
+   {
+    "label": "MOBILE APP",
+    "href": "https://www.citizenswv.com/digital-banking-2/mobile-app/"
+   },
+   {
+    "label": "DIGITAL WALLET",
+    "href": "https://www.citizenswv.com/digital-banking-2/digital-wallet/"
+   },
+   {
+    "label": "ONLINE BANKING",
+    "href": "https://www.citizenswv.com/digital-banking-2/online-banking/"
+   },
+   {
+    "label": "BUSINESS DIGITAL BANKING",
+    "href": "https://www.citizenswv.com/business/business-digital-banking/"
+   },
+   {
+    "label": "TELEPHONE BANKING",
+    "href": "https://www.citizenswv.com/digital-banking-2/telephone-banking/"
+   }
+  ]
+ },
+ {
+  "label": "MORTGAGES",
+  "href": "#",
+  "items": [
+   {
+    "label": "HOME LOANS",
+    "href": "https://www.citizenswv.com/mortgages/home-loans/"
+   },
+   {
+    "label": "HOME EQUITY",
+    "href": "https://www.citizenswv.com/mortgages/home-equity/"
+   },
+   {
+    "label": "MORTGAGE SPECIALISTS",
+    "href": "https://www.citizenswv.com/mortgages/our-mortgage-lenders/"
+   }
+  ]
+ },
+ {
+  "label": "WEALTH",
+  "href": "#",
+  "items": [
+   {
+    "label": "INVESTMENT MANAGEMENT",
+    "href": "https://www.citizenswv.com/wealth/investment-management/"
+   },
+   {
+    "label": "TRUST SERVICES",
+    "href": "https://www.citizenswv.com/wealth/trust-services/"
+   },
+   {
+    "label": "RETIREMENT PLANNING",
+    "href": "https://www.citizenswv.com/wealth/retirement-planning/"
+   },
+   {
+    "label": "WEALTH MANAGEMENT TEAM",
+    "href": "https://www.citizenswv.com/wealth/our-wealth-management-team/"
+   }
+  ]
+ },
+ {
+  "label": "RESOURCES",
+  "href": "#",
+  "items": [
+   {
+    "label": "FORMS",
+    "href": "https://www.citizenswv.com/resources/forms/"
+   },
+   {
+    "label": "FREQUENTLY ASKED QUESTIONS",
+    "href": "https://www.citizenswv.com/resources/faqs/"
+   },
+   {
+    "label": "FINANCIAL CALCULATORS",
+    "href": "https://www.citizenswv.com/resources/financial-calculators/"
+   },
+   {
+    "label": "FRAUD PREVENTION",
+    "href": "https://www.citizenswv.com/resources/fraud-prevention/"
+   }
+  ]
+ },
+ {
+  "label": "ABOUT US",
+  "href": "#",
+  "items": [
+   {
+    "label": "MISSION & CORE VALUES",
+    "href": "https://www.citizenswv.com/about-us/mission-core-values/"
+   },
+   {
+    "label": "LEADERSHIP",
+    "href": "https://www.citizenswv.com/about-us/leadership/"
+   },
+   {
+    "label": "LOCATIONS",
+    "href": "https://www.citizenswv.com/about-us/locations/"
+   },
+   {
+    "label": "HOLIDAY CALENDAR",
+    "href": "https://www.citizenswv.com/about-us/holiday-calendar/"
+   },
+   {
+    "label": "PROPERTY SALES",
+    "href": "https://www.citizenswv.com/about-us/property-sales/"
+   },
+   {
+    "label": "CAREERS",
+    "href": "https://www.citizenswv.com/about-us/careers/"
+   },
+   {
+    "label": "CITIZENS SCHOLAR AWARDS",
+    "href": "https://www.citizenswv.com/about-us/citizens-scholar-award/"
+   },
+   {
+    "label": "EMERGING LEADERS SCHOLARSHIP",
+    "href": "https://www.citizenswv.com/about-us/emerging_leaders_scholarship/"
+   },
+   {
+    "label": "WILLIAM A. KELLER SCHOLARSHIP FUND",
+    "href": "https://www.citizenswv.com/william-a-keller-scholarship-fund/"
+   },
+   {
+    "label": "INVESTOR RELATIONS",
+    "href": "https://www.citizenswv.com/about-us/investor-relations/"
+   },
+   {
+    "label": "PRESS ROOM",
+    "href": "https://www.citizenswv.com/about-us/press-room/"
+   }
+  ]
+ }
+]
