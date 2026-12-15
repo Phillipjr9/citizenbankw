@@ -36,7 +36,7 @@ function mapCustomer(data: ApiCustomer) {
     return { id: account.id, name: account.name, masked: last4 ? `x${last4}` : '', accountNumber: last4 ? `••••${last4}` : '', type, group: type === 'Checking' ? 'Checking Accounts' : type === 'Savings' ? 'Savings Accounts' : `${type} Accounts`, available: Number(account.balance || 0), current: Number(account.balance || 0), opened: account.createdAt ? new Date(account.createdAt).toLocaleDateString('en-US') : '', transactions };
   });
   const payees = data.payees || [];
-  const messages: AppMessage[] = (data.messages || []).map((item, index) => ({ id: String(item.id || index), subject: String(item.subject || 'Secure message'), preview: String(item.preview || item.body || ''), body: String(item.body || ''), date: String(item.createdAt || item.date || ''), read: Boolean(item.readByCustomer ?? item.readAt ?? item.read) }));
+  const messages: AppMessage[] = (data.messages || []).map((item, index) => ({ id: String(item.id || index), subject: String(item.subject || 'Secure message'), preview: String(item.preview || item.body || ''), body: String(item.body || ''), date: String(item.createdAt || item.date || ''), read: Boolean(item.readByCustomer ?? item.readAt ?? item.read), sender: String(item.sender || 'advisor'), senderName: String(item.senderName || '') }));
   const preferences = data.preferences || {};
   const settings = { ...EMPTY_SETTINGS, lowBalance: preferences.balanceAlerts ?? false, largeTxn: preferences.transactionAlerts ?? false, depositAlerts: preferences.depositAlerts ?? false, billReminders: preferences.paymentReminders ?? false, twoStep: Boolean((data as ApiCustomer & { security?: { twoFactor?: boolean } }).security?.twoFactor) };
   const profile: AppUser = { name: data.fullName || data.username, initials: (data.fullName || data.username).split(/\\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase(), username: data.username, email: data.email || '', phone: data.phone || '', address: data.address ? [data.address] : [], memberSince: data.createdAt ? new Date(data.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '' };
@@ -86,6 +86,23 @@ export default function AppDashboard({ route }: { route: Route }) {
       .finally(() => { if (active) setAuthLoading(false); });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (screen !== 'messages' || authLoading) return;
+    let active = true;
+    const refreshMessages = async () => {
+      try {
+        const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
+        if (!response.ok) return;
+        const result = await response.json().catch(() => ({}));
+        if (active && result.user) setMessages(mapCustomer(result.user as ApiCustomer).messages);
+      } catch {
+        // Keep the current conversation visible during a temporary network interruption.
+      }
+    };
+    const timer = window.setInterval(() => void refreshMessages(), 8000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [screen, authLoading]);
 
   const unread = messages.filter((message) => !message.read).length;
 
@@ -253,7 +270,21 @@ export default function AppDashboard({ route }: { route: Route }) {
     case 'messages':
       content = (
         <div className="csi-card-surface">
-          <MessagesScreen messages={messages} onRead={markRead} />
+          <MessagesScreen
+            messages={messages}
+            onRead={markRead}
+            onSend={async (body) => {
+              const response = await fetch('/api/messages', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ subject: 'Secure support chat', category: 'general', body }),
+              });
+              const result = await response.json().catch(() => ({}));
+              if (!response.ok || !result.user) throw new Error(result.error || 'Your message could not be sent. Please try again.');
+              applyApiUser(result.user as ApiCustomer);
+            }}
+          />
         </div>
       );
       break;

@@ -215,6 +215,8 @@ export type AppMessage = {
   body: string;
   date: string;
   read: boolean;
+  sender?: 'customer' | 'advisor' | string;
+  senderName?: string;
 };
 
 export const INITIAL_MESSAGES: AppMessage[] = [

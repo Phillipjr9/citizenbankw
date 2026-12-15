@@ -1,5 +1,6 @@
-import { useCallback, useState, type FormEvent } from 'react';
-import { CheckIcon, ChevronDown, ChevronRight } from '../Icons';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { ChevronDown } from '../Icons';
+import { MessageCircle, Send } from 'lucide-react';
 import { PaymentProcessingStage, PaymentSuccessCelebration } from '../PaymentAnimations';
 import {
   EXAMPLE_TODAY,
@@ -491,58 +492,95 @@ export function SettingsScreen({
 export function MessagesScreen({
   messages,
   onRead,
+  onSend,
 }: {
   messages: AppMessage[];
   onRead: (id: string) => void;
+  onSend: (body: string) => Promise<void>;
 }) {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
   const unread = messages.filter((message) => !message.read).length;
+  const chronological = [...messages].reverse();
+
+  useEffect(() => {
+    const firstUnread = messages.find((message) => !message.read);
+    if (firstUnread) onRead(firstUnread.id);
+  }, [unread]);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const body = draft.trim();
+    if (!body || sending) return;
+    setSending(true);
+    setSendError('');
+    try {
+      await onSend(body);
+      setDraft('');
+    } catch (error) {
+      setSendError(error instanceof Error ? error.message : 'Your message could not be sent. Please try again.');
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <div className="app-screen-pad">
-      <h1 className="app-page-title">Messages</h1>
-      <p className="app-view-intro">
-        {unread > 0 ? `${unread} unread secure message${unread === 1 ? '' : 's'}.` : 'You are all caught up.'} Never share
-        your password or account numbers in a message.
-      </p>
-      <ul className="msg-list">
-        {messages.map((message) => {
-          const isOpen = openId === message.id;
-          return (
-            <li key={message.id} className={`msg-item${isOpen ? ' is-open' : ''}`}>
-              <button
-                type="button"
-                className="msg-row"
-                aria-expanded={isOpen}
-                onClick={() => {
-                  setOpenId(isOpen ? null : message.id);
-                  onRead(message.id);
-                }}
-              >
-                <span className={`msg-dot${message.read ? ' is-read' : ''}`} aria-hidden="true" />
-                <span className="msg-main">
-                  <strong className={message.read ? '' : 'is-unread'}>{message.subject}</strong>
-                  <small>{message.date}</small>
-                  {!isOpen && <span className="msg-preview">{message.preview}</span>}
-                </span>
-                <ChevronRight className={`msg-chev${isOpen ? ' is-open' : ''}`} />
-              </button>
-              {isOpen && (
-                <div className="msg-body">
+      <div className="support-chat-heading">
+        <span className="support-chat-icon" aria-hidden="true"><MessageCircle size={21} /></span>
+        <div>
+          <h1 className="app-page-title">Secure support chat</h1>
+          <p className="app-view-intro">
+            {unread > 0 ? `${unread} unread message${unread === 1 ? '' : 's'}. ` : ''}Your messages are shared with the support team and visible to the Super Administrator. Never include passwords or full account numbers.
+          </p>
+        </div>
+      </div>
+
+      <section className="support-chat-panel" aria-label="Support conversation">
+        <div className="support-chat-transcript" aria-live="polite">
+          {chronological.length === 0 ? (
+            <div className="support-chat-empty">
+              <MessageCircle size={28} aria-hidden="true" />
+              <strong>Start a secure conversation</strong>
+              <span>Send a message to reach the support team.</span>
+            </div>
+          ) : chronological.map((message) => {
+            const fromCustomer = message.sender === 'customer';
+            return (
+              <article key={message.id} className={`support-chat-message${fromCustomer ? ' is-customer' : ' is-support'}`}>
+                <div className="support-chat-byline">{fromCustomer ? 'You' : (message.senderName || 'Support team')} · {message.date}</div>
+                <div className="support-chat-bubble">
+                  {message.subject && message.subject !== 'Secure support chat' && <strong>{message.subject}</strong>}
                   <p>{message.body}</p>
-                  <p className="msg-signature">
-                    <CheckIcon /> Secure message from Citizens Bank of West Virginia · {message.date}
-                  </p>
                 </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <p className="app-small">
-        For your protection, do not include account numbers or Social Security numbers in a message. Call us at
-        800.797.5790 for immediate assistance.
-      </p>
+                {!fromCustomer && !message.read && <span className="support-chat-unread">New reply</span>}
+              </article>
+            );
+          })}
+        </div>
+
+        <form className="support-chat-composer" onSubmit={(event) => void submit(event)}>
+          {sendError && <p className="support-chat-error" role="alert">{sendError}</p>}
+          <label className="sr-only" htmlFor="support-chat-message">Write a secure message</label>
+          <textarea
+            id="support-chat-message"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder="Write your message…"
+            maxLength={2000}
+            rows={3}
+            required
+          />
+          <div className="support-chat-composer-footer">
+            <span>Do not share passwords or full account numbers.</span>
+            <button type="submit" disabled={sending || !draft.trim()}>
+              <Send size={16} aria-hidden="true" /> {sending ? 'Sending…' : 'Send message'}
+            </button>
+          </div>
+        </form>
+      </section>
+      <p className="app-small">For immediate assistance, contact the support number listed on your account.</p>
     </div>
   );
 }
