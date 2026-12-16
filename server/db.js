@@ -1,6 +1,6 @@
 /* -------------------------------------------------------------------------- */
 /* Citizens banking app data store (users, sessions, admins & audit log)         */
-/* Local JSON, Neon Postgres (Vercel DATABASE_URL), or optional Supabase.     */
+/* Local JSON or remote PostgreSQL (including Neon and Supabase).          */
 /* -------------------------------------------------------------------------- */
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -245,58 +245,28 @@ function parseRemoteState(value) {
   return typeof value === 'object' ? value : {};
 }
 
-function neonSqlEndpoint() {
-  if (process.env.CITIZENS_NEON_SQL_URL) return process.env.CITIZENS_NEON_SQL_URL.replace(/\/+$/, '');
-  const connectionString = getPostgresUrl();
-  const url = new URL(connectionString);
-  const local = url.hostname === '127.0.0.1' || url.hostname === 'localhost';
-  const protocol = local ? 'http' : 'https';
-  const port = url.port ? `:${url.port}` : '';
-  if (local) return `${protocol}://${url.hostname}${port}/sql`;
-  return `https://${url.hostname}/sql`;
-}
-
-function extractNeonRows(payload) {
-  if (Array.isArray(payload?.rows)) return payload.rows;
-  if (Array.isArray(payload?.results) && payload.results.length) {
-    const last = payload.results[payload.results.length - 1];
-    if (Array.isArray(last?.rows)) return last.rows;
+function getPostgresPool() {
+  if (!neonPool) {
+    neonPool = new Pool({
+      connectionString: getPostgresUrl(),
+      ssl: { rejectUnauthorized: true },
+      max: 4,
+      connectionTimeoutMillis: 10000,
+    });
   }
-  if (Array.isArray(payload) && payload.length) {
-    const last = payload[payload.length - 1];
-    if (Array.isArray(last?.rows)) return last.rows;
-  }
-  return [];
+  return neonPool;
 }
 
 async function neonSql(query, params = []) {
-  const connectionString = getPostgresUrl();
-  let res;
   try {
-    res = await fetch(neonSqlEndpoint(), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        'Neon-Connection-String': connectionString,
-      },
-      body: JSON.stringify({ query, params }),
-    });
-  } catch (cause) {
-    throw Object.assign(new Error('Database connection unavailable'), { status: 503, cause });
-  }
-  const payload = await res.json().catch(() => ({}));
-  const code = typeof payload.code === 'string' ? payload.code : '';
-  if (!res.ok) {
-    if (res.status === 409 || code === '23505') {
+    const result = await getPostgresPool().query(query, params);
+    return result.rows;
+  } catch (error) {
+    if (error?.code === '23505') {
       throw Object.assign(new Error('Data changed concurrently; retry the request.'), { status: 409 });
     }
-    const safeCode = /^[A-Za-z0-9_-]{1,40}$/.test(code) ? `, code ${code}` : '';
-    throw Object.assign(new Error(`Database returned HTTP ${res.status}${safeCode}`), { status: 503 });
+    throw Object.assign(new Error('Database connection or query failed.'), { status: 503, cause: error });
   }
-  const rows = extractNeonRows(payload);
-  if (!Array.isArray(rows)) throw Object.assign(new Error('Invalid database response'), { status: 503 });
-  return rows;
 }
 
 let neonSchemaReady = false;
@@ -322,9 +292,6 @@ async function flushNeonSave() {
   const updatedAt = nextRemoteTimestamp();
   const rowId = getStateRowId();
   const stateJson = JSON.stringify(cache);
-  if (!neonPool) {
-    neonPool = new Pool({ connectionString: getPostgresUrl(), ssl: { rejectUnauthorized: true }, max: 4, connectionTimeoutMillis: 10000 });
-  }
   let client;
   try {
     client = await neonPool.connect();
