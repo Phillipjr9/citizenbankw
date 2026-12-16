@@ -158,8 +158,8 @@ export const UsersTab: React.FC<Props> = ({
   const [newCustomerPwd, setNewCustomerPwd] = useState('');
   const [activityStart, setActivityStart] = useState(() => inputDate(90));
   const [activityEnd, setActivityEnd] = useState(() => inputDate(0));
-  const [activityCadence, setActivityCadence] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('weekly');
-  const [perPeriod, setPerPeriod] = useState('2');
+  const [activityCadence, setActivityCadence] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('daily');
+  const [perPeriod, setPerPeriod] = useState('1');
   const [activityAccountId, setActivityAccountId] = useState<string>('all');
   const [throughToday, setThroughToday] = useState(true);
   const [randomizeHistory, setRandomizeHistory] = useState(true);
@@ -859,7 +859,7 @@ export const UsersTab: React.FC<Props> = ({
                 </label>
                 <label className="block">
                   <span className="block text-[11px] font-medium text-gray-600  mb-1">
-                    Events / Period (1–5)
+                    Transactions / {activityCadence === 'daily' ? 'Day' : activityCadence === 'weekly' ? 'Week' : activityCadence === 'monthly' ? 'Month' : 'Year'} (1–5)
                   </span>
                   <TextInput
                     type="number"
