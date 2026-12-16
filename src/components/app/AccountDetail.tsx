@@ -41,6 +41,7 @@ export default function AccountDetail({ account, accounts }: { account: AppAccou
   const [range, setRange] = useState(DATE_RANGES[0]);
   const [filterOpen, setFilterOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [transactionPage, setTransactionPage] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
 
   const needle = query.trim().toLowerCase();
@@ -50,9 +51,14 @@ export default function AccountDetail({ account, accounts }: { account: AppAccou
       inRange(txn.date, range) &&
       (needle === '' || txn.description.toLowerCase().includes(needle)),
   );
+  const sortedFiltered = [...filtered].sort(sortNewest);
+  const pageSize = 10;
+  const pageCount = Math.max(1, Math.ceil(sortedFiltered.length / pageSize));
+  const safePage = Math.min(transactionPage, pageCount - 1);
+  const pageTransactions = sortedFiltered.slice(safePage * pageSize, (safePage + 1) * pageSize);
   const groups = [
-    { title: 'Pending' as const, items: filtered.filter((txn) => txn.status === 'Pending' || txn.status === 'On Hold').sort(sortNewest) },
-    { title: 'Posted' as const, items: filtered.filter((txn) => txn.status === 'Posted' || txn.status === 'Released').sort(sortNewest) },
+    { title: 'Pending' as const, items: pageTransactions.filter((txn) => txn.status === 'Pending' || txn.status === 'On Hold').sort(sortNewest) },
+    { title: 'Posted' as const, items: pageTransactions.filter((txn) => txn.status === 'Posted' || txn.status === 'Released').sort(sortNewest) },
   ].filter((group) => group.items.length > 0);
 
   const togglePanel = (next: 'details' | 'statements') => {
@@ -317,6 +323,14 @@ export default function AccountDetail({ account, accounts }: { account: AppAccou
           </ul>
         </section>
       ))}
+
+      {sortedFiltered.length > pageSize && (
+        <nav className="txn-pagination" aria-label="Transaction pages" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '16px 4px' }}>
+          <button type="button" className="dmod-btn dmod-btn--sm dmod-btn--outline" disabled={safePage === 0} onClick={() => { setTransactionPage(Math.max(0, safePage - 1)); setExpanded(null); }}>Previous</button>
+          <span aria-live="polite">Showing {safePage * pageSize + 1}–{Math.min((safePage + 1) * pageSize, sortedFiltered.length)} of {sortedFiltered.length}</span>
+          <button type="button" className="dmod-btn dmod-btn--sm dmod-btn--outline" disabled={safePage >= pageCount - 1} onClick={() => { setTransactionPage(Math.min(pageCount - 1, safePage + 1)); setExpanded(null); }}>Next</button>
+        </nav>
+      )}
 
       {groups.length === 0 && (
         <p className="acc-empty">
