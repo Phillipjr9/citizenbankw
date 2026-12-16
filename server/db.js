@@ -366,7 +366,9 @@ async function ensureSupabaseReady() {
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}));
     const code = typeof detail.code === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(detail.code) ? `, code ${detail.code}` : '';
-    throw Object.assign(new Error(`Database returned HTTP ${res.status}${code}`), { status: 503 });
+    const message = typeof detail.message === 'string' ? `, message ${detail.message.slice(0, 160)}` : '';
+    console.error('[citizens-db] Supabase request failed', { status: res.status, code: detail.code || null, message: detail.message || null, urlHost: new URL(getSupabaseUrl()).host });
+    throw Object.assign(new Error(`Database returned HTTP ${res.status}${code}${message}`), { status: 503 });
   }
   const rows = await res.json();
   if (!Array.isArray(rows) || rows.length > 1) throw Object.assign(new Error('Invalid database response'), { status: 503 });
@@ -508,7 +510,7 @@ export function verifyAuditIntegrity(entries = null) {
       tamperedIds.push(curr.id);
       continue;
     }
-    if (i === 0) {
+    if i === 0) {
       if (curr.seq === 1 && curr.prevHash !== 'GENESIS') {
         tamperedIds.push(curr.id);
       }
