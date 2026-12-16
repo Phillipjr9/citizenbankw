@@ -510,7 +510,7 @@ export function verifyAuditIntegrity(entries = null) {
       tamperedIds.push(curr.id);
       continue;
     }
-    if i === 0) {
+    if (i === 0) {
       if (curr.seq === 1 && curr.prevHash !== 'GENESIS') {
         tamperedIds.push(curr.id);
       }
