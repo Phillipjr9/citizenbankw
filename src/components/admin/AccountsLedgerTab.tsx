@@ -1748,6 +1748,7 @@ interface LedgerProps {
       description: string;
       amount: number;
       category: string;
+      date: string;
       status: 'posted' | 'pending';
     }
   ) => Promise<boolean>;
@@ -1792,6 +1793,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
   const [editAmount, setEditAmount] = useState('');
   const [editCat, setEditCat] = useState('');
   const [editStatus, setEditStatus] = useState<'posted' | 'pending'>('posted');
+  const [editDate, setEditDate] = useState('');
   const [deletingTx, setDeletingTx] = useState<GlobalTransaction | null>(null);
   const [supportTx, setSupportTx] = useState<GlobalTransaction | null>(null);
   const [supportMessage, setSupportMessage] = useState('');
@@ -1851,6 +1853,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
     setEditAmount(String(tx.amount));
     setEditCat(tx.category);
     setEditStatus(tx.status);
+    setEditDate(tx.date.slice(0, 10));
   };
 
   return (
@@ -2201,6 +2204,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
                   description: editDesc,
                   amount: Number(editAmount),
                   category: editCat,
+                  date: new Date(`${editDate}T12:00:00`).toISOString(),
                   status: editStatus,
                 });
                 if (ok) setEditingTx(null);
@@ -2242,6 +2246,15 @@ export const LedgerTab: React.FC<LedgerProps> = ({
               <option value="posted">Posted</option>
               <option value="pending">Pending</option>
             </SelectInput>
+          </label>
+          <label className="block">
+            <span className="block text-[12px] font-medium mb-1">Date</span>
+            <TextInput
+              type="date"
+              value={editDate}
+              onChange={(e) => setEditDate(e.target.value)}
+              required
+            />
           </label>
         </div>
       </Modal>
