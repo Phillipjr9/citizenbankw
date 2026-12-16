@@ -159,7 +159,7 @@ export const UsersTab: React.FC<Props> = ({
   const [activityStart, setActivityStart] = useState(() => inputDate(90));
   const [activityEnd, setActivityEnd] = useState(() => inputDate(0));
   const [activityCadence, setActivityCadence] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('daily');
-  const [perPeriod, setPerPeriod] = useState('1');
+  const [perPeriod, setPerPeriod] = useState('10');
   const [activityAccountId, setActivityAccountId] = useState<string>('all');
   const [throughToday, setThroughToday] = useState(true);
   const [randomizeHistory, setRandomizeHistory] = useState(true);
@@ -328,7 +328,7 @@ export const UsersTab: React.FC<Props> = ({
   const todayIso = inputDate(0);
   const effectiveEndDate = throughToday ? todayIso : activityEnd;
   const estimatedEvents = (() => {
-    const per = Math.max(1, Math.min(5, Number(perPeriod) || 1));
+    const per = Math.max(1, Math.min(10, Number(perPeriod) || 1));
     if (!activityStart || !effectiveEndDate || activityStart > effectiveEndDate) return 0;
     const startMs = Date.parse(`${activityStart}T00:00:00Z`);
     const endMs = Date.parse(`${effectiveEndDate}T00:00:00Z`);
@@ -859,12 +859,12 @@ export const UsersTab: React.FC<Props> = ({
                 </label>
                 <label className="block">
                   <span className="block text-[11px] font-medium text-gray-600  mb-1">
-                    Transactions / {activityCadence === 'daily' ? 'Day' : activityCadence === 'weekly' ? 'Week' : activityCadence === 'monthly' ? 'Month' : 'Year'} (1–5)
+                    Max transactions / {activityCadence === 'daily' ? 'day' : activityCadence === 'weekly' ? 'week' : activityCadence === 'monthly' ? 'month' : 'year'} (1–10)
                   </span>
                   <TextInput
                     type="number"
                     min={1}
-                    max={5}
+                    max={10}
                     value={perPeriod}
                     onChange={(e) => setPerPeriod(e.target.value)}
                   />
@@ -925,7 +925,7 @@ export const UsersTab: React.FC<Props> = ({
                 <span className="text-[11.5px] text-gray-600  tabular-nums">
                   {estimatedEvents === 0
                     ? 'Pick a start date on or before the end date.'
-                    : `≈ ${estimatedEvents.toLocaleString()} events from ${fmtDateShort(activityStart)} to ${fmtDateShort(effectiveEndDate)}`}
+                    : `${randomizeHistory && activityCadence === 'daily' ? 'Up to ' : '≈ '}${estimatedEvents.toLocaleString()} events from ${fmtDateShort(activityStart)} to ${fmtDateShort(effectiveEndDate)}`}
                 </span>
                 {estimatedEvents > 25000 && (
                   <span className="text-[11.5px] font-medium text-amber-700 ">

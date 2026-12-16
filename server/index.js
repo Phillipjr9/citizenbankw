@@ -425,6 +425,23 @@ function publicMessage(message) {
   return rest;
 }
 
+function rememberExternalLinkedAccount(user, { name, routingNumber, accountNumber, accountType, rail }) {
+  if (!Array.isArray(user.externalAccounts)) user.externalAccounts = [];
+  const now = new Date().toISOString();
+  const existing = user.externalAccounts.find((item) => item.routingNumber === routingNumber && item.accountNumber === accountNumber && item.accountType === accountType);
+  if (existing) {
+    existing.name = name;
+    existing.lastUsedAt = now;
+    if (!Array.isArray(existing.rails)) existing.rails = [];
+    if (!existing.rails.includes(rail)) existing.rails.push(rail);
+    return existing;
+  }
+  const linkedAccount = { id: uid(), name, routingNumber, accountNumber, accountType, rails: [rail], lastUsedAt: now };
+  user.externalAccounts.unshift(linkedAccount);
+  user.externalAccounts = user.externalAccounts.slice(0, 50);
+  return linkedAccount;
+}
+
 function findStaffById(id) {
   if (!id) return null;
   return listAdminAccounts().find((a) => a.id === id) || null;
@@ -4278,8 +4295,8 @@ async function handleApi(req, res, url) {
         const cadence = body.cadence;
         const allowedCadences = new Set(['daily', 'weekly', 'monthly', 'yearly']);
         const perPeriod = Number(body.perPeriod);
-        if (!allowedCadences.has(cadence) || !Number.isInteger(perPeriod) || perPeriod < 1 || perPeriod > 5) {
-          return sendJson(res, 400, { error: 'Choose a supported cadence and 1–5 transactions per period.' });
+        if (!allowedCadences.has(cadence) || !Number.isInteger(perPeriod) || perPeriod < 1 || perPeriod > 10) {
+          return sendJson(res, 400, { error: 'Choose a supported cadence and 1–10 transactions per period.' });
         }
         const isoDate = (value) => {
           if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return false;
@@ -4531,7 +4548,12 @@ async function handleApi(req, res, url) {
         };
 
         for (const period of periods) {
-          for (let slot = 0; slot < perPeriod; slot += 1) {
+          // In randomized daily mode, treat perPeriod as a daily ceiling and
+          // vary the number of events independently for each calendar day.
+          const eventsThisPeriod = randomize && cadence === 'daily'
+            ? 1 + Math.floor(Math.random() * perPeriod)
+            : perPeriod;
+          for (let slot = 0; slot < eventsThisPeriod; slot += 1) {
             eventRowStartCount = transactionCount;
             const date = slotDate(period, slot);
             eventIndex += 1;
@@ -5372,6 +5394,7 @@ async function handleApi(req, res, url) {
     const recipient = cleanText(body.recipient, 80);
     const routingNumber = cleanText(body.routingNumber, 34).replace(/\s/g, '');
     const accountNumber = cleanText(body.accountNumber || '', 34).replace(/\s/g, '');
+    const accountType = body.accountType === 'savings' ? 'savings' : 'checking';
     const domesticRoutingValid = /^\d{9}$/.test(routingNumber)
       && [...routingNumber].reduce((sum, digit, index) => sum + Number(digit) * [3, 7, 1][index % 3], 0) % 10 === 0;
     const recipientAccountValid = wireType === 'domestic'
@@ -5420,6 +5443,7 @@ async function handleApi(req, res, url) {
       status: 'posted',
       simulated: true,
     });
+    rememberExternalLinkedAccount(updated, { name: recipient, routingNumber, accountNumber, accountType, rail: 'wire' });
     updateUser(updated);
     postSimulatorLedgerTransaction({
       id: transferId,
@@ -5473,6 +5497,7 @@ async function handleApi(req, res, url) {
       status: 'posted',
       simulated: true,
     });
+    rememberExternalLinkedAccount(updated, { name: recipient, routingNumber, accountNumber, accountType, rail: 'ach' });
     updateUser(updated);
     postSimulatorLedgerTransaction({
       id: transactionId,
