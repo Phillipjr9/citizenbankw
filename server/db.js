@@ -41,11 +41,11 @@ function getStateRowId() {
 }
 
 export function isSupabaseEnabled() {
-  return Boolean(getSupabaseUrl() && getSupabaseKey() && !process.env.CITIZENS_DB_PATH && !isNeonEnabled());
+  return Boolean(getSupabaseUrl() && getSupabaseKey() && !process.env.CITIZENS_DB_PATH);
 }
 
 export function isNeonEnabled() {
-  return Boolean(getPostgresUrl() && !process.env.CITIZENS_DB_PATH);
+  return Boolean(getPostgresUrl() && !process.env.CITIZENS_DB_PATH && !isSupabaseEnabled());
 }
 
 export function isRemoteEnabled() {
@@ -53,8 +53,8 @@ export function isRemoteEnabled() {
 }
 
 export function getStorageBackend() {
+  if (isSupabaseEnabled()) return 'supabase-rest';
   if (isNeonEnabled()) return 'neon-postgres';
-  if (isSupabaseEnabled()) return 'supabase-postgres';
   return 'local-json';
 }
 
