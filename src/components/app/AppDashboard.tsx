@@ -182,6 +182,13 @@ export default function AppDashboard({ route }: { route: Route }) {
     return result.payee as ApiPayee;
   };
 
+  const deleteExternalAccount = async (accountId: string) => {
+    const response = await fetch(`/api/external-accounts/${encodeURIComponent(accountId)}`, { method: 'DELETE', credentials: 'same-origin' });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.user) throw new Error(result.error || 'Saved external account could not be deleted.');
+    applyApiUser(result.user as ApiCustomer);
+  };
+
   const deposit = async (accountId: string, amount: number) => {
     try {
       const response = await fetch('/api/deposit', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accountId, amount }) });
@@ -269,7 +276,7 @@ export default function AppDashboard({ route }: { route: Route }) {
     case 'transfers':
       content = (
         <div className="csi-card-surface">
-          <TransferScreen mode={param === 'activity' ? 'activity' : 'new'} accounts={accounts} payees={payees} externalAccounts={externalAccounts} onTransfer={transfer} onAddPayee={addPayee} />
+          <TransferScreen mode={param === 'activity' ? 'activity' : 'new'} accounts={accounts} payees={payees} externalAccounts={externalAccounts} onTransfer={transfer} onAddPayee={addPayee} onDeleteExternalAccount={deleteExternalAccount} />
         </div>
       );
       break;

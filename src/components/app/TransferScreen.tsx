@@ -154,6 +154,7 @@ export default function TransferScreen({
   externalAccounts,
   onTransfer,
   onAddPayee,
+  onDeleteExternalAccount,
 }: {
   mode: 'new' | 'activity';
   accounts: AppAccount[];
@@ -161,6 +162,7 @@ export default function TransferScreen({
   externalAccounts: AppExternalAccount[];
   onTransfer: (input: TransferInput) => Promise<{ transactionId?: string } | void>;
   onAddPayee: (name: string, accountNumber: string) => Promise<AppPayee>;
+  onDeleteExternalAccount: (accountId: string) => Promise<void>;
 }) {
   const [rail, setRail] = useState<PaymentRail>('transfer');
   const [fromId, setFromId] = useState('');
@@ -176,6 +178,7 @@ export default function TransferScreen({
   const [externalAccountNumber, setExternalAccountNumber] = useState('');
   const [externalAccountType, setExternalAccountType] = useState<'checking' | 'savings'>('checking');
   const [selectedExternalAccountId, setSelectedExternalAccountId] = useState('');
+  const [deletingExternalAccount, setDeletingExternalAccount] = useState(false);
   const [memo, setMemo] = useState('');
   const [amount, setAmount] = useState('');
   const [step, setStep] = useState<'form' | 'review' | 'processing' | 'done'>('form');
@@ -504,6 +507,20 @@ export default function TransferScreen({
                   </select>
                   <ChevronDown className="tf-chev" />
                 </span>
+                {selectedExternalAccountId && (
+                  <button type="button" className="tf-back-link" disabled={deletingExternalAccount} onClick={async () => {
+                    const saved = externalAccounts.find((item) => item.id === selectedExternalAccountId);
+                    if (!saved || !window.confirm(`Delete saved account ${saved.name} ending ${saved.accountNumber.slice(-4)}?`)) return;
+                    setDeletingExternalAccount(true);
+                    setError(null);
+                    try {
+                      await onDeleteExternalAccount(saved.id);
+                      setSelectedExternalAccountId(''); setRecipientName(''); setBankName(''); setRoutingNumber(''); setExternalAccountNumber(''); setExternalAccountType('checking');
+                    } catch (cause) {
+                      setError(cause instanceof Error ? cause.message : 'Saved external account could not be deleted.');
+                    } finally { setDeletingExternalAccount(false); }
+                  }}>{deletingExternalAccount ? 'Deleting…' : 'Delete this saved account'}</button>
+                )}
                 <p className="tf-hint">Recipient bank details are saved for reuse. ACH and wire requests in this app are not sent to another bank.</p>
               </div>
               <div className="tf-field">

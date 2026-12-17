@@ -5136,6 +5136,17 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, { user: publicUser(updated), transactionId });
   }
 
+  const externalAccountDeleteMatch = pathname.match(/^\/api\/external-accounts\/([^/]+)$/);
+  if (externalAccountDeleteMatch && method === 'DELETE') {
+    const accountId = decodeURIComponent(externalAccountDeleteMatch[1]);
+    const updated = JSON.parse(JSON.stringify(user));
+    const existingCount = (updated.externalAccounts || []).length;
+    updated.externalAccounts = (updated.externalAccounts || []).filter((account) => account.id !== accountId);
+    if (updated.externalAccounts.length === existingCount) return sendJson(res, 404, { error: 'Saved external account was not found.' });
+    updateUser(updated);
+    return sendJson(res, 200, { user: publicUser(updated) });
+  }
+
   if (pathname === '/api/payees' && method === 'POST') {
     const body = await readBody(req);
     const payeeName = cleanText(body.name, 80);
