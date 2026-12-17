@@ -737,6 +737,7 @@ function verifyAdminToken(token) {
 }
 
 const DEPOSIT_TYPES = new Set(['checking', 'savings', 'cd']);
+const isDepositAccountType = (type) => DEPOSIT_TYPES.has(String(type || '').trim().toLowerCase().replace(/^business[-_ ]/, ''));
 const loginAttempts = new Map();
 
 function clientKey(req) {
@@ -2467,7 +2468,7 @@ async function handleApi(req, res, url) {
           users: users.length,
           suspendedUsers: users.filter((u) => u.status === 'suspended').length,
           accounts: accounts.length,
-          deposits: round2(accounts.filter((a) => DEPOSIT_TYPES.has(a.type)).reduce((n, a) => n + Number(a.balance || 0), 0)),
+          deposits: round2(accounts.filter((a) => isDepositAccountType(a.type)).reduce((n, a) => n + Number(a.balance || 0), 0)),
           retirementBalances: round2(accounts.filter((a) => a.type === '401k').reduce((n, a) => n + Number(a.balance || 0), 0)),
           cardBalances: round2(accounts.filter((a) => a.type === 'credit-card').reduce((n, a) => n + Number(a.balance || 0), 0)),
           loanBalances: round2(accounts.filter((a) => ['auto-loan', 'mortgage'].includes(a.type)).reduce((n, a) => n + Number(a.balance || 0), 0)),
@@ -2565,7 +2566,7 @@ async function handleApi(req, res, url) {
           createdAt: u.createdAt,
           accountCount: accounts.length,
           transactionCount: accounts.reduce((n, a) => n + (a.transactions || []).length, 0),
-          depositBalance: round2(accounts.filter((a) => DEPOSIT_TYPES.has(a.type)).reduce((n, a) => n + Number(a.balance || 0), 0)),
+          depositBalance: round2(accounts.filter((a) => isDepositAccountType(a.type)).reduce((n, a) => n + Number(a.balance || 0), 0)),
           retirementBalance: round2(accounts.filter((a) => a.type === '401k').reduce((n, a) => n + Number(a.balance || 0), 0)),
           cardBalance: round2(accounts.filter((a) => a.type === 'credit-card').reduce((n, a) => n + Number(a.balance || 0), 0)),
           loanBalance: round2(accounts.filter((a) => ['auto-loan', 'mortgage'].includes(a.type)).reduce((n, a) => n + Number(a.balance || 0), 0)),
@@ -3415,7 +3416,7 @@ async function handleApi(req, res, url) {
         if (!allowed.has(type) || !name || !validBalance || !validCreditLimit) {
           return sendJson(res, 400, { error: 'Provide a valid account type, name, balance, and optional credit limit.' });
         }
-        if (!canOverdraft && DEPOSIT_TYPES.has(type) && round2(balance) < 0) {
+        if (!canOverdraft && isDepositAccountType(type) && round2(balance) < 0) {
           return rejectNonSuperOverdraft(target, { name, type }, 0, round2(balance));
         }
         const nowIso = new Date().toISOString();
@@ -3541,7 +3542,7 @@ async function handleApi(req, res, url) {
             next[field] = field === 'rewardsPoints' ? Math.round(value) : round2(value);
           }
         }
-        if (!canOverdraft && DEPOSIT_TYPES.has(next.type) && Number(next.balance) < 0 && Number(next.balance) < round2(Number(existing.balance || 0))) {
+        if (!canOverdraft && isDepositAccountType(next.type) && Number(next.balance) < 0 && Number(next.balance) < round2(Number(existing.balance || 0))) {
           return rejectNonSuperOverdraft(target, existing, round2(Number(existing.balance || 0)), Number(next.balance));
         }
         for (const field of ['locked', 'autopay', 'hidden', 'favorite', 'isPrimary']) if (patch[field] !== undefined) next[field] = !!patch[field];
@@ -3662,7 +3663,7 @@ async function handleApi(req, res, url) {
         const created = { id: uid(), date: date.toISOString(), description, amount: round2(amount), category, status: transaction.status || 'posted' };
         const nextBalance = round2(previousBalance + created.amount);
         if (!Number.isFinite(nextBalance)) return sendJson(res, 400, { error: 'Resulting account balance exceeds numeric range.' });
-        if (!canOverdraft && DEPOSIT_TYPES.has(account.type) && nextBalance < 0 && nextBalance < round2(previousBalance)) {
+        if (!canOverdraft && isDepositAccountType(account.type) && nextBalance < 0 && nextBalance < round2(previousBalance)) {
           return rejectNonSuperOverdraft(target, account, round2(previousBalance), nextBalance);
         }
         account.transactions.push(created);
@@ -3732,7 +3733,7 @@ async function handleApi(req, res, url) {
         if (!updatedTransaction.description) return sendJson(res, 400, { error: 'Transaction description is required.' });
         const nextBalance = round2(previousBalance + updatedTransaction.amount - Number(existing.amount || 0));
         if (!Number.isFinite(nextBalance)) return sendJson(res, 400, { error: 'Resulting account balance exceeds numeric range.' });
-        if (!canOverdraft && DEPOSIT_TYPES.has(account.type) && nextBalance < 0 && nextBalance < round2(previousBalance)) {
+        if (!canOverdraft && isDepositAccountType(account.type) && nextBalance < 0 && nextBalance < round2(previousBalance)) {
           return rejectNonSuperOverdraft(target, account, round2(previousBalance), nextBalance);
         }
         account.balance = nextBalance;
@@ -3767,7 +3768,7 @@ async function handleApi(req, res, url) {
         const previousBalance = Number(account.balance || 0);
         const nextBalance = round2(previousBalance - Number(account.transactions[index]?.amount || 0));
         if (!Number.isFinite(nextBalance)) return sendJson(res, 400, { error: 'Resulting account balance exceeds numeric range.' });
-        if (!canOverdraft && DEPOSIT_TYPES.has(account.type) && nextBalance < 0 && nextBalance < round2(previousBalance)) {
+        if (!canOverdraft && isDepositAccountType(account.type) && nextBalance < 0 && nextBalance < round2(previousBalance)) {
           return rejectNonSuperOverdraft(target, account, round2(previousBalance), nextBalance);
         }
         const [deletedTransaction] = account.transactions.splice(index, 1);
@@ -3824,7 +3825,7 @@ async function handleApi(req, res, url) {
 
       const transferId = uid();
       const customNote = cleanText(body.description, 100);
-      const customerFrom = accounts.find((account) => account.id === body.fromAccountId && DEPOSIT_TYPES.has(account.type));
+      const customerFrom = accounts.find((account) => account.id === body.fromAccountId && isDepositAccountType(account.type));
 
       if (!isSuperAdmin && !customerFrom && operator?.linkedUserId && operator.linkedUserId !== target.id) {
         const linkedOwner = findUserById(operator.linkedUserId);
@@ -3973,7 +3974,7 @@ async function handleApi(req, res, url) {
         return sendJson(res, 400, { error: 'Insufficient balance in your linked checking account.' });
       }
       const targetAccounts = JSON.parse(JSON.stringify(target.accounts || []));
-      const toAccount = targetAccounts.find((a) => a.id === body.toAccountId && DEPOSIT_TYPES.has(a.type));
+      const toAccount = targetAccounts.find((a) => a.id === body.toAccountId && isDepositAccountType(a.type));
       if (!toAccount) {
         return sendJson(res, 400, { error: 'Select a valid deposit account for the recipient user.' });
       }
@@ -4759,7 +4760,7 @@ async function handleApi(req, res, url) {
             if (balChanged && Math.abs(nextBal) > 100000000) {
               return sendJson(res, 400, { error: 'Each account needs an ID, valid account type, and a finite application balance.' });
             }
-            if (balChanged && DEPOSIT_TYPES.has(a.type) && nextBal < 0 && (prevBal === null || nextBal < prevBal)) {
+            if (balChanged && isDepositAccountType(a.type) && nextBal < 0 && (prevBal === null || nextBal < prevBal)) {
               return rejectNonSuperOverdraft(target, a, prevBal ?? 0, nextBal);
             }
           }
@@ -5067,7 +5068,7 @@ async function handleApi(req, res, url) {
     const updated = JSON.parse(JSON.stringify(user));
     const from = updated.accounts.find((a) => a.id === body.fromId);
     const to = updated.accounts.find((a) => a.id === body.toId);
-    if (!from || !to || !DEPOSIT_TYPES.has(from.type) || !DEPOSIT_TYPES.has(to.type)) {
+    if (!from || !to || !isDepositAccountType(from.type) || !isDepositAccountType(to.type)) {
       return sendJson(res, 400, { error: 'Choose two eligible deposit accounts.' });
     }
     if (from.id === to.id) {
@@ -5142,7 +5143,7 @@ async function handleApi(req, res, url) {
     const updated = JSON.parse(JSON.stringify(user));
     const payee = updated.payees.find((p) => p.id === body.payeeId);
     const from = updated.accounts.find((a) => a.id === body.fromId);
-    if (!payee || !from || !DEPOSIT_TYPES.has(from.type)) {
+    if (!payee || !from || !isDepositAccountType(from.type)) {
       return sendJson(res, 400, { error: 'Payee or eligible funding account not found.' });
     }
     if (amount > from.balance) {
@@ -5242,7 +5243,7 @@ async function handleApi(req, res, url) {
     const updated = JSON.parse(JSON.stringify(user));
     const card = updated.accounts.find((a) => a.id === body.cardId && a.type === 'credit-card');
     const from = updated.accounts.find((a) => a.id === body.fromId);
-    if (!card || !from || !DEPOSIT_TYPES.has(from.type)) {
+    if (!card || !from || !isDepositAccountType(from.type)) {
       return sendJson(res, 400, { error: 'Card or eligible funding account not found.' });
     }
     if (amount > card.balance) {
@@ -5481,7 +5482,7 @@ async function handleApi(req, res, url) {
     }
     if (amount === null) return sendJson(res, 400, { error: 'Enter a valid ACH amount (up to $1,000,000).' });
     const updated = JSON.parse(JSON.stringify(user));
-    const from = updated.accounts.find((account) => account.id === body.fromId && DEPOSIT_TYPES.has(account.type));
+    const from = updated.accounts.find((account) => account.id === body.fromId && isDepositAccountType(account.type));
     if (!from) return sendJson(res, 400, { error: 'Choose a checking or savings account to debit.' });
     if (amount > Number(from.balance || 0)) return sendJson(res, 400, { error: 'Insufficient available balance in the selected account.' });
     const date = new Date();
@@ -5530,7 +5531,7 @@ async function handleApi(req, res, url) {
     if (typeof body.locked === 'boolean') acct.locked = body.locked;
     if (typeof body.autopay === 'boolean') acct.autopay = body.autopay;
     if (typeof body.autopayFromId === 'string') {
-      const from = updated.accounts.find((a) => a.id === body.autopayFromId && DEPOSIT_TYPES.has(a.type));
+      const from = updated.accounts.find((a) => a.id === body.autopayFromId && isDepositAccountType(a.type));
       if (!from) return sendJson(res, 400, { error: 'Choose an eligible autopay account.' });
       acct.autopayFromId = from.id;
     }
@@ -6111,7 +6112,7 @@ async function handleApi(req, res, url) {
     if (!loan || !['auto-loan', 'mortgage'].includes(loan.type)) {
       return sendJson(res, 400, { error: 'Loan not found.' });
     }
-    if (!from || !DEPOSIT_TYPES.has(from.type)) {
+    if (!from || !isDepositAccountType(from.type)) {
       return sendJson(res, 400, { error: 'Choose an eligible funding account.' });
     }
     if (amount > loan.balance) {
@@ -6160,7 +6161,7 @@ async function handleApi(req, res, url) {
     }
     const updated = JSON.parse(JSON.stringify(user));
     const from = updated.accounts.find((a) => a.id === body.fromAccountId);
-    if (!from || !DEPOSIT_TYPES.has(from.type)) {
+    if (!from || !isDepositAccountType(from.type)) {
       return sendJson(res, 400, { error: 'Choose an eligible funding account.' });
     }
     const to = body.toAccountId ? updated.accounts.find((a) => a.id === body.toAccountId) : null;

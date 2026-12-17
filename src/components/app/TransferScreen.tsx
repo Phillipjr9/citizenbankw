@@ -12,7 +12,7 @@ type AppPayee = { id: string; name: string; accountNumber?: string; category?: s
 
 // Payment endpoints accept deposit accounts: checking, savings, and CDs.
 const isTransferAccount = (account: AppAccount) =>
-  ['checking', 'savings', 'cd'].includes(account.type.trim().toLowerCase());
+  ['checking', 'savings', 'cd'].includes(account.type.trim().toLowerCase().replace(/^business[-_ ]/, ''));
 
 export type PaymentRail = 'transfer' | 'billpay' | 'p2p' | 'ach' | 'wire';
 
