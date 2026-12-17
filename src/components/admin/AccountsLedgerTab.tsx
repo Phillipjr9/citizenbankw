@@ -1818,7 +1818,7 @@ export const LedgerTab: React.FC<LedgerProps> = ({
         if (fromDate && t.date.slice(0, 10) < fromDate) return false;
         if (throughDate && t.date.slice(0, 10) > throughDate) return false;
         if (q.trim()) {
-          const hay = `${t.username} ${t.fullName} ${t.accountName} ${t.description} ${t.category}`.toLowerCase();
+          const hay = `${t.id} ${t.username} ${t.fullName} ${t.accountName} ${t.description} ${t.category}`.toLowerCase();
           if (!hay.includes(q.trim().toLowerCase())) return false;
         }
         return true;
@@ -2125,8 +2125,9 @@ export const LedgerTab: React.FC<LedgerProps> = ({
                     <p className="text-[12.5px] text-gray-800 ">{t.accountName}</p>
                     <p className="text-[11px] text-gray-600">{t.accountType}</p>
                   </Td>
-                  <Td className="max-w-[260px] truncate font-medium text-gray-800 ">
-                    {t.description} {t.simulated && <Badge tone="violet">Generated</Badge>}
+                  <Td className="max-w-[260px] font-medium text-gray-800 ">
+                    <div className="truncate">{t.description} {t.simulated && <Badge tone="violet">Generated</Badge>}</div>
+                    <div className="mt-0.5 truncate text-[10px] font-normal text-gray-500" title={t.id}>ID: {t.id}</div>
                   </Td>
                   <Td>
                     <Badge tone="neutral">{t.category}</Badge>
