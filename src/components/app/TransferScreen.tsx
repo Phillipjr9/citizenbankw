@@ -409,6 +409,12 @@ export default function TransferScreen({
         })}
       </ol>
 
+      {error && (
+        <p className="tf-error pay-shake" role="alert" aria-live="assertive">
+          {error}
+        </p>
+      )}
+
       {step === 'form' && (
         <form className="tf-form pay-stage-enter" onSubmit={submitForm} noValidate>
           <PaymentFlowTrack
@@ -575,12 +581,6 @@ export default function TransferScreen({
                 />
               </span>
             </div>
-          )}
-
-          {error && (
-            <p className="tf-error pay-shake" role="alert">
-              {error}
-            </p>
           )}
 
           <button type="submit" className="tf-continue pay-btn-shine">
