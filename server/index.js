@@ -425,18 +425,19 @@ function publicMessage(message) {
   return rest;
 }
 
-function rememberExternalLinkedAccount(user, { name, routingNumber, accountNumber, accountType, rail }) {
+function rememberExternalLinkedAccount(user, { name, bankName, routingNumber, accountNumber, accountType, rail }) {
   if (!Array.isArray(user.externalAccounts)) user.externalAccounts = [];
   const now = new Date().toISOString();
   const existing = user.externalAccounts.find((item) => item.routingNumber === routingNumber && item.accountNumber === accountNumber && item.accountType === accountType);
   if (existing) {
     existing.name = name;
+    existing.bankName = bankName;
     existing.lastUsedAt = now;
     if (!Array.isArray(existing.rails)) existing.rails = [];
     if (!existing.rails.includes(rail)) existing.rails.push(rail);
     return existing;
   }
-  const linkedAccount = { id: uid(), name, routingNumber, accountNumber, accountType, rails: [rail], lastUsedAt: now };
+  const linkedAccount = { id: uid(), name, bankName, routingNumber, accountNumber, accountType, rails: [rail], lastUsedAt: now };
   user.externalAccounts.unshift(linkedAccount);
   user.externalAccounts = user.externalAccounts.slice(0, 50);
   return linkedAccount;
@@ -5393,6 +5394,7 @@ async function handleApi(req, res, url) {
     const wireType = body.wireType === 'international' ? 'international' : 'domestic';
     const fee = wireType === 'international' ? 40 : 25;
     const recipient = cleanText(body.recipient, 80);
+    const bankName = cleanText(body.bankName, 80);
     const routingNumber = cleanText(body.routingNumber, 34).replace(/\s/g, '');
     const accountNumber = cleanText(body.accountNumber || '', 34).replace(/\s/g, '');
     const accountType = body.accountType === 'savings' ? 'savings' : 'checking';
@@ -5401,8 +5403,8 @@ async function handleApi(req, res, url) {
     const recipientAccountValid = wireType === 'domestic'
       ? /^\d{4,17}$/.test(accountNumber)
       : /^[A-Za-z0-9-]{4,34}$/.test(accountNumber);
-    if (!recipient || (wireType === 'domestic' ? !domesticRoutingValid : routingNumber.length < 8) || !recipientAccountValid) {
-      return sendJson(res, 400, { error: wireType === 'domestic' ? 'Enter a recipient name, valid 9-digit ABA routing number, and a 4–17 digit account number.' : 'Enter a recipient name and valid international bank and account details.' });
+    if (!recipient || !bankName || (wireType === 'domestic' ? !domesticRoutingValid : routingNumber.length < 8) || !recipientAccountValid) {
+      return sendJson(res, 400, { error: wireType === 'domestic' ? 'Enter a recipient name, bank name, valid 9-digit ABA routing number, and a 4–17 digit account number.' : 'Enter a recipient name and valid international bank and account details.' });
     }
     if (amount === null) {
       return sendJson(res, 400, { error: 'Enter a valid wire amount.' });
@@ -5444,7 +5446,7 @@ async function handleApi(req, res, url) {
       status: 'posted',
       simulated: true,
     });
-    rememberExternalLinkedAccount(updated, { name: recipient, routingNumber, accountNumber, accountType, rail: 'wire' });
+    rememberExternalLinkedAccount(updated, { name: recipient, bankName, routingNumber, accountNumber, accountType, rail: 'wire' });
     updateUser(updated);
     postSimulatorLedgerTransaction({
       id: transferId,
@@ -5472,13 +5474,14 @@ async function handleApi(req, res, url) {
     const body = await readBody(req);
     const amount = money(body.amount);
     const recipient = cleanText(body.recipient, 80);
+    const bankName = cleanText(body.bankName, 80);
     const routingNumber = cleanText(body.routingNumber, 9).replace(/\D/g, '');
     const accountNumber = cleanText(body.accountNumber, 17).replace(/\D/g, '');
     const accountType = body.accountType === 'savings' ? 'savings' : 'checking';
     const routingIsValid = /^\d{9}$/.test(routingNumber)
       && [...routingNumber].reduce((sum, digit, index) => sum + Number(digit) * [3, 7, 1][index % 3], 0) % 10 === 0;
-    if (!recipient || !routingIsValid || !/^\d{4,17}$/.test(accountNumber)) {
-      return sendJson(res, 400, { error: 'Enter the recipient name, valid 9-digit ABA routing number, and a 4–17 digit account number.' });
+    if (!recipient || !bankName || !routingIsValid || !/^\d{4,17}$/.test(accountNumber)) {
+      return sendJson(res, 400, { error: 'Enter the recipient name, bank name, valid 9-digit ABA routing number, and a 4–17 digit account number.' });
     }
     if (amount === null) return sendJson(res, 400, { error: 'Enter a valid ACH amount (up to $1,000,000).' });
     const updated = JSON.parse(JSON.stringify(user));
@@ -5498,7 +5501,7 @@ async function handleApi(req, res, url) {
       status: 'posted',
       simulated: true,
     });
-    rememberExternalLinkedAccount(updated, { name: recipient, routingNumber, accountNumber, accountType, rail: 'ach' });
+    rememberExternalLinkedAccount(updated, { name: recipient, bankName, routingNumber, accountNumber, accountType, rail: 'ach' });
     updateUser(updated);
     postSimulatorLedgerTransaction({
       id: transactionId,

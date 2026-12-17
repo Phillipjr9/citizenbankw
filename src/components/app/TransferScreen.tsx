@@ -24,6 +24,7 @@ export type TransferInput = {
   payeeId?: string;
   recipientContact?: string;
   routingNumber?: string;
+  bankName?: string;
   accountNumber?: string;
   accountType?: 'checking' | 'savings';
   memo?: string;
@@ -166,6 +167,7 @@ export default function TransferScreen({
   const [recipientName, setRecipientName] = useState('');
   const [recipientContact, setRecipientContact] = useState('');
   const [routingNumber, setRoutingNumber] = useState('');
+  const [bankName, setBankName] = useState('');
   const [externalAccountNumber, setExternalAccountNumber] = useState('');
   const [externalAccountType, setExternalAccountType] = useState<'checking' | 'savings'>('checking');
   const [selectedExternalAccountId, setSelectedExternalAccountId] = useState('');
@@ -284,8 +286,8 @@ export default function TransferScreen({
       setError('Enter the recipient’s name and mobile number or email.');
       return;
     }
-    if ((rail === 'ach' || rail === 'wire') && (!recipientName.trim() || !/^\d{9}$/.test(routingNumber) || !/^\d{4,17}$/.test(externalAccountNumber))) {
-      setError('Enter the recipient name, 9-digit routing number, and valid account number.');
+    if ((rail === 'ach' || rail === 'wire') && (!recipientName.trim() || !bankName.trim() || !/^\d{9}$/.test(routingNumber) || !/^\d{4,17}$/.test(externalAccountNumber))) {
+      setError('Enter the recipient name, bank name, valid 9-digit routing number, and account number.');
       return;
     }
     if (!Number.isFinite(parsed) || transferAmount <= 0) {
@@ -318,6 +320,7 @@ export default function TransferScreen({
       payeeId: rail === 'billpay' ? payee?.id : undefined,
       recipientContact: rail === 'p2p' ? recipientContact.trim() : undefined,
       routingNumber: rail === 'ach' || rail === 'wire' ? routingNumber : undefined,
+      bankName: rail === 'ach' || rail === 'wire' ? bankName.trim() : undefined,
       accountNumber: rail === 'ach' || rail === 'wire' ? externalAccountNumber : undefined,
       accountType: rail === 'ach' || rail === 'wire' ? externalAccountType : undefined,
       memo: memo.trim() || undefined,
@@ -329,7 +332,7 @@ export default function TransferScreen({
       setError(cause instanceof Error ? cause.message : 'The application record could not be saved.');
       setStep('form');
     }
-  }, [externalAccountNumber, externalAccountType, fromId, memo, onTransfer, payee?.id, payee?.name, rail, recipientContact, recipientName, reference, routingNumber, toId, transferAmount]);
+  }, [externalAccountNumber, externalAccountType, fromId, memo, onTransfer, payee?.id, payee?.name, rail, recipientContact, recipientName, reference, routingNumber, bankName, toId, transferAmount]);
 
   const reset = () => {
     setStep('form');
@@ -466,23 +469,28 @@ export default function TransferScreen({
                     const saved = externalAccounts.find((item) => item.id === id);
                     if (saved) {
                       setRecipientName(saved.name);
+                      setBankName(saved.bankName || '');
                       setRoutingNumber(saved.routingNumber);
                       setExternalAccountNumber(saved.accountNumber);
                       setExternalAccountType(saved.accountType);
                     } else {
-                      setRecipientName(''); setRoutingNumber(''); setExternalAccountNumber(''); setExternalAccountType('checking');
+                      setRecipientName(''); setRoutingNumber(''); setBankName(''); setExternalAccountNumber(''); setExternalAccountType('checking');
                     }
                   }}>
                     <option value="">Enter a new external account</option>
-                    {externalAccounts.map((item) => <option key={item.id} value={item.id}>{item.name} · account ending {item.accountNumber.slice(-4)}</option>)}
+                    {externalAccounts.map((item) => <option key={item.id} value={item.id}>{item.name}{item.bankName ? ` · ${item.bankName}` : ''} · account ending {item.accountNumber.slice(-4)}</option>)}
                   </select>
                   <ChevronDown className="tf-chev" />
                 </span>
-                <p className="tf-hint">Recipient details are saved to your account after a successful ACH or wire entry.</p>
+                <p className="tf-hint">Recipient bank details are saved for reuse. ACH and wire entries here are application records only; they are not sent to another bank.</p>
               </div>
               <div className="tf-field">
                 <label className="tf-label" htmlFor="tf-external-name">Recipient Name</label>
                 <span className="tf-amount"><input id="tf-external-name" type="text" autoComplete="off" placeholder="Name on external account" value={recipientName} onChange={(e) => { setSelectedExternalAccountId(''); setRecipientName(e.target.value); }} required /></span>
+              </div>
+              <div className="tf-field">
+                <label className="tf-label" htmlFor="tf-bank-name">Recipient Bank Name</label>
+                <span className="tf-amount"><input id="tf-bank-name" type="text" autoComplete="organization" maxLength={80} placeholder="Bank or credit union name" value={bankName} onChange={(e) => { setSelectedExternalAccountId(''); setBankName(e.target.value); }} required /></span>
               </div>
               <div className="tf-field">
                 <label className="tf-label" htmlFor="tf-routing">9-digit Routing Number</label>

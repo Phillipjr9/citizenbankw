@@ -3,6 +3,7 @@ import { jsPDF } from 'jspdf';
 import { navigate, type Route } from '../../router';
 import {
   type AppAccount,
+  type AppExternalAccount,
   type AppMessage,
   type AppSettings,
   type AppTxn,
@@ -20,7 +21,7 @@ const EMPTY_SETTINGS: AppSettings = { lowBalance: false, largeTxn: false, deposi
 
 type ApiAccount = { id: string; name: string; type: string; mask?: string; accountNumber?: string; routingNumber?: string; balance: number; createdAt?: string; openedDate?: string; transactions?: Array<Record<string, unknown>> };
 type ApiPayee = { id: string; name: string; accountNumber?: string; category?: string };
-type ApiCustomer = { id: string; username: string; fullName: string; email: string; phone?: string; address?: string; createdAt?: string; accounts: ApiAccount[]; payees?: ApiPayee[]; messages?: Array<Record<string, unknown>>; preferences?: Record<string, boolean> };
+type ApiCustomer = { id: string; username: string; fullName: string; email: string; phone?: string; address?: string; createdAt?: string; accounts: ApiAccount[]; payees?: ApiPayee[]; externalAccounts?: AppExternalAccount[]; messages?: Array<Record<string, unknown>>; preferences?: Record<string, boolean> };
 
 function formatTransactionDate(value: string): string {
   const datePart = value.slice(0, 10);
@@ -57,6 +58,12 @@ function mapCustomer(data: ApiCustomer) {
     return { id: account.id, name: account.name, masked: last4 ? `x${last4}` : '', accountNumber: String(account.accountNumber || (last4 ? `••••${last4}` : 'Not available')), routingNumber: String(account.routingNumber || ''), type, group: type === 'Checking' ? 'Checking Accounts' : type === 'Savings' ? 'Savings Accounts' : `${type} Accounts`, available: Number(account.balance || 0), current: Number(account.balance || 0), opened: account.createdAt ? new Date(account.createdAt).toLocaleDateString('en-US') : '', transactions };
   });
   const payees = data.payees || [];
+  const externalAccounts: AppExternalAccount[] = (data.externalAccounts || []).map((account) => ({
+    id: String(account.id), name: String(account.name), bankName: String(account.bankName || ''), routingNumber: String(account.routingNumber),
+    accountNumber: String(account.accountNumber), accountType: account.accountType === 'savings' ? 'savings' : 'checking',
+    rails: Array.isArray(account.rails) ? account.rails.filter((rail): rail is 'ach' | 'wire' => rail === 'ach' || rail === 'wire') : [],
+    lastUsedAt: String(account.lastUsedAt || ''),
+  }));
   const messages: AppMessage[] = (data.messages || []).map((item, index) => ({ id: String(item.id || index), subject: String(item.subject || 'Secure message'), preview: String(item.preview || item.body || ''), body: String(item.body || ''), date: String(item.createdAt || item.date || ''), read: Boolean(item.readByCustomer ?? item.readAt ?? item.read), sender: String(item.sender || 'advisor'), senderName: String(item.senderName || ''), transactionLink: (item.transactionLink || null) as AppMessage['transactionLink'] }));
   const preferences = data.preferences || {};
   const membershipDates = (data.accounts || [])
@@ -66,7 +73,7 @@ function mapCustomer(data: ApiCustomer) {
   const memberSince = formatMemberDate(membershipDates[0] || data.createdAt || '');
   const settings = { ...EMPTY_SETTINGS, lowBalance: preferences.balanceAlerts ?? false, largeTxn: preferences.transactionAlerts ?? false, depositAlerts: preferences.depositAlerts ?? false, billReminders: preferences.paymentReminders ?? false, twoStep: Boolean((data as ApiCustomer & { security?: { twoFactor?: boolean } }).security?.twoFactor) };
   const profile: AppUser = { name: data.fullName || data.username, initials: (data.fullName || data.username).split(/\\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase(), username: data.username, email: data.email || '', phone: data.phone || '', address: data.address ? [data.address] : [], memberSince };
-  return { accounts, payees, messages, settings, profile };
+  return { accounts, payees, externalAccounts, messages, settings, profile };
 }
 
 export default function AppDashboard({ route }: { route: Route }) {
@@ -77,6 +84,7 @@ export default function AppDashboard({ route }: { route: Route }) {
   const [accounts, setAccounts] = useState<AppAccount[]>([]);
   const [messages, setMessages] = useState<AppMessage[]>([]);
   const [payees, setPayees] = useState<ApiPayee[]>([]);
+  const [externalAccounts, setExternalAccounts] = useState<AppExternalAccount[]>([]);
   const [settings, setSettings] = useState<AppSettings>(EMPTY_SETTINGS);
   const [user, setUser] = useState<AppUser>({ name: '', initials: '', username: '', email: '', phone: '', address: [], memberSince: '' });
   const [authLoading, setAuthLoading] = useState(true);
@@ -92,7 +100,7 @@ export default function AppDashboard({ route }: { route: Route }) {
     if (!response.ok || !result.user) throw new Error(result.error || 'Unable to load your customer account.');
     const mapped = mapCustomer(result.user as ApiCustomer);
     setAccounts(mapped.accounts);
-    setMessages(mapped.messages); setPayees(mapped.payees);
+    setMessages(mapped.messages); setPayees(mapped.payees); setExternalAccounts(mapped.externalAccounts);
     setSettings(mapped.settings);
     setUser(mapped.profile);
     setAuthError(null);
@@ -107,7 +115,7 @@ export default function AppDashboard({ route }: { route: Route }) {
         if (!response.ok || !result.user) throw new Error(result.error || 'Unable to load your customer account.');
         return mapCustomer(result.user as ApiCustomer);
       })
-      .then((mapped) => { if (active && mapped) { setAccounts(mapped.accounts); setMessages(mapped.messages); setPayees(mapped.payees); setSettings(mapped.settings); setUser(mapped.profile); } })
+      .then((mapped) => { if (active && mapped) { setAccounts(mapped.accounts); setMessages(mapped.messages); setPayees(mapped.payees); setExternalAccounts(mapped.externalAccounts); setSettings(mapped.settings); setUser(mapped.profile); } })
       .catch((cause) => { if (active) setAuthError(cause instanceof Error ? cause.message : 'Unable to load your account.'); })
       .finally(() => { if (active) setAuthLoading(false); });
     return () => { active = false; };
@@ -135,7 +143,7 @@ export default function AppDashboard({ route }: { route: Route }) {
   const applyApiUser = (apiUser: ApiCustomer) => {
     const mapped = mapCustomer(apiUser);
     setAccounts(mapped.accounts);
-    setMessages(mapped.messages); setPayees(mapped.payees);
+    setMessages(mapped.messages); setPayees(mapped.payees); setExternalAccounts(mapped.externalAccounts);
     setSettings(mapped.settings);
     setUser(mapped.profile);
   };
@@ -155,9 +163,9 @@ export default function AppDashboard({ route }: { route: Route }) {
       : input.rail === 'billpay'
         ? { fromId: input.fromId, payeeId: input.payeeId, amount: input.amount, memo: input.memo }
         : input.rail === 'ach'
-          ? { fromId: input.fromId, recipient: input.payeeName, routingNumber: input.routingNumber, accountNumber: input.accountNumber, accountType: input.accountType, amount: input.amount, memo: input.memo }
+          ? { fromId: input.fromId, recipient: input.payeeName, bankName: input.bankName, routingNumber: input.routingNumber, accountNumber: input.accountNumber, accountType: input.accountType, amount: input.amount, memo: input.memo }
           : input.rail === 'wire'
-            ? { fromId: input.fromId, recipient: input.payeeName, routingNumber: input.routingNumber, accountNumber: input.accountNumber, amount: input.amount, wireType: 'domestic', memo: input.memo }
+            ? { fromId: input.fromId, recipient: input.payeeName, bankName: input.bankName, routingNumber: input.routingNumber, accountNumber: input.accountNumber, accountType: input.accountType, amount: input.amount, wireType: 'domestic', memo: input.memo }
             : { fromId: input.fromId, toId: input.toId, amount: input.amount, memo: input.memo };
     const response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const result = await response.json().catch(() => ({}));
@@ -260,7 +268,7 @@ export default function AppDashboard({ route }: { route: Route }) {
     case 'transfers':
       content = (
         <div className="csi-card-surface">
-          <TransferScreen mode={param === 'activity' ? 'activity' : 'new'} accounts={accounts} payees={payees} onTransfer={transfer} onAddPayee={addPayee} />
+          <TransferScreen mode={param === 'activity' ? 'activity' : 'new'} accounts={accounts} payees={payees} externalAccounts={externalAccounts} onTransfer={transfer} onAddPayee={addPayee} />
         </div>
       );
       break;

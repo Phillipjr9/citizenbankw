@@ -318,6 +318,16 @@ export interface LinkedAdminSummary {
   };
 }
 
+export interface ExternalLinkedAccount {
+  id: string;
+  name: string;
+  routingNumber: string;
+  accountNumber: string;
+  accountType: 'checking' | 'savings';
+  rails: Array<'ach' | 'wire'>;
+  lastUsedAt: string;
+}
+
 export interface User {
   id: string;
   username: string;
@@ -329,6 +339,7 @@ export interface User {
   autoTransactionsEnabled?: boolean;
   accounts: Account[];
   payees: Payee[];
+  externalAccounts?: ExternalLinkedAccount[];
   investments?: InvestmentPortfolio;
   security?: SecuritySettings;
   preferences?: UserPreferences;

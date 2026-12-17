@@ -46,6 +46,17 @@ export type AppTxn = {
   type: AppTxnType;
 };
 
+export type AppExternalAccount = {
+  id: string;
+  name: string;
+  bankName?: string;
+  routingNumber: string;
+  accountNumber: string;
+  accountType: 'checking' | 'savings';
+  rails: Array<'ach' | 'wire'>;
+  lastUsedAt: string;
+};
+
 export type AppAccount = {
   id: string;
   name: string;

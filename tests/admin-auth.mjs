@@ -143,15 +143,19 @@ try {
   const achResult = await request('/api/ach', {
     token: customerLogin.token,
     method: 'POST',
-    body: { fromId: opened.account.id, recipient: 'External Recipient', routingNumber: '021000021', accountNumber: '123456789012', accountType: 'checking', amount: 100, memo: 'Test ACH record' },
+    body: { fromId: opened.account.id, recipient: 'External Recipient', bankName: 'Test Bank', routingNumber: '021000021', accountNumber: '123456789012', accountType: 'checking', amount: 100, memo: 'Test ACH record' },
   });
   const achChecking = achResult.user.accounts.find((account) => account.id === opened.account.id);
   assert.equal(achChecking.balance, 925.75, 'simulated ACH record debits the selected application account');
   assert.equal(achChecking.transactions[0].category, 'ACH');
+  assert.equal(achResult.user.externalAccounts[0].bankName, 'Test Bank', 'saved external recipient preserves bank name');
   assert.equal(achChecking.transactions[0].simulated, true);
   assert.match(achChecking.transactions[0].description, /ending 9012/);
   assert.doesNotMatch(achChecking.transactions[0].description, /simulated/i);
-  assert.ok(!JSON.stringify(achResult.user).includes('123456789012'), 'full recipient account number is not persisted in the customer response');
+  const savedAchRecipient = achResult.user.externalAccounts.find((account) => account.routingNumber === '021000021' && account.accountNumber === '123456789012');
+  assert.ok(savedAchRecipient, 'successful ACH automatically saves the external account for reuse');
+  assert.deepEqual(savedAchRecipient.rails, ['ach']);
+  assert.ok(!JSON.stringify(achChecking.transactions).includes('123456789012'), 'ACH ledger descriptions keep recipient account numbers masked');
   const achJournal = (await request('/api/admin/simulator-ledger', { token: login.token })).transactions.find((transaction) => transaction.id === achChecking.transactions[0].id);
   assert.ok(achJournal, 'ACH entry is mirrored in the simulator journal');
   assert.equal(achJournal.entries.reduce((sum, entry) => sum + entry.amountMinor, 0), 0, 'ACH journal balances in integer cents');
@@ -172,7 +176,7 @@ try {
   const wireResult = await request('/api/wires', {
     token: customerLogin.token,
     method: 'POST',
-    body: { fromId: opened.account.id, recipient: 'Wire Recipient', routingNumber: '021000021', accountNumber: '998877665544', wireType: 'domestic', amount: 50 },
+    body: { fromId: opened.account.id, recipient: 'Wire Recipient', bankName: 'Wire Test Bank', routingNumber: '021000021', accountNumber: '998877665544', accountType: 'savings', wireType: 'domestic', amount: 50 },
   });
   const afterWire = wireResult.user.accounts.find((account) => account.id === opened.account.id);
   assert.equal(afterWire.balance, 850.75, 'simulated domestic wire deducts transfer amount and application fee');
@@ -182,7 +186,11 @@ try {
   const wireJournal = (await request('/api/admin/simulator-ledger', { token: login.token })).transactions.find((transaction) => transaction.id === afterWire.transactions[1].id);
   assert.ok(wireJournal, 'wire entry is mirrored in the simulator journal');
   assert.equal(wireJournal.entries.reduce((sum, entry) => sum + entry.amountMinor, 0), 0, 'wire journal balances in integer cents');
-  assert.ok(!JSON.stringify(wireResult.user).includes('998877665544'), 'full wire account number is not persisted in the customer response');
+  const savedWireRecipient = wireResult.user.externalAccounts.find((account) => account.accountNumber === '998877665544');
+  assert.ok(savedWireRecipient, 'successful wire automatically saves the external account for reuse');
+  assert.equal(savedWireRecipient.accountType, 'savings');
+  assert.deepEqual(savedWireRecipient.rails, ['wire']);
+  assert.ok(!JSON.stringify(afterWire.transactions).includes('998877665544'), 'wire ledger descriptions keep recipient account numbers masked');
   await request('/api/admin/simulator-ledger', { token: customerLogin.token, expected: 401 });
   const customerIdentity = await request('/api/auth/me', { token: customerLogin.token });
   assert.equal(customerIdentity.user.id, customerLogin.user.id);
