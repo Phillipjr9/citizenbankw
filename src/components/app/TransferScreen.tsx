@@ -92,7 +92,7 @@ function ActivityView({ accounts }: { accounts: AppAccount[] }) {
   return (
     <div className="tf-screen pay-stage-enter">
       <h1 className="app-page-title">Payment &amp; Transfer Activity</h1>
-      <p className="app-view-intro">Recent application-recorded transfers and payment entries. They are not processed through bank payment networks.</p>
+      <p className="app-view-intro">Recent transfers and payment requests saved in this app. External ACH and wire requests are not sent through bank payment networks.</p>
 
       <div className="pay-filter-pills" role="tablist" aria-label="Filter payment activity">
         {[
@@ -215,7 +215,7 @@ export default function TransferScreen({
       : rail === 'billpay'
         ? (payee?.accountNumber ? `Account ending ${payee.accountNumber.slice(-4)}` : 'Saved payee')
         : rail === 'p2p'
-          ? recipientContact.trim() || 'Application-recorded recipient'
+          ? recipientContact.trim() || 'Recipient contact'
           : externalAccountNumber ? `Account ending ${externalAccountNumber.slice(-4)}` : 'Domestic external account';
 
   const railBadge = ({
@@ -231,21 +231,21 @@ export default function TransferScreen({
     if (rail === 'billpay') {
       return [
         `Verifying funds in ${from?.name ?? 'account'}`,
-        `Adding an application-recorded payment entry for ${payee?.name || 'the selected payee'}`,
+        `Submitting a bill payment request for ${payee?.name || 'the selected payee'}`,
         'Saving application activity confirmation',
       ];
     }
     if (rail === 'p2p') {
       return [
         `Verifying debit rail for ${from?.name ?? 'account'}`,
-        `Recording a person-to-person entry for ${recipientName.trim() || 'the recipient'}`,
+        `Submitting a person-to-person request for ${recipientName.trim() || 'the recipient'}`,
         'Saving application activity confirmation',
       ];
     }
     if (rail === 'ach' || rail === 'wire') {
       return [
         `Checking application balance in ${from?.name ?? 'account'}`,
-        `Recording a domestic ${rail.toUpperCase()} application entry to ${recipientName.trim() || 'the recipient'}`,
+        `Submitting a domestic ${rail.toUpperCase()} request to ${recipientName.trim() || 'the recipient'}`,
         'Saving the application-only transfer receipt',
       ];
     }
@@ -331,7 +331,7 @@ export default function TransferScreen({
       setServerTransactionId(result?.transactionId || '');
       setStep('done');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The application record could not be saved.');
+      setError(cause instanceof Error ? cause.message : 'The payment request could not be submitted.');
       setStep('form');
     }
   }, [externalAccountNumber, externalAccountType, fromId, memo, onTransfer, payee?.id, payee?.name, rail, recipientContact, recipientName, reference, routingNumber, bankName, toId, transferAmount]);
@@ -351,7 +351,7 @@ export default function TransferScreen({
       <div className="pay-header-row">
         <div>
           <h1 className="app-page-title">Move Money &amp; Payments</h1>
-          <p className="app-view-intro">Record an internal transfer, domestic ACH or wire details, Bill Pay, or person-to-person activity. Every action is an application-only ledger entry; nothing is sent to an external bank or payment network.</p>
+          <p className="app-view-intro">Submit an internal transfer, domestic ACH or wire request, Bill Pay request, or person-to-person request. External requests are saved in this app and are not sent to another bank or payment network.</p>
         </div>
         <button
           type="button"
@@ -485,7 +485,7 @@ export default function TransferScreen({
                   </select>
                   <ChevronDown className="tf-chev" />
                 </span>
-                <p className="tf-hint">Recipient bank details are saved for reuse. ACH and wire entries here are application records only; they are not sent to another bank.</p>
+                <p className="tf-hint">Recipient bank details are saved for reuse. ACH and wire requests in this app are not sent to another bank.</p>
               </div>
               <div className="tf-field">
                 <label className="tf-label" htmlFor="tf-external-name">Recipient Name</label>
@@ -652,9 +652,9 @@ export default function TransferScreen({
             amount={transferAmount}
             headline={
               rail === 'billpay'
-                ? `Recording Bill Pay entry for ${payee?.name || 'the selected payee'}`
+                ? `Submitting Bill Pay request for ${payee?.name || 'the selected payee'}`
                 : rail === 'p2p'
-                  ? `Recording person-to-person entry for ${recipientName.trim()}`
+                  ? `Submitting person-to-person request for ${recipientName.trim()}`
                   : rail === 'ach' || rail === 'wire'
                     ? `Submitting a domestic ${rail.toUpperCase()} transfer request for ${recipientName.trim()}`
                     : 'Recording Internal Account Transfer'
@@ -670,9 +670,9 @@ export default function TransferScreen({
           <PaymentSuccessCelebration
             title={
               rail === 'billpay'
-                ? 'Bill Pay Entry Recorded'
+                ? 'Bill Pay Request Submitted'
                 : rail === 'p2p'
-                  ? 'Person-to-Person Entry Recorded'
+                  ? 'Person-to-Person Request Submitted'
                   : rail === 'ach'
                     ? 'ACH Request Submitted'
                     : rail === 'wire'
