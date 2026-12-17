@@ -276,8 +276,12 @@ export default function TransferScreen({
 
   const submitForm = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const fail = (message: string, fieldId?: string) => {
+      setError(message);
+      if (fieldId) requestAnimationFrame(() => document.getElementById(fieldId)?.focus());
+    };
     if (!from) {
-      setError('Select the account to pay or transfer from.');
+      fail('Select the account to pay or transfer from.', 'tf-from');
       return;
     }
     if (rail === 'transfer' && !to) {
@@ -293,19 +297,20 @@ export default function TransferScreen({
       return;
     }
     if ((rail === 'ach' || rail === 'wire') && (!recipientName.trim() || !bankName.trim() || !/^\d{4,17}$/.test(externalAccountNumber))) {
-      setError('Enter the recipient name, bank name, and an account number containing 4–17 digits.');
+      const missingField = !recipientName.trim() ? 'tf-external-name' : !bankName.trim() ? 'tf-bank-name' : 'tf-external-account';
+      fail('Enter the recipient name, bank name, and an account number containing 4–17 digits.', missingField);
       return;
     }
     if ((rail === 'ach' || rail === 'wire') && !isValidDomesticRoutingNumber(routingNumber)) {
-      setError('Enter a valid 9-digit U.S. ABA routing number. Check the routing number’s digits.');
+      fail('Enter a valid 9-digit U.S. ABA routing number. Check the routing number’s digits.', 'tf-routing');
       return;
     }
     if (!Number.isFinite(parsed) || transferAmount <= 0) {
-      setError('Enter an amount greater than $0.00.');
+      fail('Enter an amount greater than $0.00.', 'tf-amount');
       return;
     }
     if (transferAmount + transferFee > from.available + 1e-9) {
-      setError(`Insufficient available balance. ${from.name} has ${money(from.available)} available${transferFee ? ` (a $${transferFee} wire fee also applies)` : ''}.`);
+      fail(`Insufficient available balance. ${from.name} has ${money(from.available)} available${transferFee ? ` (a $${transferFee} wire fee also applies)` : ''}.`, 'tf-amount');
       return;
     }
     setError(null);
