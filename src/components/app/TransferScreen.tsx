@@ -316,7 +316,7 @@ export default function TransferScreen({
       rail,
       fromId,
       toId: rail === 'transfer' ? toId : undefined,
-      payeeName: rail === 'billpay' ? payee?.name : rail === 'p2p' ? recipientName.trim() : undefined,
+      payeeName: rail === 'billpay' ? payee?.name : rail === 'p2p' || rail === 'ach' || rail === 'wire' ? recipientName.trim() : undefined,
       payeeId: rail === 'billpay' ? payee?.id : undefined,
       recipientContact: rail === 'p2p' ? recipientContact.trim() : undefined,
       routingNumber: rail === 'ach' || rail === 'wire' ? routingNumber : undefined,
