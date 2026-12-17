@@ -5410,7 +5410,7 @@ async function handleApi(req, res, url) {
       return sendJson(res, 400, { error: 'Enter a valid wire amount.' });
     }
     const updated = JSON.parse(JSON.stringify(user));
-    const from = updated.accounts.find((a) => a.id === body.fromId && (a.type === 'checking' || a.type === 'savings'));
+    const from = updated.accounts.find((a) => a.id === body.fromId && isDepositAccountType(a.type));
     if (!from) return sendJson(res, 400, { error: 'Source account not found.' });
     if (amount + fee > from.balance) {
       recordCustomerAudit('Failed wire transfer', {
