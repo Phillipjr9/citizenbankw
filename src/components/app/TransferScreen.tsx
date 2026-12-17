@@ -713,7 +713,7 @@ export default function TransferScreen({
               onClick: reset,
             }}
           />
-          {(rail === 'transfer' || rail === 'ach' || rail === 'wire') && serverTransactionId && (
+          {(rail === 'transfer' || rail === 'wire') && serverTransactionId && (
             <p className="tf-hint mt-3" role="status">A confirmation message with this transaction ID was sent to your secure messages.</p>
           )}
         </div>

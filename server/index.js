@@ -5526,7 +5526,6 @@ async function handleApi(req, res, url) {
       simulated: true,
     });
     rememberExternalLinkedAccount(updated, { name: recipient, bankName, routingNumber, accountNumber, accountType, rail: 'ach' });
-    addTransferConfirmation(updated, { transactionId, accountId: from.id, description: from.transactions[0].description, amount: -amount, rail: 'ACH', details: { fromName: from.name, recipient, bankName, accountType, accountLastFour: lastFour } });
     updateUser(updated);
     postSimulatorLedgerTransaction({
       id: transactionId,
