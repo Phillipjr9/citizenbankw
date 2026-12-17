@@ -221,8 +221,8 @@ export default function TransferScreen({
     transfer: 'INTERNAL ACCOUNT TRANSFER',
     billpay: 'BILL PAY ENTRY',
     p2p: 'PERSON-TO-PERSON ENTRY',
-    ach: 'DOMESTIC ACH ENTRY',
-    wire: 'DOMESTIC WIRE ENTRY',
+    ach: 'DOMESTIC ACH TRANSFER REQUEST',
+    wire: 'DOMESTIC WIRE TRANSFER REQUEST',
   } as const)[rail];
   const transferFee = rail === 'wire' ? 25 : 0;
 
@@ -621,7 +621,7 @@ export default function TransferScreen({
             </div>
             <div>
               <dt>Schedule</dt>
-              <dd>One-time application record</dd>
+              <dd>One-time transfer request</dd>
             </div>
             {memo.trim() && (
               <div>
@@ -653,7 +653,7 @@ export default function TransferScreen({
                 : rail === 'p2p'
                   ? `Recording person-to-person entry for ${recipientName.trim()}`
                   : rail === 'ach' || rail === 'wire'
-                    ? `Recording a domestic ${rail.toUpperCase()} application entry to ${recipientName.trim()}`
+                    ? `Submitting a domestic ${rail.toUpperCase()} transfer request for ${recipientName.trim()}`
                     : 'Recording Internal Account Transfer'
             }
             steps={processingSteps}
@@ -671,9 +671,9 @@ export default function TransferScreen({
                 : rail === 'p2p'
                   ? 'Person-to-Person Entry Recorded'
                   : rail === 'ach'
-                    ? 'ACH Entry Saved'
+                    ? 'ACH Request Submitted'
                     : rail === 'wire'
-                      ? 'Wire Entry Saved'
+                      ? 'Wire Request Submitted'
                       : 'Sent Successfully'
             }
             subtitle={`${from.name} ${from.masked} → ${destinationLabel}`}
@@ -683,7 +683,7 @@ export default function TransferScreen({
             rows={[
               { label: 'From Account', value: `${from.name} ${from.masked}` },
               { label: rail === 'transfer' ? 'To Account' : 'Recipient / Payee', value: destinationLabel },
-              { label: 'Processing', value: 'One-time application record' },
+              { label: 'Processing', value: 'One-time transfer request' },
               { label: 'Effective Date', value: new Date().toLocaleDateString('en-US') },
               { label: 'Remaining Available', value: money(from.available) },
             ]}
