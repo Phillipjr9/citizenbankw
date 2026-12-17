@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from '../utils/usePrefersReducedMotion';
 import { money } from './app/appData';
 
@@ -125,10 +125,12 @@ export function PaymentProcessingStage({
   const reducedMotion = usePrefersReducedMotion();
   const [activeStep, setActiveStep] = useState(0);
   const [progress, setProgress] = useState(reducedMotion ? 100 : 12);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
     if (reducedMotion) {
-      const quick = window.setTimeout(onComplete, 120);
+      const quick = window.setTimeout(() => onCompleteRef.current(), 120);
       return () => window.clearTimeout(quick);
     }
 
@@ -144,7 +146,7 @@ export function PaymentProcessingStage({
       setProgress(100);
     }, 1220);
     const t4 = window.setTimeout(() => {
-      onComplete();
+      onCompleteRef.current();
     }, 1420);
 
     return () => {
@@ -153,7 +155,7 @@ export function PaymentProcessingStage({
       window.clearTimeout(t3);
       window.clearTimeout(t4);
     };
-  }, [onComplete, reducedMotion]);
+  }, [reducedMotion]);
 
   return (
     <div className="pay-proc" role="status" aria-live="polite">
