@@ -6,9 +6,13 @@ import {
   PaymentProcessingStage,
   PaymentSuccessCelebration,
 } from '../PaymentAnimations';
-import { money, signedMoney, type AppAccount } from './appData';
+import { money, signedMoney, type AppAccount, type AppExternalAccount } from './appData';
 
 type AppPayee = { id: string; name: string; accountNumber?: string; category?: string };
+
+// Payment endpoints accept deposit accounts: checking, savings, and CDs.
+const isTransferAccount = (account: AppAccount) =>
+  ['checking', 'savings', 'cd'].includes(account.type.trim().toLowerCase());
 
 export type PaymentRail = 'transfer' | 'billpay' | 'p2p' | 'ach' | 'wire';
 
@@ -141,12 +145,14 @@ export default function TransferScreen({
   mode,
   accounts,
   payees,
+  externalAccounts,
   onTransfer,
   onAddPayee,
 }: {
   mode: 'new' | 'activity';
   accounts: AppAccount[];
   payees: AppPayee[];
+  externalAccounts: AppExternalAccount[];
   onTransfer: (input: TransferInput) => Promise<void>;
   onAddPayee: (name: string, accountNumber: string) => Promise<AppPayee>;
 }) {
@@ -162,6 +168,7 @@ export default function TransferScreen({
   const [routingNumber, setRoutingNumber] = useState('');
   const [externalAccountNumber, setExternalAccountNumber] = useState('');
   const [externalAccountType, setExternalAccountType] = useState<'checking' | 'savings'>('checking');
+  const [selectedExternalAccountId, setSelectedExternalAccountId] = useState('');
   const [memo, setMemo] = useState('');
   const [amount, setAmount] = useState('');
   const [step, setStep] = useState<'form' | 'review' | 'processing' | 'done'>('form');
@@ -253,7 +260,7 @@ export default function TransferScreen({
     if (!fromId && accounts.length > 0) {
       // Pre-select the account with the highest balance for quick testing on Bill Pay / P2P
       if (next !== 'transfer') {
-        const richest = [...accounts].sort((a, b) => b.available - a.available)[0];
+        const richest = accounts.filter(isTransferAccount).sort((a, b) => b.available - a.available)[0];
         if (richest) setFromId(richest.id);
       }
     }
@@ -399,10 +406,10 @@ export default function TransferScreen({
             railLabel={railBadge}
           />
 
-          <AccountSelect id="tf-from" label="From" value={fromId} accounts={(rail === 'ach' || rail === 'wire' || rail === 'billpay' || rail === 'p2p') ? accounts.filter((account) => ['Checking', 'Savings'].includes(account.type)) : accounts} onChange={setFromId} />
+          <AccountSelect id="tf-from" label="From" value={fromId} accounts={accounts.filter(isTransferAccount)} onChange={setFromId} />
 
           {rail === 'transfer' && (
-            <AccountSelect id="tf-to" label="To" value={toId} accounts={accounts} onChange={setToId} exclude={fromId} />
+            <AccountSelect id="tf-to" label="To" value={toId} accounts={accounts.filter(isTransferAccount)} onChange={setToId} exclude={fromId} />
           )}
 
           {rail === 'billpay' && (
@@ -451,22 +458,45 @@ export default function TransferScreen({
           {(rail === 'ach' || rail === 'wire') && (
             <>
               <div className="tf-field">
+                <label className="tf-label" htmlFor="tf-external-saved">Saved external account</label>
+                <span className="tf-select">
+                  <select id="tf-external-saved" value={selectedExternalAccountId} onChange={(event) => {
+                    const id = event.target.value;
+                    setSelectedExternalAccountId(id);
+                    const saved = externalAccounts.find((item) => item.id === id);
+                    if (saved) {
+                      setRecipientName(saved.name);
+                      setRoutingNumber(saved.routingNumber);
+                      setExternalAccountNumber(saved.accountNumber);
+                      setExternalAccountType(saved.accountType);
+                    } else {
+                      setRecipientName(''); setRoutingNumber(''); setExternalAccountNumber(''); setExternalAccountType('checking');
+                    }
+                  }}>
+                    <option value="">Enter a new external account</option>
+                    {externalAccounts.map((item) => <option key={item.id} value={item.id}>{item.name} · account ending {item.accountNumber.slice(-4)}</option>)}
+                  </select>
+                  <ChevronDown className="tf-chev" />
+                </span>
+                <p className="tf-hint">Recipient details are saved to your account after a successful ACH or wire entry.</p>
+              </div>
+              <div className="tf-field">
                 <label className="tf-label" htmlFor="tf-external-name">Recipient Name</label>
-                <span className="tf-amount"><input id="tf-external-name" type="text" autoComplete="off" placeholder="Name on external account" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} required /></span>
+                <span className="tf-amount"><input id="tf-external-name" type="text" autoComplete="off" placeholder="Name on external account" value={recipientName} onChange={(e) => { setSelectedExternalAccountId(''); setRecipientName(e.target.value); }} required /></span>
               </div>
               <div className="tf-field">
                 <label className="tf-label" htmlFor="tf-routing">9-digit Routing Number</label>
-                <span className="tf-amount"><input id="tf-routing" inputMode="numeric" autoComplete="off" maxLength={9} placeholder="Routing number" value={routingNumber} onChange={(e) => setRoutingNumber(e.target.value.replace(/\D/g, '').slice(0, 9))} required /></span>
+                <span className="tf-amount"><input id="tf-routing" inputMode="numeric" autoComplete="off" maxLength={9} placeholder="Routing number" value={routingNumber} onChange={(e) => { setSelectedExternalAccountId(''); setRoutingNumber(e.target.value.replace(/\D/g, '').slice(0, 9)); }} required /></span>
               </div>
               <div className="tf-field">
                 <label className="tf-label" htmlFor="tf-external-account">Recipient Account Number</label>
-                <span className="tf-amount"><input id="tf-external-account" inputMode="numeric" autoComplete="off" maxLength={17} placeholder="Account number" value={externalAccountNumber} onChange={(e) => setExternalAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 17))} required /></span>
+                <span className="tf-amount"><input id="tf-external-account" inputMode="numeric" autoComplete="off" maxLength={17} placeholder="Account number" value={externalAccountNumber} onChange={(e) => { setSelectedExternalAccountId(''); setExternalAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 17)); }} required /></span>
               </div>
               <div className="tf-field">
                 <label className="tf-label" htmlFor="tf-external-type">Account Type</label>
-                <span className="tf-select"><select id="tf-external-type" value={externalAccountType} onChange={(e) => setExternalAccountType(e.target.value as 'checking' | 'savings')}><option value="checking">Checking</option><option value="savings">Savings</option></select><ChevronDown className="tf-chev" /></span>
+                <span className="tf-select"><select id="tf-external-type" value={externalAccountType} onChange={(e) => { setSelectedExternalAccountId(''); setExternalAccountType(e.target.value as 'checking' | 'savings'); }}><option value="checking">Checking</option><option value="savings">Savings</option></select><ChevronDown className="tf-chev" /></span>
               </div>
-              <p className="tf-hint">This creates an application-only {rail === 'ach' ? 'ACH' : 'wire'} entry; it is not sent to a bank or payment network. Recipient banking details are not saved.</p>
+
             </>
           )}
 
@@ -508,7 +538,7 @@ export default function TransferScreen({
 
           <div className="tf-field">
             <span className="tf-label">Processing</span>
-            <p className="tf-hint">One-time application record; this screen does not set up recurring payments or send funds externally.</p>
+            <p className="tf-hint">One-time payment.</p>
           </div>
 
           {rail !== 'transfer' && (
