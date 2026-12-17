@@ -160,6 +160,8 @@ try {
   assert.ok(achJournal, 'ACH entry is mirrored in the simulator journal');
   assert.equal(achJournal.entries.reduce((sum, entry) => sum + entry.amountMinor, 0), 0, 'ACH journal balances in integer cents');
   const achTransactionId = achChecking.transactions[0].id;
+  assert.ok(achTransactionId, 'successful ACH response includes a server transaction ID');
+  assert.equal(achResult.user.messages[0].transactionLink.transactionId, achTransactionId, 'ACH confirmation message links to the server transaction ID');
   const heldReview = await request(`/api/admin/users/${created.user.id}/transactions/${achTransactionId}/review`, { token: login.token, method: 'POST', body: { action: 'held', message: 'We are reviewing this transfer. Please contact support if you have questions.' } });
   assert.equal(heldReview.transaction.transferReviewStatus, 'held', 'admin hold updates the transfer review status');
   assert.equal(heldReview.message.transactionLink.transactionId, achTransactionId, 'hold notice is linked to the transaction');

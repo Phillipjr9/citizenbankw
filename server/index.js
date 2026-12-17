@@ -425,6 +425,17 @@ function publicMessage(message) {
   return rest;
 }
 
+function addTransferConfirmation(user, { transactionId, accountId, description, amount, category, rail }) {
+  if (!Array.isArray(user.messages)) user.messages = [];
+  const now = new Date().toISOString();
+  user.messages.unshift({
+    id: uid(), subject: `${rail} request confirmation`, category: rail === 'wire' ? 'wire' : 'account',
+    sender: 'advisor', senderName: 'Citizens Bank Support', body: `Your ${rail} request was submitted. Confirmation ID: ${transactionId}. This is an application confirmation; it does not mean funds were sent through a bank payment network.`,
+    createdAt: now, readByCustomer: false, readByAdmin: true,
+    transactionLink: { transactionId, accountId, transactionDescription: description, transactionAmount: Number(amount), transactionDate: now },
+  });
+}
+
 function rememberExternalLinkedAccount(user, { name, bankName, routingNumber, accountNumber, accountType, rail }) {
   if (!Array.isArray(user.externalAccounts)) user.externalAccounts = [];
   const now = new Date().toISOString();
@@ -5105,6 +5116,8 @@ async function handleApi(req, res, url) {
       category: 'Transfer',
       status: 'posted',
     });
+    const transactionId = from.transactions[0].id;
+    addTransferConfirmation(updated, { transactionId, accountId: from.id, description: from.transactions[0].description, amount: -amount, category: 'Transfer', rail: 'internal transfer' });
     updateUser(updated);
     recordCustomerAudit('Customer completed internal transfer', {
       category: 'money',
@@ -5113,7 +5126,7 @@ async function handleApi(req, res, url) {
       summary: `${user.fullName} (@${user.username}) transferred ${formatUsdSimple(amount)} from ${from.name} (…${from.mask}) to ${to.name} (…${to.mask}).`,
       details: { fromAccount: `${from.name} (…${from.mask})`, toAccount: `${to.name} (…${to.mask})`, amount, memo: body.memo || '' },
     });
-    return sendJson(res, 200, { user: publicUser(updated) });
+    return sendJson(res, 200, { user: publicUser(updated), transactionId });
   }
 
   if (pathname === '/api/payees' && method === 'POST') {
@@ -5447,6 +5460,7 @@ async function handleApi(req, res, url) {
       simulated: true,
     });
     rememberExternalLinkedAccount(updated, { name: recipient, bankName, routingNumber, accountNumber, accountType, rail: 'wire' });
+    addTransferConfirmation(updated, { transactionId: transferId, accountId: from.id, description: from.transactions.find((item) => item.id === transferId)?.description || `Wire request to ${recipient}`, amount: -amount, category: 'Wire', rail: 'wire' });
     updateUser(updated);
     postSimulatorLedgerTransaction({
       id: transferId,
@@ -5502,6 +5516,7 @@ async function handleApi(req, res, url) {
       simulated: true,
     });
     rememberExternalLinkedAccount(updated, { name: recipient, bankName, routingNumber, accountNumber, accountType, rail: 'ach' });
+    addTransferConfirmation(updated, { transactionId, accountId: from.id, description: from.transactions[0].description, amount: -amount, category: 'ACH', rail: 'ACH' });
     updateUser(updated);
     postSimulatorLedgerTransaction({
       id: transactionId,

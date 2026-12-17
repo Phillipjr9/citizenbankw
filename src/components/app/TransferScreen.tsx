@@ -154,7 +154,7 @@ export default function TransferScreen({
   accounts: AppAccount[];
   payees: AppPayee[];
   externalAccounts: AppExternalAccount[];
-  onTransfer: (input: TransferInput) => Promise<void>;
+  onTransfer: (input: TransferInput) => Promise<{ transactionId?: string } | void>;
   onAddPayee: (name: string, accountNumber: string) => Promise<AppPayee>;
 }) {
   const [rail, setRail] = useState<PaymentRail>('transfer');
@@ -176,6 +176,7 @@ export default function TransferScreen({
   const [step, setStep] = useState<'form' | 'review' | 'processing' | 'done'>('form');
   const [error, setError] = useState<string | null>(null);
   const [reference, setReference] = useState('');
+  const [serverTransactionId, setServerTransactionId] = useState('');
 
   if (mode === 'activity') return <ActivityView accounts={accounts} />;
 
@@ -312,7 +313,7 @@ export default function TransferScreen({
 
   const finalizePayment = useCallback(async () => {
     try {
-      await onTransfer({
+      const result = await onTransfer({
       rail,
       fromId,
       toId: rail === 'transfer' ? toId : undefined,
@@ -327,6 +328,7 @@ export default function TransferScreen({
       amount: transferAmount,
       reference,
       });
+      setServerTransactionId(result?.transactionId || '');
       setStep('done');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'The application record could not be saved.');
@@ -339,6 +341,7 @@ export default function TransferScreen({
     setAmount('');
     setMemo('');
     setError(null);
+    setServerTransactionId('');
   };
 
   const stepIndex = step === 'form' ? 0 : step === 'review' ? 1 : 2;
@@ -684,6 +687,7 @@ export default function TransferScreen({
               { label: 'From Account', value: `${from.name} ${from.masked}` },
               { label: rail === 'transfer' ? 'To Account' : 'Recipient / Payee', value: destinationLabel },
               { label: 'Processing', value: 'One-time transfer request' },
+              ...(serverTransactionId ? [{ label: 'Transaction ID', value: serverTransactionId }] : []),
               { label: 'Effective Date', value: new Date().toLocaleDateString('en-US') },
               { label: 'Remaining Available', value: money(from.available) },
             ]}
@@ -696,6 +700,9 @@ export default function TransferScreen({
               onClick: reset,
             }}
           />
+          {(rail === 'transfer' || rail === 'ach' || rail === 'wire') && serverTransactionId && (
+            <p className="tf-hint mt-3" role="status">A confirmation message with this transaction ID was sent to your secure messages.</p>
+          )}
         </div>
       )}
     </div>

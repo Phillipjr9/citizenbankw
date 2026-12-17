@@ -171,6 +171,7 @@ export default function AppDashboard({ route }: { route: Route }) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || 'This request could not be completed.');
     if (result.user) applyApiUser(result.user as ApiCustomer);
+    return { transactionId: String(result.transactionId || result.transfer?.id || '') };
   };
 
   const addPayee = async (name: string, accountNumber: string): Promise<ApiPayee> => {
