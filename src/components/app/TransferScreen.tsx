@@ -36,6 +36,11 @@ function round2(value: number) {
   return Math.round(value * 100) / 100;
 }
 
+function isValidDomesticRoutingNumber(value: string) {
+  return /^\d{9}$/.test(value)
+    && [...value].reduce((sum, digit, index) => sum + Number(digit) * [3, 7, 1][index % 3], 0) % 10 === 0;
+}
+
 function AccountSelect({
   id,
   label,
@@ -287,8 +292,12 @@ export default function TransferScreen({
       setError('Enter the recipient’s name and mobile number or email.');
       return;
     }
-    if ((rail === 'ach' || rail === 'wire') && (!recipientName.trim() || !bankName.trim() || !/^\d{9}$/.test(routingNumber) || !/^\d{4,17}$/.test(externalAccountNumber))) {
-      setError('Enter the recipient name, bank name, valid 9-digit routing number, and account number.');
+    if ((rail === 'ach' || rail === 'wire') && (!recipientName.trim() || !bankName.trim() || !/^\d{4,17}$/.test(externalAccountNumber))) {
+      setError('Enter the recipient name, bank name, and an account number containing 4–17 digits.');
+      return;
+    }
+    if ((rail === 'ach' || rail === 'wire') && !isValidDomesticRoutingNumber(routingNumber)) {
+      setError('Enter a valid 9-digit U.S. ABA routing number. Check the routing number’s digits.');
       return;
     }
     if (!Number.isFinite(parsed) || transferAmount <= 0) {

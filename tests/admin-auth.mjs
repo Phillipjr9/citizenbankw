@@ -172,12 +172,13 @@ try {
   const releasedReview = await request(`/api/admin/users/${created.user.id}/transactions/${achTransactionId}/review`, { token: login.token, method: 'POST', body: { action: 'released', message: 'Our review is complete. The app review hold has been removed.' } });
   assert.equal(releasedReview.transaction.transferReviewStatus, 'released', 'admin can release a held transfer from review');
   await request(`/api/admin/users/${created.user.id}/transactions/${achTransactionId}/review`, { token: login.token, method: 'POST', expected: 409, body: { action: 'released', message: 'Duplicate release attempt.' } });
-  await request('/api/ach', {
+  const invalidAchRouting = await request('/api/ach', {
     token: customerLogin.token,
     method: 'POST',
     expected: 400,
-    body: { fromId: opened.account.id, recipient: 'Invalid Recipient', routingNumber: '123456789', accountNumber: '12345', amount: 10 },
+    body: { fromId: opened.account.id, recipient: 'Invalid Recipient', bankName: 'Test Bank', routingNumber: '123456789', accountNumber: '12345', amount: 10 },
   });
+  assert.equal(invalidAchRouting.error, 'The 9-digit ABA routing number is invalid. Check the digits and try again.');
   const wireResult = await request('/api/wires', {
     token: customerLogin.token,
     method: 'POST',

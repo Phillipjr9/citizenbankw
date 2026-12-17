@@ -5423,9 +5423,11 @@ async function handleApi(req, res, url) {
     const recipientAccountValid = wireType === 'domestic'
       ? /^\d{4,17}$/.test(accountNumber)
       : /^[A-Za-z0-9-]{4,34}$/.test(accountNumber);
-    if (!recipient || !bankName || (wireType === 'domestic' ? !domesticRoutingValid : routingNumber.length < 8) || !recipientAccountValid) {
-      return sendJson(res, 400, { error: wireType === 'domestic' ? 'Enter a recipient name, bank name, valid 9-digit ABA routing number, and a 4–17 digit account number.' : 'Enter a recipient name and valid international bank and account details.' });
-    }
+    if (!recipient) return sendJson(res, 400, { error: 'Enter the recipient name.' });
+    if (!bankName) return sendJson(res, 400, { error: 'Enter the recipient bank name.' });
+    if (wireType === 'domestic' && !domesticRoutingValid) return sendJson(res, 400, { error: 'The 9-digit ABA routing number is invalid. Check the digits and try again.' });
+    if (wireType === 'international' && routingNumber.length < 8) return sendJson(res, 400, { error: 'Enter valid international bank routing details.' });
+    if (!recipientAccountValid) return sendJson(res, 400, { error: wireType === 'domestic' ? 'Enter an account number containing 4–17 digits.' : 'Enter valid international account details.' });
     if (amount === null) {
       return sendJson(res, 400, { error: 'Enter a valid wire amount.' });
     }
@@ -5501,9 +5503,10 @@ async function handleApi(req, res, url) {
     const accountType = body.accountType === 'savings' ? 'savings' : 'checking';
     const routingIsValid = /^\d{9}$/.test(routingNumber)
       && [...routingNumber].reduce((sum, digit, index) => sum + Number(digit) * [3, 7, 1][index % 3], 0) % 10 === 0;
-    if (!recipient || !bankName || !routingIsValid || !/^\d{4,17}$/.test(accountNumber)) {
-      return sendJson(res, 400, { error: 'Enter the recipient name, bank name, valid 9-digit ABA routing number, and a 4–17 digit account number.' });
-    }
+    if (!recipient) return sendJson(res, 400, { error: 'Enter the recipient name.' });
+    if (!bankName) return sendJson(res, 400, { error: 'Enter the recipient bank name.' });
+    if (!routingIsValid) return sendJson(res, 400, { error: 'The 9-digit ABA routing number is invalid. Check the digits and try again.' });
+    if (!/^\d{4,17}$/.test(accountNumber)) return sendJson(res, 400, { error: 'Enter an account number containing 4–17 digits.' });
     if (amount === null) return sendJson(res, 400, { error: 'Enter a valid ACH amount (up to $1,000,000).' });
     const updated = JSON.parse(JSON.stringify(user));
     const from = updated.accounts.find((account) => account.id === body.fromId && isDepositAccountType(account.type));
