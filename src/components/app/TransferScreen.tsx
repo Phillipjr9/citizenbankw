@@ -351,7 +351,6 @@ export default function TransferScreen({
       <div className="pay-header-row">
         <div>
           <h1 className="app-page-title">Move Money &amp; Payments</h1>
-          <p className="app-view-intro">Submit an internal transfer, domestic ACH or wire request, Bill Pay request, or person-to-person request. External requests are saved in this app and are not sent to another bank or payment network.</p>
         </div>
         <button
           type="button"
