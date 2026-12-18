@@ -14,16 +14,29 @@ export default function LoginPage() {
 
   const canSubmit = username.trim().length > 0 && password.length > 0 && !loading;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSubmit) return;
     setError(null);
     setLoading(true);
-    /* Demo sign-in: any credentials take you to the dashboard preview. */
-    window.setTimeout(() => {
-      setLoading(false);
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Sign-in could not be completed.');
+      if (result.admin) { navigate('/admin'); return; }
+      if (!result.user) throw new Error('No customer account was returned.');
       navigate('/dashboard');
-    }, 900);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to sign in. Please try again.');
+    } finally {
+      setLoading(false);
+      setPassword('');
+    }
   };
 
   return (
@@ -78,8 +91,8 @@ export default function LoginPage() {
             </button>
           </div>
 
-          <button type="submit" className="bank-signin-btn" disabled={!canSubmit}>
-            {loading ? 'SIGNING IN…' : 'SIGN IN'}
+          <button type="submit" className="bank-signin-btn" disabled={!canSubmit} aria-busy={loading}>
+            {loading ? <><span className="bank-login-spinner" aria-hidden="true" />SIGNING IN…</> : 'SIGN IN'}
           </button>
 
           {error && (
@@ -109,6 +122,7 @@ export default function LoginPage() {
             <Link to="/forgot-password">Forgot Password</Link>
             <Link to="/forgot-username">Forgot Username</Link>
           </nav>
+          <p className="bank-admin-entry"><Link to="/admin">Administrator sign-in</Link></p>
         </form>
 
         <div className="bank-login-foot">

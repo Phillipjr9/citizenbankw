@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from '../utils/usePrefersReducedMotion';
 import { money } from './app/appData';
 
@@ -106,9 +106,9 @@ export function PaymentFlowTrack({
    Multi-Stage Payment Processing Animation
 ------------------------------------------------------------------- */
 const DEFAULT_STEPS = [
-  'Verifying account & available funds',
-  'Encrypting Citizens secure payment rail',
-  'Posting real-time confirmation receipt',
+  'Validating the submitted application details',
+  'Recording the requested account activity',
+  'Updating application balances and history',
 ];
 
 export function PaymentProcessingStage({
@@ -125,10 +125,12 @@ export function PaymentProcessingStage({
   const reducedMotion = usePrefersReducedMotion();
   const [activeStep, setActiveStep] = useState(0);
   const [progress, setProgress] = useState(reducedMotion ? 100 : 12);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
     if (reducedMotion) {
-      const quick = window.setTimeout(onComplete, 120);
+      const quick = window.setTimeout(() => onCompleteRef.current(), 120);
       return () => window.clearTimeout(quick);
     }
 
@@ -144,7 +146,7 @@ export function PaymentProcessingStage({
       setProgress(100);
     }, 1220);
     const t4 = window.setTimeout(() => {
-      onComplete();
+      onCompleteRef.current();
     }, 1420);
 
     return () => {
@@ -153,7 +155,7 @@ export function PaymentProcessingStage({
       window.clearTimeout(t3);
       window.clearTimeout(t4);
     };
-  }, [onComplete, reducedMotion]);
+  }, [reducedMotion]);
 
   return (
     <div className="pay-proc" role="status" aria-live="polite">
@@ -246,7 +248,7 @@ export function PaymentSuccessCelebration({
 
       <div className="pay-receipt">
         <div className="pay-receipt-head">
-          <span>CONFIRMATION RECEIPT</span>
+          <span>APPLICATION ACTIVITY RECORD</span>
           <button type="button" className="pay-copy-btn" onClick={copyRef}>
             {copied ? 'Copied ✓' : `${reference} ⧉`}
           </button>
@@ -278,7 +280,7 @@ export function PaymentSuccessCelebration({
 /* ------------------------------------------------------------------
    Interactive Contactless Tap-to-Pay Visualizer
 ------------------------------------------------------------------- */
-const DEMO_MERCHANTS = [
+const EXAMPLE_MERCHANTS = [
   { name: 'Sheetz #0383 — Elkins, WV', amount: 18.45 },
   { name: 'TipTop Coffee Co. — Thomas, WV', amount: 6.75 },
   { name: 'Buckhannon Hardware & Supply', amount: 42.9 },
@@ -289,7 +291,7 @@ export function ContactlessTapVisualizer() {
   const [merchantIdx, setMerchantIdx] = useState(0);
   const [phase, setPhase] = useState<'idle' | 'tapping' | 'authorizing' | 'approved'>('idle');
 
-  const merchant = DEMO_MERCHANTS[merchantIdx];
+  const merchant = EXAMPLE_MERCHANTS[merchantIdx];
 
   const triggerTap = () => {
     if (phase === 'tapping' || phase === 'authorizing') return;
@@ -303,12 +305,12 @@ export function ContactlessTapVisualizer() {
   };
 
   const nextMerchant = () => {
-    setMerchantIdx((idx) => (idx + 1) % DEMO_MERCHANTS.length);
+    setMerchantIdx((idx) => (idx + 1) % EXAMPLE_MERCHANTS.length);
     setPhase('idle');
   };
 
   return (
-    <section className="dmod-card tap-demo-card" aria-label="Interactive contactless tap to pay preview">
+    <section className="dmod-card tap-example-card" aria-label="Interactive contactless tap to pay preview">
       <header className="dmod-card-bar">
         <h3>TAP. PAY. DONE. — INTERACTIVE CONTACTLESS PREVIEW</h3>
         <span className="dmod-pill is-on">TOKENIZED NFC</span>
@@ -383,7 +385,7 @@ export function ContactlessTapVisualizer() {
             {phase === 'approved' ? 'Tap Again to Replay' : `Simulate Tap to Pay (${money(merchant.amount)})`}
           </button>
           <button type="button" className="dmod-btn dmod-btn--outline" onClick={nextMerchant}>
-            Switch Sample Merchant
+            Switch Example Merchant
           </button>
         </div>
       </div>

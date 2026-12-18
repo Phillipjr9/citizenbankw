@@ -39,6 +39,7 @@ export default function Header() {
   const [asked, setAsked] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [loginLoading, setLoginLoading] = useState(false);
   const loginRef = useRef<HTMLDivElement>(null);
 
   const menuBtnRef = useRef<HTMLButtonElement>(null);
@@ -177,8 +178,9 @@ export default function Header() {
     setLoginOpen(false);
   };
 
-  const submitLogin = (event: React.FormEvent<HTMLFormElement>) => {
+  const submitLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (loginLoading) return;
     const form = event.currentTarget;
     const username = (form.elements.namedItem('username') as HTMLInputElement | null)?.value.trim() ?? '';
     const password = (form.elements.namedItem('password') as HTMLInputElement | null)?.value ?? '';
@@ -187,8 +189,24 @@ export default function Header() {
       return;
     }
     setLoginError(null);
-    setLoginOpen(false);
-    navigate('/dashboard');
+    setLoginLoading(true);
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ username, password }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Sign-in could not be completed.');
+      if (!result.admin && !result.user) throw new Error('No account was returned. Please try again.');
+      setLoginOpen(false);
+      navigate(result.admin ? '/admin' : '/dashboard');
+    } catch (cause) {
+      setLoginError(cause instanceof Error ? cause.message : 'Unable to sign in. Please try again.');
+    } finally {
+      setLoginLoading(false);
+    }
   };
 
   return (
@@ -266,9 +284,8 @@ export default function Header() {
                       placeholder="Password"
                       autoComplete="current-password"
                     />
-                    <button type="submit" className="signin">
-                      <LockIcon style={{ width: 15, height: 15, verticalAlign: '-2px', marginRight: 6 }} />
-                      Sign In
+                    <button type="submit" className="signin" disabled={loginLoading} aria-busy={loginLoading}>
+                      {loginLoading ? <><span className="header-login-spinner" aria-hidden="true" />Signing in…</> : <><LockIcon style={{ width: 15, height: 15, verticalAlign: '-2px', marginRight: 6 }} />Sign In</>}
                     </button>
                     {loginError && (
                       <p className="account-note" role="alert">

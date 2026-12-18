@@ -6,61 +6,96 @@ import logoColor from '../../assets/bank/logo-color.png';
 
 type DashTab = 'accounts' | 'info';
 
-/** Blue line chart of monthly balances (SVG, matches r2.jpg & r6.jpg). */
+function parseChartDate(value: string): Date | null {
+  const usDate = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const parsed = usDate
+    ? new Date(Number(usDate[3]), Number(usDate[1]) - 1, Number(usDate[2]))
+    : new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+/** Monthly balance trend reconstructed from this account's dated ledger entries. */
 function ActivityChart({ account }: { account: AppAccount }) {
   const width = 560;
   const height = 300;
-  const padL = 62;
+  const padL = 70;
   const padR = 14;
-  const padT = 18;
-  const padB = 66;
+  const padT = 20;
+  const padB = 64;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
-  const stepX = plotW / 12;
-  const ticks = [1, 0.8, 0.6, 0.4, 0.2, 0, -0.2, -0.4, -0.6, -0.8, -1];
-  const midY = padT + plotH / 2;
-  const unit = plotH / 2;
-  const labels = ['3/19', '4/19', '5/19', '6/19', '7/19', '8/19', '9/19', '10/19', '11/19', '12/19', '1/20', '2/20', 'Today'];
+  const now = new Date();
+  const currentBalance = Number(account.current ?? account.available) || 0;
+  const transactions = account.transactions.flatMap((transaction) => {
+    const date = parseChartDate(transaction.date);
+    const amount = Number(transaction.amount);
+    return date && Number.isFinite(amount) && date <= now ? [{ date, amount }] : [];
+  });
+  const points = Array.from({ length: 12 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - 11 + index, 1);
+    const laterActivity = transactions.reduce((sum, transaction) => transaction.date >= date ? sum + transaction.amount : sum, 0);
+    return {
+      date,
+      label: date.toLocaleDateString('en-US', { month: 'short' }),
+      balance: currentBalance - laterActivity,
+    };
+  });
+  points.push({ date: now, label: 'Today', balance: currentBalance });
+
+  const values = points.map((point) => point.balance);
+  const rawMin = Math.min(...values);
+  const rawMax = Math.max(...values);
+  const padding = Math.max((rawMax - rawMin) * 0.12, Math.max(Math.abs(rawMax), 1) * 0.04, 1);
+  const min = rawMin - padding;
+  const max = rawMax + padding;
+  const span = max - min || 1;
+  const yFor = (value: number) => padT + ((max - value) / span) * plotH;
+  const stepX = plotW / (points.length - 1);
+  const tickValues = Array.from({ length: 5 }, (_, index) => max - (span * index) / 4);
+  const compactMoney = new Intl.NumberFormat('en-US', {
+    style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1,
+  });
 
   return (
     <div className="rchart">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Monthly activity chart for ${account.name}`}>
-        {ticks.map((tick) => {
-          const y = midY - tick * unit;
-          const label = tick === 0 ? '$0.00' : tick > 0 ? `$${tick.toFixed(2)}` : `-$${Math.abs(tick).toFixed(2)}`;
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Monthly account balance trend for ${account.name}, based on recorded transactions`}>
+        {tickValues.map((value, index) => {
+          const y = yFor(value);
           return (
-            <g key={tick}>
+            <g key={index}>
               <line x1={padL} x2={width - padR} y1={y} y2={y} className="rchart-grid" />
               <text x={padL - 7} y={y + 3.5} textAnchor="end" className="rchart-tick">
-                {label}
+                {compactMoney.format(value)}
               </text>
             </g>
           );
         })}
         <polyline
-          points={Array.from({ length: 13 }, (_, i) => `${padL + i * stepX},${midY}`).join(' ')}
+          points={points.map((point, index) => `${padL + index * stepX},${yFor(point.balance)}`).join(' ')}
           className="rchart-line"
           fill="none"
         />
-        {Array.from({ length: 13 }, (_, i) => (
-          <circle key={i} cx={padL + i * stepX} cy={midY} r="3.6" className="rchart-dot" />
+        {points.map((point, index) => (
+          <circle key={point.date.toISOString()} cx={padL + index * stepX} cy={yFor(point.balance)} r={index === points.length - 1 ? '4.2' : '3'} className="rchart-dot">
+            <title>{`${point.label}: ${money(point.balance)}`}</title>
+          </circle>
         ))}
-        {labels.map((label, i) => (
+        {points.map((point, index) => index % 2 === 0 || index === points.length - 1 ? (
           <text
-            key={label}
-            x={padL + i * stepX}
+            key={point.date.toISOString()}
+            x={padL + index * stepX}
             y={height - padB + 22}
             textAnchor="end"
             className="rchart-tick"
-            transform={`rotate(-45 ${padL + i * stepX} ${height - padB + 22})`}
+            transform={`rotate(-45 ${padL + index * stepX} ${height - padB + 22})`}
           >
-            {label}
+            {point.label}
           </text>
-        ))}
+        ) : null)}
       </svg>
       <div className="rchart-legend">
         <span className="rchart-swatch" aria-hidden="true" />
-        {account.type}
+        Monthly balance · {account.name}
       </div>
     </div>
   );
@@ -229,7 +264,7 @@ export default function AppAccounts({
                       aria-label={`${account.name}, ${account.masked}, balance ${money(account.available)}`}
                     >
                       <span className="racc-name">
-                        {account.name}
+                        <span className="racc-name-label">{account.name}</span>
                         <small>{account.masked}</small>
                       </span>
                       <span className="racc-bal">

@@ -1,8 +1,9 @@
-import { useCallback, useState, type FormEvent } from 'react';
-import { CheckIcon, ChevronDown, ChevronRight } from '../Icons';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { ChevronDown } from '../Icons';
+import { MessageCircle, Send } from 'lucide-react';
 import { PaymentProcessingStage, PaymentSuccessCelebration } from '../PaymentAnimations';
 import {
-  DEMO_TODAY,
+  EXAMPLE_TODAY,
   SETTING_LABELS,
   money,
   signedMoney,
@@ -70,7 +71,7 @@ export function DepositsScreen({
       return;
     }
     if (value > 5000) {
-      setError('Mobile deposits are limited to $5,000 per check.');
+      setError('Application deposit entries are limited to $5,000.');
       return;
     }
     setError(null);
@@ -90,13 +91,13 @@ export function DepositsScreen({
   return (
     <div className="app-screen-pad">
       <h1 className="app-page-title">Deposits</h1>
-      <p className="app-view-intro">Deposit a check from anywhere with your phone camera.</p>
+      <p className="app-view-intro">Record a deposit adjustment in this application. No check image is captured and no funds are sent or verified.</p>
 
       <section className="app-card" aria-labelledby="dep-title">
         {stage === 'form' && (
           <div className="pay-stage-enter">
             <h2 className="app-card-title" id="dep-title">
-              Deposit a Check
+              Record a Deposit
             </h2>
             <form onSubmit={submit} noValidate>
               <div className="tf-field">
@@ -139,24 +140,21 @@ export function DepositsScreen({
                 </p>
               )}
               <button type="submit" className="tf-continue pay-btn-shine">
-                DEPOSIT CHECK
+                RECORD DEPOSIT
               </button>
             </form>
-            <p className="app-small">
-              Endorse the back of your check with your signature and “For mobile deposit only.” Keep the check for 14
-              days.
-            </p>
+            <p className="app-small">This records an application-only deposit entry. It does not capture a check, create a deposit claim, or confirm funds availability.</p>
           </div>
         )}
 
         {stage === 'processing' && (
           <PaymentProcessingStage
             amount={lastAmt}
-            headline="Scanning & Verifying Check"
+            headline="Recording Application Adjustment"
             steps={[
-              'Reading front & back check image',
-              'Validating MICR routing & endorsement',
-              `Crediting ${targetAccount?.name ?? 'account'}`,
+              'Validating the amount and selected account',
+              'Saving an application-only ledger entry',
+              `Updating the displayed ${targetAccount?.name ?? 'account'} balance`,
             ]}
             onComplete={finishDeposit}
           />
@@ -164,15 +162,15 @@ export function DepositsScreen({
 
         {stage === 'done' && targetAccount && (
           <PaymentSuccessCelebration
-            title="Check Deposit Submitted"
-            subtitle={`Credited to ${targetAccount.name} ${targetAccount.masked}`}
+            title="Application Deposit Recorded"
+            subtitle={`Application balance adjusted for ${targetAccount.name} ${targetAccount.masked}`}
             amount={lastAmt}
             reference={refCode}
-            railBadge="MOBILE CHECK DEPOSIT"
+            railBadge="SIMULATED DEPOSIT ENTRY"
             rows={[
               { label: 'Deposit Account', value: `${targetAccount.name} ${targetAccount.masked}` },
-              { label: 'Availability', value: 'Next Business Day' },
-              { label: 'Updated Balance', value: money(targetAccount.available) },
+              { label: 'Record status', value: 'Application record only; no funds availability determination' },
+              { label: 'Displayed balance', value: money(targetAccount.available) },
             ]}
             primaryAction={{
               label: 'DEPOSIT ANOTHER CHECK',
@@ -210,7 +208,7 @@ export function ProfileScreen({
   onUpdate,
 }: {
   user: AppUser;
-  onUpdate: (patch: Partial<AppUser>) => void;
+  onUpdate: (patch: Partial<AppUser>) => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
   const [email, setEmail] = useState(user.email);
@@ -226,7 +224,7 @@ export function ProfileScreen({
     setEditing(true);
   };
 
-  const save = (event: FormEvent<HTMLFormElement>) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
       setError('Enter a valid email address.');
@@ -236,10 +234,14 @@ export function ProfileScreen({
       setError('Enter a valid 10-digit phone number.');
       return;
     }
-    onUpdate({ email: email.trim(), phone: phone.trim() });
-    setEditing(false);
     setError(null);
-    setNotice('Contact information updated.');
+    try {
+      await onUpdate({ email: email.trim(), phone: phone.trim() });
+      setEditing(false);
+      setNotice('Contact information updated.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Contact information could not be saved.');
+    }
   };
 
   return (
@@ -347,9 +349,11 @@ export function ProfileScreen({
 export function SettingsScreen({
   settings,
   onChange,
+  onPasswordChange,
 }: {
   settings: AppSettings;
   onChange: (key: keyof AppSettings, value: boolean) => void;
+  onPasswordChange: (currentPassword: string, newPassword: string) => Promise<void>;
 }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -357,10 +361,10 @@ export function SettingsScreen({
   const [pwError, setPwError] = useState<string | null>(null);
   const [pwNotice, setPwNotice] = useState<string | null>(null);
 
-  const alertKeys: (keyof AppSettings)[] = ['lowBalance', 'largeTxn', 'depositAlerts', 'billReminders'];
-  const securityKeys: (keyof AppSettings)[] = ['fingerprint', 'faceId', 'twoStep'];
+  const alertKeys: (keyof AppSettings)[] = ['lowBalance', 'largeTxn', 'billReminders'];
+  const securityKeys: (keyof AppSettings)[] = ['twoStep'];
 
-  const changePassword = (event: FormEvent<HTMLFormElement>) => {
+  const changePassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!current) {
       setPwError('Enter your current password.');
@@ -375,10 +379,13 @@ export function SettingsScreen({
       return;
     }
     setPwError(null);
-    setPwNotice('Password updated. Use your new password the next time you sign in.');
-    setCurrent('');
-    setNext('');
-    setConfirm('');
+    try {
+      await onPasswordChange(current, next);
+      setPwNotice('Password updated. Use your new password the next time you sign in.');
+      setCurrent(''); setNext(''); setConfirm('');
+    } catch (cause) {
+      setPwError(cause instanceof Error ? cause.message : 'Password could not be changed.');
+    }
   };
 
   return (
@@ -485,61 +492,99 @@ export function SettingsScreen({
 export function MessagesScreen({
   messages,
   onRead,
+  onSend,
 }: {
   messages: AppMessage[];
   onRead: (id: string) => void;
+  onSend: (body: string) => Promise<void>;
 }) {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
   const unread = messages.filter((message) => !message.read).length;
+  const chronological = [...messages].reverse();
+
+  useEffect(() => {
+    const firstUnread = messages.find((message) => !message.read);
+    if (firstUnread) onRead(firstUnread.id);
+  }, [unread]);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const body = draft.trim();
+    if (!body || sending) return;
+    setSending(true);
+    setSendError('');
+    try {
+      await onSend(body);
+      setDraft('');
+    } catch (error) {
+      setSendError(error instanceof Error ? error.message : 'Your message could not be sent. Please try again.');
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <div className="app-screen-pad">
-      <h1 className="app-page-title">Messages</h1>
-      <p className="app-view-intro">
-        {unread > 0 ? `${unread} unread secure message${unread === 1 ? '' : 's'}.` : 'You are all caught up.'} Never share
-        your password or account numbers in a message.
-      </p>
-      <ul className="msg-list">
-        {messages.map((message) => {
-          const isOpen = openId === message.id;
-          return (
-            <li key={message.id} className={`msg-item${isOpen ? ' is-open' : ''}`}>
-              <button
-                type="button"
-                className="msg-row"
-                aria-expanded={isOpen}
-                onClick={() => {
-                  setOpenId(isOpen ? null : message.id);
-                  onRead(message.id);
-                }}
-              >
-                <span className={`msg-dot${message.read ? ' is-read' : ''}`} aria-hidden="true" />
-                <span className="msg-main">
-                  <strong className={message.read ? '' : 'is-unread'}>{message.subject}</strong>
-                  <small>{message.date}</small>
-                  {!isOpen && <span className="msg-preview">{message.preview}</span>}
-                </span>
-                <ChevronRight className={`msg-chev${isOpen ? ' is-open' : ''}`} />
-              </button>
-              {isOpen && (
-                <div className="msg-body">
+      <div className="support-chat-heading">
+        <span className="support-chat-icon" aria-hidden="true"><MessageCircle size={21} /></span>
+        <div>
+          <h1 className="app-page-title">Secure support chat</h1>
+          <p className="app-view-intro">
+            {unread > 0 ? `${unread} unread message${unread === 1 ? '' : 's'}. ` : ''}Your messages are shared with the support team and visible to the Super Administrator. Never include passwords or full account numbers.
+          </p>
+        </div>
+      </div>
+
+      <section className="support-chat-panel" aria-label="Support conversation">
+        <div className="support-chat-transcript" aria-live="polite">
+          {chronological.length === 0 ? (
+            <div className="support-chat-empty">
+              <MessageCircle size={28} aria-hidden="true" />
+              <strong>Start a secure conversation</strong>
+              <span>Send a message to reach the support team.</span>
+            </div>
+          ) : chronological.map((message) => {
+            const fromCustomer = message.sender === 'customer';
+            return (
+              <article key={message.id} className={`support-chat-message${fromCustomer ? ' is-customer' : ' is-support'}`}>
+                <div className="support-chat-byline">{fromCustomer ? 'You' : (message.senderName || 'Support team')} · {message.date}</div>
+                <div className="support-chat-bubble">
+                  {message.subject && message.subject !== 'Secure support chat' && <strong>{message.subject}</strong>}
+                  {message.transactionLink && <small className="support-transaction-reference">About transaction: {message.transactionLink.transactionDescription} · {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(message.transactionLink.transactionAmount)}</small>}
                   <p>{message.body}</p>
-                  <p className="msg-signature">
-                    <CheckIcon /> Secure message from Citizens Bank of West Virginia · {message.date}
-                  </p>
                 </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <p className="app-small">
-        For your protection, do not include account numbers or Social Security numbers in a message. Call us at
-        800.797.5790 for immediate assistance.
-      </p>
+                {!fromCustomer && !message.read && <span className="support-chat-unread">New reply</span>}
+              </article>
+            );
+          })}
+        </div>
+
+        <form className="support-chat-composer" onSubmit={(event) => void submit(event)}>
+          {sendError && <p className="support-chat-error" role="alert">{sendError}</p>}
+          <label className="sr-only" htmlFor="support-chat-message">Write a secure message</label>
+          <textarea
+            id="support-chat-message"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder="Write your message…"
+            maxLength={2000}
+            rows={3}
+            required
+          />
+          <div className="support-chat-composer-footer">
+            <span>Do not share passwords or full account numbers.</span>
+            <button type="submit" disabled={sending || !draft.trim()}>
+              <Send size={16} aria-hidden="true" /> {sending ? 'Sending…' : 'Send message'}
+            </button>
+          </div>
+        </form>
+      </section>
+      <p className="app-small">For immediate assistance, contact the support number listed on your account.</p>
     </div>
   );
 }
 
 /* Re-export so the dashboard can show a reference date in transfer confirmations. */
-export const APP_TODAY = DEMO_TODAY;
+export const APP_TODAY = EXAMPLE_TODAY;

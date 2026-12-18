@@ -4,12 +4,20 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently --kill-others -n api,web -c cyan,green \"PORT=3001 node --env-file-if-exists=.env server/index.js\" \"vite --host 0.0.0.0\"",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:web": "vite --host 0.0.0.0",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "typecheck": "tsc --noEmit",
+    "test:admin": "node tests/admin-auth.mjs && node tests/admin-roles.mjs",
+    "db:migrate": "node --env-file-if-exists=.env server/migrate.js"
   },
   "dependencies": {
     "clsx": "2.1.1",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.92.0",
+    "pg": "^8.23.1",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "tailwind-merge": "3.4.0"
@@ -20,6 +28,7 @@
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.1.1",
+    "concurrently": "^10.1.0",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
     "vite": "7.3.7",

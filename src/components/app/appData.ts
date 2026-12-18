@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   Demo data for the mobile-banking app screens (Play Store designs)
+   Account data for the mobile-banking app screens (Play Store designs)
 ------------------------------------------------------------------- */
 
 export type AppUser = {
@@ -22,7 +22,7 @@ export const APP_USER: AppUser = {
   memberSince: 'March 2019',
 };
 
-export const DEMO_TODAY = '09/23/2026';
+export const EXAMPLE_TODAY = '09/23/2026';
 
 export const money = (value: number) =>
   (value < 0 ? '-' : '') +
@@ -42,8 +42,20 @@ export type AppTxn = {
   amount: number;
   /** MM/DD/YYYY */
   date: string;
-  status: 'Pending' | 'Posted';
+  status: 'Pending' | 'Posted' | 'On Hold' | 'Released';
+  reviewMessage?: string;
   type: AppTxnType;
+};
+
+export type AppExternalAccount = {
+  id: string;
+  name: string;
+  bankName?: string;
+  routingNumber: string;
+  accountNumber: string;
+  accountType: 'checking' | 'savings';
+  rails: Array<'ach' | 'wire'>;
+  lastUsedAt: string;
 };
 
 export type AppAccount = {
@@ -51,8 +63,9 @@ export type AppAccount = {
   name: string;
   masked: string;
   accountNumber: string;
-  type: 'Checking' | 'Savings';
-  group: 'Checking Accounts' | 'Savings Accounts';
+  routingNumber?: string;
+  type: string;
+  group: string;
   available: number;
   current: number;
   opened: string;
@@ -215,6 +228,9 @@ export type AppMessage = {
   body: string;
   date: string;
   read: boolean;
+  sender?: 'customer' | 'advisor' | string;
+  senderName?: string;
+  transactionLink?: { transactionId: string; accountId: string; transactionDescription: string; transactionAmount: number; transactionDate: string } | null;
 };
 
 export const INITIAL_MESSAGES: AppMessage[] = [

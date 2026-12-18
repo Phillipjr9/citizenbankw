@@ -554,14 +554,14 @@ export const BANK_MAILING = {
   routing: '051501150',
 };
 
-/* ------------------------------------------------------------------ Digital banking (dashboard demo data) */
-export const DEMO_USER = {
-  name: 'Demo User',
-  username: 'demouser',
+/* ------------------------------------------------------------------ Digital banking (dashboard account data) */
+export const EXAMPLE_USER = {
+  name: 'Online Banking Customer',
+  username: 'exampleuser',
   lastLogin: 'Monday, December 14, 2026 at 9:41 AM',
 };
 
-export type DemoAccount = {
+export type ExampleAccount = {
   id: string;
   name: string;
   masked: string;
@@ -570,22 +570,22 @@ export type DemoAccount = {
   type: 'checking' | 'savings' | 'cd' | 'loan';
 };
 
-export const DEMO_ACCOUNTS: DemoAccount[] = [
+export const EXAMPLE_ACCOUNTS: ExampleAccount[] = [
   { id: 'chk', name: 'Checking', masked: '*3201', balance: 625.08, available: 625.08, type: 'checking' },
   { id: 'sav', name: 'Savings', masked: '*7845', balance: 2410.55, available: 2410.55, type: 'savings' },
   { id: 'cd', name: 'Certificate of Deposit', masked: '*9023', balance: 10000.0, available: 10000.0, type: 'cd' },
 ];
 
-export const DEMO_TOTAL_DEPOSITS = DEMO_ACCOUNTS.reduce((sum, a) => sum + a.balance, 0);
+export const EXAMPLE_TOTAL_DEPOSITS = EXAMPLE_ACCOUNTS.reduce((sum, a) => sum + a.balance, 0);
 
-export type DemoTransaction = {
+export type ExampleTransaction = {
   date: string;
   description: string;
   amount: number;
   status: 'posted' | 'pending';
 };
 
-export const DEMO_TRANSACTIONS: DemoTransaction[] = [
+export const EXAMPLE_TRANSACTIONS: ExampleTransaction[] = [
   { date: 'Dec 12, 2026', description: 'Debit Card Purchase - SHEETZ 0383 ELKINS WV', amount: -42.18, status: 'posted' },
   { date: 'Dec 11, 2026', description: 'Direct Deposit - WV DHHR', amount: 812.0, status: 'posted' },
   { date: 'Dec 10, 2026', description: 'ATM Withdrawal - ELKINS MAIN OFFICE', amount: -100.0, status: 'posted' },
@@ -594,7 +594,7 @@ export const DEMO_TRANSACTIONS: DemoTransaction[] = [
   { date: 'Dec 05, 2026', description: 'Transfer to Savings', amount: -50.0, status: 'posted' },
 ];
 
-export const DEMO_MESSAGES = [
+export const EXAMPLE_MESSAGES = [
   {
     id: 'm1',
     subject: 'Your December eStatement is ready',
@@ -625,14 +625,14 @@ export const DEMO_MESSAGES = [
   },
 ];
 
-export const DEMO_ALERTS = [
+export const EXAMPLE_ALERTS = [
   { id: 'a1', name: 'Low Balance Alert', description: 'Notify me when my checking balance falls below $100.', on: true },
   { id: 'a2', name: 'Large Transaction Alert', description: 'Notify me of debit card purchases over $500.', on: true },
   { id: 'a3', name: 'Deposit Alert', description: 'Notify me when a deposit of $100 or more posts.', on: false },
   { id: 'a4', name: 'Bill Pay Reminder', description: 'Remind me two days before a scheduled bill payment.', on: false },
 ];
 
-export const DEMO_DOCUMENTS = [
+export const EXAMPLE_DOCUMENTS = [
   { id: 'd1', name: 'December 2026 Statement — Checking *3201', type: 'PDF', date: 'Dec 12, 2026' },
   { id: 'd2', name: 'November 2026 Statement — Checking *3201', type: 'PDF', date: 'Nov 12, 2026' },
   { id: 'd3', name: 'November 2026 Statement — Savings *7845', type: 'PDF', date: 'Nov 12, 2026' },
@@ -640,7 +640,7 @@ export const DEMO_DOCUMENTS = [
   { id: 'd5', name: '2025 Year-End Tax Documents (1099-INT)', type: 'PDF', date: 'Jan 31, 2026' },
 ];
 
-export const DEMO_REPORTS = [
+export const EXAMPLE_REPORTS = [
   { id: 'r1', name: 'Account Activity Summary', description: 'Monthly deposits, withdrawals and balances by account.' },
   { id: 'r2', name: 'Spending by Category', description: 'Breakdown of debit card spending by merchant category.' },
   { id: 'r3', name: 'Bill Pay History', description: 'All scheduled and paid bill payments for the last 12 months.' },
