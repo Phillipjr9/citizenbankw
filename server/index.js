@@ -425,24 +425,6 @@ function publicMessage(message) {
   return rest;
 }
 
-function addTransferConfirmation(user, { transactionId, accountId, description, amount, rail, details = {} }) {
-  if (!Array.isArray(user.messages)) user.messages = [];
-  const now = new Date().toISOString();
-  const detailLine = [
-    details.fromName ? `From: ${details.fromName}` : '',
-    details.recipient ? `Recipient: ${details.recipient}` : '',
-    details.bankName ? `Bank: ${details.bankName}` : '',
-    details.accountLastFour ? `${details.accountType || 'Account'} ending ${details.accountLastFour}` : '',
-    Number.isFinite(Number(amount)) ? `Amount: ${formatUsdSimple(Math.abs(Number(amount)))}` : '',
-  ].filter(Boolean).join(' · ');
-  user.messages.unshift({
-    id: uid(), subject: `${rail} request confirmation`, category: rail.toLowerCase().includes('wire') ? 'wire' : 'account',
-    sender: 'advisor', senderName: 'Account Services', body: `Your ${rail} request was submitted in the app. Confirmation ID: ${transactionId}.${detailLine ? ` ${detailLine}.` : ''} This confirms the app request only; it does not confirm delivery of funds through a bank payment network.`,
-    createdAt: now, readByCustomer: false, readByAdmin: true,
-    transactionLink: { transactionId, accountId, transactionDescription: description, transactionAmount: Number(amount), transactionDate: now },
-  });
-}
-
 function rememberExternalLinkedAccount(user, { name, bankName, routingNumber, accountNumber, accountType, rail }) {
   if (!Array.isArray(user.externalAccounts)) user.externalAccounts = [];
   const now = new Date().toISOString();
@@ -2946,7 +2928,7 @@ async function handleApi(req, res, url) {
       return sendJson(res, 200, { threads });
     }
 
-    const msgAdminRoute = pathname.match(/^\/api\/admin\/users\/([^/]+)\/(messages|messages\/read|notice|staff-notes|support-status|assign-admin)$/);
+    const msgAdminRoute = pathname.match(/^\/api\/admin\/users\/([^/]+)\/(messages|messages\/read|messages\/([^/]+)|notice|staff-notes|support-status|assign-admin)$/);
     if (msgAdminRoute) {
       const userId = decodeURIComponent(msgAdminRoute[1]);
       const sub = msgAdminRoute[2];
@@ -2987,6 +2969,16 @@ async function handleApi(req, res, url) {
         updated.ownerAdminId = owner?.id || null;
         updateUser(updated);
         recordAdminAudit('Reassigned customer', { userId, previousAdminId: target.ownerAdminId || null, adminId: updated.ownerAdminId, assignedRole: owner?.role || 'super-admin' });
+        return sendJson(res, 200, { user: publicUser(updated) });
+      }
+
+      if (sub.startsWith('messages/') && method === 'DELETE') {
+        const messageId = decodeURIComponent(msgAdminRoute[3] || sub.slice('messages/'.length));
+        const message = updated.messages.find((item) => item.id === messageId);
+        if (!message) return sendJson(res, 404, { error: 'Message not found.' });
+        updated.messages = updated.messages.filter((item) => item.id !== messageId);
+        updateUser(updated);
+        recordAdminAudit('Deleted secure message', { userId, messageId, sender: message.sender });
         return sendJson(res, 200, { user: publicUser(updated) });
       }
 
@@ -5125,7 +5117,6 @@ async function handleApi(req, res, url) {
       status: 'posted',
     });
     const transactionId = from.transactions[0].id;
-    addTransferConfirmation(updated, { transactionId, accountId: from.id, description: from.transactions[0].description, amount: -amount, rail: 'Internal transfer', details: { fromName: from.name, recipient: to.name } });
     updateUser(updated);
     recordCustomerAudit('Customer completed internal transfer', {
       category: 'money',
@@ -5481,7 +5472,6 @@ async function handleApi(req, res, url) {
       simulated: true,
     });
     rememberExternalLinkedAccount(updated, { name: recipient, bankName, routingNumber, accountNumber, accountType, rail: 'wire' });
-    addTransferConfirmation(updated, { transactionId: transferId, accountId: from.id, description: from.transactions.find((item) => item.id === transferId)?.description || `Wire request to ${recipient}`, amount: -amount, rail: 'Wire', details: { fromName: from.name, recipient, bankName, accountType, accountLastFour } });
     updateUser(updated);
     postSimulatorLedgerTransaction({
       id: transferId,

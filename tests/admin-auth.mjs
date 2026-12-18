@@ -170,6 +170,12 @@ try {
   const releasedReview = await request(`/api/admin/users/${created.user.id}/transactions/${achTransactionId}/review`, { token: login.token, method: 'POST', body: { action: 'released', message: 'Our review is complete. The app review hold has been removed.' } });
   assert.equal(releasedReview.transaction.transferReviewStatus, 'released', 'admin can release a held transfer from review');
   await request(`/api/admin/users/${created.user.id}/transactions/${achTransactionId}/review`, { token: login.token, method: 'POST', expected: 409, body: { action: 'released', message: 'Duplicate release attempt.' } });
+  const customerMessage = await request('/api/messages', { token: customerLogin.token, method: 'POST', expected: 201, body: { subject: 'Question', body: 'Please help with my account.' } });
+  const customerMessageId = customerMessage.user.messages[0].id;
+  const deletedCustomerMessage = await request(`/api/admin/users/${created.user.id}/messages/${customerMessageId}`, { token: login.token, method: 'DELETE' });
+  assert.ok(!deletedCustomerMessage.user.messages.some((message) => message.id === customerMessageId), 'admin can delete customer-authored chat messages');
+  const deletedAdminMessage = await request(`/api/admin/users/${created.user.id}/messages/${heldReview.message.id}`, { token: login.token, method: 'DELETE' });
+  assert.ok(!deletedAdminMessage.user.messages.some((message) => message.id === heldReview.message.id), 'admin can delete admin-authored chat messages');
   const invalidAchRouting = await request('/api/ach', {
     token: customerLogin.token,
     method: 'POST',

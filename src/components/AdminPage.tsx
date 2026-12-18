@@ -1553,6 +1553,23 @@ export const AdminPage: React.FC<{
     }
   };
 
+  const handleDeleteMessage = async (userId: string, messageId: string) => {
+    try {
+      const res = await api<{ user: User }>(
+        `/api/admin/users/${encodeURIComponent(userId)}/messages/${encodeURIComponent(messageId)}`,
+        { method: 'DELETE' }
+      );
+      if (selectedUser?.id === userId) {
+        setSelectedUser(res.user);
+        setUserJson(stringifyUserJson(res.user));
+      }
+      await loadData();
+      notify('success', 'Message deleted.');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Could not delete message.');
+    }
+  };
+
   const handleMarkThreadRead = async (userId: string) => {
     try {
       const res = await api<{ user: User }>(
@@ -3007,6 +3024,7 @@ export const AdminPage: React.FC<{
             onSelectUser={(id) => void selectUserAndMaybeGo(id)}
             canSendMessages={effectivePermissions.sendMessages}
             onSendAdvisorMessage={handleSendAdvisorMessage}
+            onDeleteMessage={handleDeleteMessage}
             onMarkThreadRead={handleMarkThreadRead}
             onUpdateAccountNotice={handleUpdateAccountNotice}
           />

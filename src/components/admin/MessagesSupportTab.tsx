@@ -74,6 +74,7 @@ interface MessagesSupportTabProps {
     userId: string,
     payload: { subject: string; category: SecureMessageCategory; body: string }
   ) => Promise<void>;
+  onDeleteMessage: (userId: string, messageId: string) => Promise<void>;
   onMarkThreadRead: (userId: string) => Promise<void>;
   onUpdateAccountNotice: (
     userId: string,
@@ -174,6 +175,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
   onSaveSupportContact,
   onSaveCoverage,
   onSelectUser,
+  onDeleteMessage,
   onSendAdvisorMessage,
   onMarkThreadRead,
   onUpdateAccountNotice,
@@ -599,6 +601,7 @@ export const MessagesSupportTab: React.FC<MessagesSupportTabProps> = ({
                         <p className="whitespace-pre-line leading-relaxed">{m.body}</p>
                         <div className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${mine ? 'text-white/75' : 'text-gray-600'}`}>
                           <span>{bubbleTime(m.createdAt)}</span>
+                          {!readOnly && <button type="button" aria-label={`Delete ${mine ? 'admin' : 'customer'} message`} title="Delete message" className="ml-1 rounded p-0.5 hover:bg-black/10" onClick={() => { if (window.confirm('Delete this message from the conversation?')) void onDeleteMessage(activeUserId, m.id); }}><Trash2 className="h-3 w-3" /></button>}
                           {mine && (m.readByCustomer
                             ? <CheckCheck className="h-3 w-3" />
                             : <Check className="h-3 w-3" />)}
