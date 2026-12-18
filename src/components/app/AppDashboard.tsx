@@ -43,6 +43,16 @@ function formatMemberDate(value: string): string {
 }
 
 function mapCustomer(data: ApiCustomer) {
+  const reviewMessageByTransaction = new Map<string, string>();
+  for (const item of data.messages || []) {
+    const link = item.transactionLink && typeof item.transactionLink === 'object' ? item.transactionLink as Record<string, unknown> : null;
+    const transactionId = String(link?.transactionId || '');
+    const subject = String(item.subject || '').toLowerCase();
+    const body = String(item.body || '').trim();
+    if (transactionId && body && (subject.includes('placed on hold') || subject.includes('released from review')) && !reviewMessageByTransaction.has(transactionId)) {
+      reviewMessageByTransaction.set(transactionId, body);
+    }
+  }
   const accounts: AppAccount[] = (data.accounts || []).map((account) => {
     const type = String(account.type || 'Account').split('-').map((part) => part[0]?.toUpperCase() + part.slice(1)).join(' ');
     const transactions: AppTxn[] = (account.transactions || []).map((txn, index) => {
@@ -52,7 +62,7 @@ function mapCustomer(data: ApiCustomer) {
       const date = formatTransactionDate(rawDate);
       const reviewStatus = String(txn.transferReviewStatus || '').toLowerCase();
       const status: AppTxn['status'] = reviewStatus === 'held' ? 'On Hold' : reviewStatus === 'released' ? 'Released' : String(txn.status).toLowerCase() === 'pending' ? 'Pending' : 'Posted';
-      return { id: String(txn.id || `${account.id}-${index}`), description: String(txn.description || type), amount: Number(txn.amount || 0), date, status, reviewMessage: txn.transferReviewMessage ? String(txn.transferReviewMessage) : undefined, type };
+      return { id: String(txn.id || `${account.id}-${index}`), description: String(txn.description || type), amount: Number(txn.amount || 0), date, status, reviewMessage: txn.transferReviewMessage ? String(txn.transferReviewMessage) : reviewMessageByTransaction.get(String(txn.id || '')), type };
     });
     const last4 = String(account.mask || '').replace(/\\D/g, '').slice(-4);
     return { id: account.id, name: account.name, masked: last4 ? `x${last4}` : '', accountNumber: String(account.accountNumber || (last4 ? `••••${last4}` : 'Not available')), routingNumber: String(account.routingNumber || ''), type, group: type === 'Checking' ? 'Checking Accounts' : type === 'Savings' ? 'Savings Accounts' : `${type} Accounts`, available: Number(account.balance || 0), current: Number(account.balance || 0), opened: account.createdAt ? new Date(account.createdAt).toLocaleDateString('en-US') : '', transactions };
