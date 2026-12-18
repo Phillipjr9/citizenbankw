@@ -164,6 +164,7 @@ try {
   assert.equal(achResult.user.messages.length, 0, 'successful ACH does not create a secure inbox confirmation message');
   const heldReview = await request(`/api/admin/users/${created.user.id}/transactions/${achTransactionId}/review`, { token: login.token, method: 'POST', body: { action: 'held', message: 'We are reviewing this transfer. Please contact support if you have questions.' } });
   assert.equal(heldReview.transaction.transferReviewStatus, 'held', 'admin hold updates the transfer review status');
+  assert.equal(heldReview.transaction.transferReviewMessage, 'We are reviewing this transfer. Please contact support if you have questions.', 'hold explanation is attached to the transaction for customer history');
   assert.equal(heldReview.message.transactionLink.transactionId, achTransactionId, 'hold notice is linked to the transaction');
   assert.equal(heldReview.user.messages[0].body, 'We are reviewing this transfer. Please contact support if you have questions.', 'hold action sends a customer message');
   const releasedReview = await request(`/api/admin/users/${created.user.id}/transactions/${achTransactionId}/review`, { token: login.token, method: 'POST', body: { action: 'released', message: 'Our review is complete. The app review hold has been removed.' } });

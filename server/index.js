@@ -3638,6 +3638,7 @@ async function handleApi(req, res, url) {
       if (action === 'held' && transaction.transferReviewStatus === 'held') return sendJson(res, 409, { error: 'This transfer is already on hold.' });
       const now = new Date().toISOString();
       transaction.transferReviewStatus = action;
+      transaction.transferReviewMessage = messageBody;
       transaction.transferReviewUpdatedAt = now;
       transaction.transferReviewUpdatedBy = auditActor;
       if (!Array.isArray(updated.messages)) updated.messages = [];

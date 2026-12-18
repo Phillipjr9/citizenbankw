@@ -309,6 +309,12 @@ export default function AccountDetail({ account, accounts }: { account: AppAccou
                         <dt>Status</dt>
                         <dd>{txn.status}</dd>
                       </div>
+                      {txn.reviewMessage && (
+                        <div className="txn-review-message" role="status">
+                          <dt>Review message</dt>
+                          <dd>{txn.reviewMessage}</dd>
+                        </div>
+                      )}
                       <div>
                         <dt>Reference</dt>
                         <dd>

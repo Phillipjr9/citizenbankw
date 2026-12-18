@@ -129,6 +129,7 @@ function ActivityView({ accounts }: { accounts: AppAccount[] }) {
               <strong>{row.description}</strong>
               <small>
                 {row.accountName} ({row.accountMasked}) · {row.date}
+                {row.reviewMessage && <span className="block text-rose-700">Review message: {row.reviewMessage}</span>}
               </small>
             </div>
             <div className="tf-activity-side">

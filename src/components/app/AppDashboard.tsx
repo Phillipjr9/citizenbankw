@@ -52,7 +52,7 @@ function mapCustomer(data: ApiCustomer) {
       const date = formatTransactionDate(rawDate);
       const reviewStatus = String(txn.transferReviewStatus || '').toLowerCase();
       const status: AppTxn['status'] = reviewStatus === 'held' ? 'On Hold' : reviewStatus === 'released' ? 'Released' : String(txn.status).toLowerCase() === 'pending' ? 'Pending' : 'Posted';
-      return { id: String(txn.id || `${account.id}-${index}`), description: String(txn.description || type), amount: Number(txn.amount || 0), date, status, type };
+      return { id: String(txn.id || `${account.id}-${index}`), description: String(txn.description || type), amount: Number(txn.amount || 0), date, status, reviewMessage: txn.transferReviewMessage ? String(txn.transferReviewMessage) : undefined, type };
     });
     const last4 = String(account.mask || '').replace(/\\D/g, '').slice(-4);
     return { id: account.id, name: account.name, masked: last4 ? `x${last4}` : '', accountNumber: String(account.accountNumber || (last4 ? `••••${last4}` : 'Not available')), routingNumber: String(account.routingNumber || ''), type, group: type === 'Checking' ? 'Checking Accounts' : type === 'Savings' ? 'Savings Accounts' : `${type} Accounts`, available: Number(account.balance || 0), current: Number(account.balance || 0), opened: account.createdAt ? new Date(account.createdAt).toLocaleDateString('en-US') : '', transactions };

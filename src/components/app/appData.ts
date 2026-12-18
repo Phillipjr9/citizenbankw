@@ -43,6 +43,7 @@ export type AppTxn = {
   /** MM/DD/YYYY */
   date: string;
   status: 'Pending' | 'Posted' | 'On Hold' | 'Released';
+  reviewMessage?: string;
   type: AppTxnType;
 };
 
